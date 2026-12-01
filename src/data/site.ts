@@ -7,7 +7,9 @@ export const site = {
   location: 'Lyon et alentours : Villeurbanne, Caluire-et-Cuire, Tassin-la-Demi-Lune, Meyzieu, Est et Ouest lyonnais',
   // agenda en ligne pour réserver l'appel découverte gratuit (bouton principal du site)
   bookingUrl: 'https://cal.com/pauline-renard/appel-decouverte-gratuit',
-  instagram: 'https://www.instagram.com/pauline_educ_oslo/',
+  // appel de suivi pour les clients (bouton « Contactez-moi » de Mon espace) : événement Cal.com « Appel de suivi »
+  followUpUrl: 'https://cal.com/pauline-renard/appel-de-suivi',
+  instagram:'https://www.instagram.com/pauline_educ_oslo/',
   // lien « Laisser un avis » de la fiche Google Business Profile
   reviewUrl: 'https://g.page/r/CfsPYsFRwWhVECE/review',
   email: 'pauline-rnd@hotmail.fr',

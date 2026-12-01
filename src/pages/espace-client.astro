@@ -21,7 +21,7 @@ const oslo: Record<string, string> = {};
 for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, width: 200, format: 'webp' })).src;
 ---
 <Layout title="Mon espace" description="Mon espace : votre bilan, vos séances et vos exercices avec Pauline Renard." footerCta={false} noindex>
-  <section class="ec" data-oslo={JSON.stringify(oslo)}>
+  <section class="ec" data-oslo={JSON.stringify(oslo)} data-suivi={site.followUpUrl}>
     <div class="w">
       <div id="login" class="login" hidden>
         <div class="login-hero">
@@ -335,6 +335,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   const SKEY = 'espace-client-session';
   const root = document.querySelector('.ec') as HTMLElement;
   const OSLO: Record<string, string> = JSON.parse(root.dataset.oslo || '{}');
+  const SUIVI = root.dataset.suivi || '';
   const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
   const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Any)[c]);
@@ -526,9 +527,12 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
           <div class="week">${days.map((d) => `<span class="${d === todayISO() ? 'today' : ''}"><i class="${P.has(d) ? 'on' : ''}"></i>${dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>`).join('')}</div>
           <p class="small muted" style="margin:6px 0 0">Ouvrez un exercice et appuyez sur « Je l’ai fait aujourd’hui » : la journée se colore. ${esc(E.pro?.nom?.split(' ')[0] || 'Votre éducatrice')} voit vos entraînements pour adapter les séances.</p>
         </div>
-        <div class="box rv"><p class="kicker">${last ? 'Dernier compte rendu' : 'Une question ?'}</p>
-          ${last ? `<p class="big">Séance ${esc(last.n)} · ${esc(fDate(last.date, { day: 'numeric', month: 'long' }))}</p><p class="txt muted">${esc(String(last.compteRendu || '').slice(0, 220))}${String(last.compteRendu || '').length > 220 ? '…' : ''}</p><button class="link" data-go="seances">Lire la suite</button>`
-          : `<p>${esc(E.pro?.nom || '')}</p>`}
+        ${last ? `<div class="box rv"><p class="kicker">Dernier compte rendu</p>
+          <p class="big">Séance ${esc(last.n)} · ${esc(fDate(last.date, { day: 'numeric', month: 'long' }))}</p><p class="txt muted">${esc(String(last.compteRendu || '').slice(0, 220))}${String(last.compteRendu || '').length > 220 ? '…' : ''}</p><button class="link" data-go="seances">Lire la suite</button>
+        </div>` : ''}
+        <div class="box rv"><p class="kicker">Contactez-moi</p>
+          <p class="txt" style="margin:0 0 14px">Une question, un doute ou une petite victoire à partager ? Réservez un appel de suivi avec moi.</p>
+          ${SUIVI ? `<a class="btn" href="${esc(SUIVI)}" target="_blank" rel="noopener">📞 Réserver un appel de suivi</a>` : ''}
           <p class="small muted" style="margin:14px 0 0">${E.pro?.email ? `✉ <a href="mailto:${esc(E.pro.email)}">${esc(E.pro.email)}</a>` : ''}${E.pro?.tel ? ` · ☎ <a href="tel:${esc(String(E.pro.tel).replace(/\s/g, ''))}">${esc(E.pro.tel)}</a>` : ''}</p>
         </div>
       </div>`;

@@ -20,14 +20,14 @@ const moods = { heureux, joyeux, 'clin-oeil': clinOeil, bravo, curieux, fier };
 const oslo: Record<string, string> = {};
 for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, width: 200, format: 'webp' })).src;
 ---
-<Layout title="Espace client" description="Espace client : votre bilan, vos séances et vos exercices avec Pauline Renard." footerCta={false} noindex>
+<Layout title="Mon espace" description="Mon espace : votre bilan, vos séances et vos exercices avec Pauline Renard." footerCta={false} noindex>
   <section class="ec" data-oslo={JSON.stringify(oslo)}>
     <div class="w">
       <div id="login" class="login" hidden>
         <div class="login-hero">
           <img class="login-oslo" src={oslo.heureux} alt="" width="110" height="110" />
           <div>
-            <p class="label">Espace client</p>
+            <p class="label">Mon espace</p>
             <h1 class="h">Votre suivi, <em>au même endroit</em></h1>
           </div>
         </div>
@@ -49,12 +49,12 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       <div id="app" hidden>
         <div class="top">
           <div>
-            <p class="label">Espace client</p>
+            <p class="label">Mon espace</p>
             <h1 class="h" id="hello"></h1>
           </div>
           <button class="btn ghost" id="logout" type="button">Se déconnecter</button>
         </div>
-        <nav class="tabs" role="tablist" aria-label="Rubriques de l’espace client">
+        <nav class="tabs" role="tablist" aria-label="Rubriques de mon espace">
           <button role="tab" data-tab="accueil">Accueil</button>
           <button role="tab" data-tab="bilan">Mon bilan</button>
           <button role="tab" data-tab="seances">Séances</button>

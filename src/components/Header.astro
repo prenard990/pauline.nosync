@@ -9,7 +9,7 @@ const isActive = (href: string) => {
   const item = nav.find((l) => l.href === href);
   return [href, ...(item?.also ?? [])].some((h) => path.startsWith(h));
 };
-const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', label: 'Contact' }, { href: '/espace-client/', label: 'Espace client' }];
+const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', label: 'Contact' }, { href: '/espace-client/', label: 'Mon espace' }];
 ---
 <header class="hdr">
   <div class="w bar">
@@ -20,7 +20,7 @@ const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', la
     <nav class="links" aria-label="Navigation principale">
       {nav.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
     </nav>
-    <a class="espace" href="/espace-client/" aria-current={path.startsWith('/espace-client') ? 'page' : undefined}>Espace client</a>
+    <a class="espace" href="/espace-client/" aria-current={path.startsWith('/espace-client') ? 'page' : undefined}>Mon espace</a>
     <a class="btn sage cta" href="/contact/">Prendre rendez-vous</a>
     <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>

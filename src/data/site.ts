@@ -40,7 +40,7 @@ export const approachPillars = [
 
 export const nav: { href: string; label: string; also?: string[] }[] = [
   { href: '/prestations/', label: 'Prestations et tarifs' },
-  { href: '/mon-approche/', label: 'Mon approche' },
+  { href: '/mon-approche/', label: 'Approche' },
   // Page Témoignages mise de côté (src/pages/_temoignages.astro) : à remettre quand il y aura assez d’avis.
   // { href: '/temoignages/', label: 'Témoignages' },
   { href: '/ecole-oslo/', label: 'L’école d’Oslo', also: ['/races/', '/conseils/'] },

@@ -1,5 +1,5 @@
 ---
-// Prestations & tarifs : vue rapide (4 cartes) → détails en onglets → galerie condensée → FAQ.
+// Prestations & tarifs : vue rapide (4 cartes) → détails en onglets → FAQ. (La galerie est sur Mon approche.)
 // Tout le texte reste présent dans la page (onglets masqués visuellement mais lus par Google).
 import OsloAvatar from '../components/OsloAvatar.astro';
 import { Image } from 'astro:assets';
@@ -9,38 +9,28 @@ import Icon from '../components/Icon.astro';
 import LIcon from '../components/LIcon.astro';
 import Faq from '../components/Faq.astro';
 import OsloTip from '../components/OsloTip.astro';
-import { prices, formats, programs, faq } from '../data/site';
+import { site, prices, formats, programs, faq, freeCall, bilanWhy, conditions } from '../data/site';
 import chiotEtOslo from '../assets/photos/chiot-et-oslo.jpg';
 import paulineDeuxChiens from '../assets/photos/pauline-deux-chiens.jpg';
 import aLaMaison from '../assets/photos/a-la-maison.jpg';
 import groupeDeChiens from '../assets/photos/balades/groupe-de-chiens.jpg';
-import riviereFrisbee from '../assets/photos/balades/riviere-et-frisbee.jpg';
-import deuxChiensLonge from '../assets/photos/balades/deux-chiens-en-longe.jpg';
-import osloChiotAssis from '../assets/photos/balades/oslo-et-chiot-assis.jpg';
-import bordDuLac from '../assets/photos/balades/bord-du-lac.jpg';
 import paulineRecompense from '../assets/photos/pauline-recompense.jpg';
 import paulineAssis from '../assets/photos/pauline-assis.jpg';
-import chiotJeune from '../assets/photos/balades/chiot-et-jeune-chien.jpg';
-import riviere2 from '../assets/photos/balades/bord-de-riviere.jpg';
-import pause from '../assets/photos/balades/pause-dans-l-herbe.jpg';
-import frisbee2 from '../assets/photos/balades/plage-frisbee.jpg';
-import rencontre from '../assets/photos/balades/rencontre-chiot.jpg';
-import flair from '../assets/photos/balades/flair-automne.jpg';
 
 const [bilan, seance, forfait3, forfait5] = prices;
 const contact = (motif: string) => `/contact/?motif=${encodeURIComponent(motif)}`;
 
 /* ---------- 1. Vue rapide : 4 cartes compactes ---------- */
 const quick = [
-  { tab: 'bilan', icon: 'list', name: bilan.name, price: `${bilan.price} €`, meta: '1h30 à 2h · chez vous', points: bilan.features.slice(0, 3), badge: 'Point de départ' },
-  { tab: 'seances', icon: 'target', name: seance.name, price: `${seance.price} €`, meta: seance.unit, points: seance.features.slice(0, 3) },
-  { tab: 'seances', icon: 'calendar', name: 'Forfaits', price: `dès ${forfait3.price} €`, meta: 'Bilan + 3 ou 5 séances', points: [`3 séances : ${forfait3.price} €`, `5 séances : ${forfait5.price} €`, 'Progression suivie dans la durée'], featured: true },
-  { tab: 'balades', icon: 'users', name: 'Balades collectives', price: 'Sur demande', meta: 'Une fois par semaine · petit groupe', points: ['Socialisation en douceur', 'Marche en laisse en situation réelle', 'Toujours en laisse, encadrée'] },
+  { tab: 'bilan', icon: 'list', name: bilan.name, price: `${bilan.price} €`, meta: '1h30 à 2h · chez vous', points: bilan.features.slice(0, 3), badge: 'Avant les séances' },
+  { tab: 'seances', icon: 'target', name: seance.name, price: `${seance.price} €`, meta: 'environ 1h · à domicile ou en extérieur', points: seance.features.slice(0, 3) },
+  { tab: 'seances', icon: 'calendar', name: 'Forfaits', price: `dès ${forfait3.price} €`, meta: 'Bilan + 3 ou 5 séances d’environ 1h', points: [`3 séances : ${forfait3.price} €`, `5 séances : ${forfait5.price} €`, 'Progression suivie dans la durée'], featured: true },
+  { tab: 'balades', icon: 'users', name: 'Balades collectives', price: 'Gratuit', meta: '1h à 2h · une fois par semaine', points: ['Réservées aux chiens vus en bilan complet', 'Socialisation en douceur, en petit groupe', 'Toujours en laisse, encadrée'] },
 ];
 
 /* ---------- 2. Onglets ---------- */
 const tabs = [
-  { id: 'bilan', label: 'Le bilan', mood: 'curieux' },
+  { id: 'bilan', label: 'Les bilans', mood: 'curieux' },
   { id: 'seances', label: 'Séances & forfaits', mood: 'bravo' },
   { id: 'accompagnements', label: 'Accompagnements', mood: 'fier' },
   { id: 'balades', label: 'Balades collectives', mood: 'joyeux' },
@@ -79,34 +69,16 @@ const who = [
   'Les propriétaires qui veulent échanger et apprendre',
 ];
 
-/* ---------- 3. Galerie : photos et vidéos mêlées, 4 visibles au départ ---------- */
-const media = [
-  { kind: 'video', src: '/videos/balades/balade-1.mp4', label: 'Chiens qui se promènent sur un tapis de feuilles d’automne au bord de l’eau' },
-  { kind: 'photo', src: chiotJeune, alt: 'Un jeune chien et un chiot tricolores qui se promènent dans un grand parc' },
-  { kind: 'video', src: '/videos/balades/balade-3.mp4', label: 'Deux chiens qui courent ensemble sur une pelouse' },
-  { kind: 'photo', src: riviere2, alt: 'Trois chiens détendus sur une plage de galets au bord d’une rivière' },
-  { kind: 'photo', src: pause, alt: 'Deux petits chiens en harnais, allongés dans l’herbe pendant une pause' },
-  { kind: 'video', src: '/videos/balades/balade-2.mp4', label: 'Chiot qui joue avec d’autres chiens dans un jardin' },
-  { kind: 'photo', src: frisbee2, alt: 'Un chien noir couvert de sable à côté d’un frisbee, au bord de l’eau' },
-  { kind: 'photo', src: rencontre, alt: 'Un chiot et un jeune chien se rencontrent sous l’œil de leurs humains' },
-  { kind: 'video', src: '/videos/balades/balade-4.mp4', label: 'Chiens qui jouent dans un parc' },
-  { kind: 'photo', src: flair, alt: 'Deux chiens en longe reniflent l’herbe parmi les feuilles d’automne' },
-  { kind: 'photo', src: osloChiotAssis, alt: 'Oslo assis, langue pendante, à côté d’un chiot couché dans l’herbe' },
-  { kind: 'photo', src: riviereFrisbee, alt: 'Deux chiens joyeux sur une plage de rivière, un frisbee rouge à leurs pieds' },
-  { kind: 'photo', src: bordDuLac, alt: 'Des chiens en longe se rafraîchissent au bord d’un lac' },
-  { kind: 'photo', src: deuxChiensLonge, alt: 'Deux chiens en longe se reniflent dans un grand pré' },
-] as const;
-const VISIBLE = 4;
 
 const baladeFaq = [
-  { q: 'Mon chien peut-il participer directement à une balade ?', a: 'Pour la sécurité et le confort de tous, je rencontre d’abord chaque nouveau chien (séance bilan ou séance individuelle). Cela me permet de vérifier que la balade collective lui convient et de bien le placer dans le groupe.' },
+  { q: 'Mon chien peut-il participer directement à une balade ?', a: 'Les balades sont gratuites et réservées aux chiens que j’ai déjà rencontrés en bilan complet. Pour la sécurité et le confort de tous, cela me permet de vérifier que la balade collective lui convient et de bien le placer dans le groupe.' },
   { q: 'Mon chien est réactif, la balade est-elle adaptée ?', a: 'Cela dépend de son profil. Pour certains chiens réactifs, la balade collective est une belle étape de travail, avec des distances adaptées. Pour d’autres, il vaut mieux commencer en séance individuelle. On en parle ensemble.' },
-  { q: 'Où et quand ont lieu les balades ?', a: 'Une balade par semaine, à Lyon ou dans les alentours. Le jour, l’horaire et le point de rendez-vous vous sont communiqués à l’inscription.' },
+  { q: 'Où et quand ont lieu les balades ?', a: 'Une balade par semaine, à Lyon ou dans les alentours, d’une durée de 1h à 2h. Le jour, l’horaire et le point de rendez-vous vous sont communiqués à l’inscription.' },
   { q: 'Que dois-je apporter en balade ?', a: 'Une laisse (idéalement longue de 2 à 3 m) et un harnais confortable, des friandises appréciées par votre chien, de l’eau et des sacs à déjections.' },
 ];
 ---
-<Layout title="Prestations et tarifs" description="Séance bilan à 40 €, séances individuelles, forfaits, accompagnements (chiot, réactivité, anxiété…) et balades collectives : les prestations de Pauline Renard, éducatrice canine à Lyon.">
-  <PageHero mood="bravo" label="Prestations et tarifs" title="Des formules <em>claires</em>, adaptées à votre chien." lead="Tout commence par une séance bilan pour faire connaissance. Ensuite, on choisit ensemble : séance à l’unité, forfait ou balade collective." />
+<Layout title="Prestations et tarifs" description="Appel découverte gratuit de 30 min, bilan complet à 40 €, séances individuelles, forfaits, accompagnements (chiot, réactivité, anxiété…) et balades collectives : les prestations de Pauline Renard, éducateur canin à Lyon.">
+  <PageHero mood="bravo" label="Prestations et tarifs" title="Des formules <em>claires</em>, adaptées à votre chien." />
 
   <!-- ============ 1. VUE RAPIDE ============ -->
   <section id="tarifs" class="anchor quick-s">
@@ -126,8 +98,20 @@ const baladeFaq = [
         ))}
       </div>
       <div class="info" data-reveal>
-        <p><LIcon name="list" size={20} /> Paiement par virement ou en espèces</p>
-        <p><LIcon name="route" size={20} /> Basée à Lyon 7 · déplacements dans Lyon et alentours</p>
+        <p><LIcon name="route" size={20} /> {site.location}</p>
+        <p><LIcon name="house" size={20} /> {conditions.deplacement}</p>
+      </div>
+      <div class="conds" data-reveal>
+        <div><p class="cond-t"><LIcon name="list" size={18} /> Paiement</p><p>{conditions.paiement}</p></div>
+        <div><p class="cond-t"><LIcon name="calendar" size={18} /> Annulation</p><p>{conditions.annulation}</p></div>
+      </div>
+      <div class="free-band" data-reveal>
+        <span class="icon-c"><LIcon name="gift" /></span>
+        <div>
+          <p class="fb-t">{freeCall.pitch}</p>
+          <p class="fb-s">{freeCall.duration} {freeCall.where}, sans engagement : vous m’exposez la situation, je vous propose les points à travailler et un échéancier de séances.</p>
+        </div>
+        <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
       </div>
     </div>
   </section>
@@ -145,17 +129,34 @@ const baladeFaq = [
         ))}
       </div>
 
-      <!-- Onglet : le bilan -->
+      <!-- Onglet : les bilans (gratuit facultatif, complet indispensable) -->
       <div class="panel" role="tabpanel" id="bilan" aria-labelledby="tab-bilan" tabindex="0">
-        <div class="prow">
-          <div class="photo pimg"><Image src={paulineRecompense} alt="Pauline, accroupie sur un chemin, récompense une chienne au poil fauve" widths={[400, 675]} sizes="(min-width: 960px) 420px, 90vw" /></div>
-          <div>
-            <p class="ptag">Point de départ · {bilan.price} €</p>
+        <div class="duo">
+          <article class="step free">
+            <p class="ptag"><LIcon name="gift" size={16} /> Facultatif · Gratuit</p>
+            <h3 class="ptitle">{freeCall.name}</h3>
+            <p class="smeta">{freeCall.duration} · {freeCall.where}</p>
+            <p>Un premier échange pour faire connaissance et savoir si je peux vous aider.</p>
+            <ul class="check">{freeCall.features.map((f) => <li>{f}</li>)}</ul>
+            <p class="snote">{freeCall.note}</p>
+            <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
+          </article>
+          <article class="step">
+            <p class="ptag"><LIcon name="list" size={16} /> Avant toute séance · {bilan.price} €</p>
             <h3 class="ptitle">{bilan.name}</h3>
-            <p class="lead">{bilan.pitch} Une rencontre de 1h30 à 2h chez vous pour analyser l’environnement de votre chien, comprendre l’origine de ses problématiques et établir un plan d’action personnalisé.</p>
-            <ul class="check cols2">{bilan.features.map((f) => <li>{f}</li>)}</ul>
-            <a class="btn sage" href={contact('Bilan comportemental')}>Réserver mon bilan <Icon name="arrow" size={17} /></a>
-            <OsloTip><p>Pas sûr·e ? La séance bilan est faite pour ça : ma maîtresse vous conseille la formule la plus adaptée à la fin du rendez-vous.</p></OsloTip>
+            <p class="smeta">1h30 à 2h · chez vous</p>
+            <p>{bilan.pitch} Une rencontre chez vous pour analyser l’environnement de votre chien, comprendre l’origine de ses problématiques et établir un plan d’action personnalisé.</p>
+            <ul class="check">{bilan.features.map((f) => <li>{f}</li>)}</ul>
+            <a class="btn ghost" href={contact('Bilan complet')}>Réserver mon bilan complet <Icon name="arrow" size={17} /></a>
+          </article>
+        </div>
+        <div class="why">
+          <div class="photo pimg"><Image src={paulineRecompense} alt="Pauline, accroupie sur un chemin, récompense une chienne au poil fauve" widths={[400, 675]} sizes="(min-width: 960px) 360px, 90vw" /></div>
+          <div>
+            <p class="ptag">Pourquoi deux bilans ?</p>
+            <h3 class="ptitle">L’un pour <em>se rencontrer</em>, l’autre pour <em>bien travailler</em>.</h3>
+            <p>{bilanWhy}</p>
+            <OsloTip><p>Le bilan complet est inclus dans les forfaits 3 et 5 séances : si vous choisissez un forfait, il n’y a rien à payer en plus.</p></OsloTip>
           </div>
         </div>
       </div>
@@ -225,9 +226,9 @@ const baladeFaq = [
         <div class="prow">
           <div class="photo pimg"><Image src={groupeDeChiens} alt="Un petit groupe de chiens, dont un samoyède, se rencontre au bord d’un chemin" widths={[400, 675]} sizes="(min-width: 960px) 420px, 90vw" /></div>
           <div>
-            <p class="ptag">Une fois par semaine · petit groupe</p>
+            <p class="ptag">Une fois par semaine · 1h à 2h · gratuit</p>
             <h3 class="ptitle">Marcher et progresser <em>ensemble</em>.</h3>
-            <p class="lead">Chaque semaine, je vous propose une balade collective en petit groupe : un moment encadré pour socialiser votre chien, mettre en pratique ses apprentissages et partager un bon moment.</p>
+            <p class="lead">Chaque semaine, je vous propose une balade collective gratuite en petit groupe, réservée aux chiens que j’ai déjà rencontrés en bilan complet : un moment encadré pour socialiser votre chien, mettre en pratique ses apprentissages et partager un bon moment.</p>
             <div class="bens">
               {benefits.map((b) => (
                 <div class="ben"><span class="icon-c"><LIcon name={b.icon} /></span><div><h4>{b.title}</h4><p>{b.text}</p></div></div>
@@ -247,6 +248,8 @@ const baladeFaq = [
             <p class="ptag">Pour qui ?</p>
             <ul class="check who">{who.map((w) => <li>{w}</li>)}</ul>
             <a class="btn sage" href={contact('Balade collective')}>Réserver ma place <Icon name="arrow" size={17} /></a>
+            <p class="ptag bfaq-t">Questions sur les balades</p>
+            <Faq items={baladeFaq} ld={false} />
             <OsloTip mood="joyeux"><p>Je participe souvent aux balades : je montre l’exemple aux plus jeunes… et je profite des pauses pour renifler partout !</p></OsloTip>
           </div>
         </div>
@@ -254,31 +257,11 @@ const baladeFaq = [
     </div>
   </section>
 
-  <!-- ============ 3. GALERIE ============ -->
-  <section class="gal-s">
-    <div class="w">
-      <div class="head center"><div class="osl-say"><OsloAvatar size={120} mood="joyeux" /><p class="label osl-bub">En images</p></div><h2 data-split>Ça court, ça <em>renifle</em>, ça joue.</h2></div>
-      <div class="media" data-media>
-        {media.map((m, i) => (
-          m.kind === 'photo' ? (
-            <figure class:list={['photo', 'mitem', { extra: i >= VISIBLE }]}><Image src={m.src} alt={m.alt} widths={[360, 560]} sizes="(min-width: 1000px) 280px, 45vw" /></figure>
-          ) : (
-            <figure class:list={['photo', 'mitem', 'vid', { extra: i >= VISIBLE }]}>
-              <video src={`${m.src}#t=0.5`} muted playsinline loop preload="metadata" disablepictureinpicture aria-label={m.label} data-silent></video>
-              <button class="vplay" type="button" aria-label="Lire la vidéo" data-vplay><span class="vi" aria-hidden="true"></span></button>
-            </figure>
-          )
-        ))}
-      </div>
-      <div class="cta"><button class="btn ghost" type="button" data-more aria-expanded="false">Voir plus de photos et vidéos</button></div>
-    </div>
-  </section>
-
   <!-- ============ 4. FAQ (l’appel final est le bandeau du pied de page) ============ -->
   <section id="questions" class="anchor bg-stone">
     <div class="w narrow">
       <div class="head center"><div class="osl-say"><OsloAvatar size={120} mood="surpris" /><p class="label osl-bub">Questions fréquentes</p></div><h2 data-split>Vous vous demandez…</h2></div>
-      <Faq items={[...faq, ...baladeFaq]} />
+      <Faq items={faq} />
     </div>
   </section>
 </Layout>
@@ -329,37 +312,13 @@ const baladeFaq = [
   window.addEventListener('hashchange', () => fromHash(true));
   fromHash(true);
 
-  /* ---------- Galerie : voir plus ---------- */
-  const more = document.querySelector<HTMLButtonElement>('[data-more]');
-  const mediaBox = document.querySelector<HTMLElement>('[data-media]');
-  more?.addEventListener('click', () => {
-    const open = mediaBox!.classList.toggle('all');
-    more.setAttribute('aria-expanded', String(open));
-    more.textContent = open ? 'Voir moins' : 'Voir plus de photos et vidéos';
-  });
-
-  /* ---------- Vidéos : toujours sans le son ---------- */
-  document.querySelectorAll<HTMLVideoElement>('video[data-silent]').forEach((v) => {
-    const fig = v.closest('.vid')!;
-    const btn = fig.querySelector<HTMLButtonElement>('[data-vplay]')!;
-    const mute = () => { v.muted = true; v.volume = 0; };
-    mute();
-    v.addEventListener('volumechange', mute);
-    const sync = () => {
-      fig.classList.toggle('playing', !v.paused);
-      btn.setAttribute('aria-label', v.paused ? 'Lire la vidéo' : 'Mettre en pause');
-    };
-    btn.addEventListener('click', () => { mute(); v.paused ? v.play() : v.pause(); });
-    v.addEventListener('play', sync);
-    v.addEventListener('pause', sync);
-  });
 </script>
 
 <style>
   .anchor { scroll-margin-top: 90px; }
 
   /* ---------- 1. Vue rapide ---------- */
-  .quick-s { padding-top: clamp(40px, 5vw, 64px); }
+  .quick-s { padding-top: clamp(28px, 3.5vw, 44px); }
   .quick { display: grid; gap: 16px; }
   @media (min-width: 640px) { .quick { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1100px) { .quick { grid-template-columns: repeat(4, 1fr); } }
@@ -374,9 +333,15 @@ const baladeFaq = [
   .qpoints { flex: 1; margin: 0 0 18px; font-size: .92rem; gap: 6px; }
   .qmore { align-self: flex-start; display: inline-flex; gap: 6px; font-size: .92rem; font-weight: 500; color: var(--sage); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
   .qmore:hover { color: var(--sage-d); }
-  .info { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; margin-top: 32px; color: var(--ink2); font-size: .95rem; }
+  .info { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; margin-top: 40px; color: var(--ink2); font-size: .95rem; }
   .info p { display: flex; align-items: center; gap: 10px; margin: 0; }
   .info :global(svg) { color: var(--sage); }
+  .conds { display: grid; gap: 16px; margin-top: 28px; }
+  @media (min-width: 820px) { .conds { grid-template-columns: 1fr 1fr; } }
+  .conds > div { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 22px; }
+  .conds p { margin: 0; color: var(--ink2); font-size: .93rem; line-height: 1.55; }
+  .conds .cond-t { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--ink); font-weight: 600; font-size: .95rem; }
+  .conds :global(svg) { color: var(--sage); }
 
   /* ---------- 2. Onglets ---------- */
   .tablist { display: flex; gap: 8px; margin: 8px auto 28px; padding: 6px; width: fit-content; max-width: 100%; overflow-x: auto; background: var(--white); border: 1px solid var(--line); border-radius: 999px; scrollbar-width: none; }
@@ -395,10 +360,31 @@ const baladeFaq = [
   .panel:focus-visible { outline: 2px solid var(--sage); outline-offset: 4px; }
   :global(.no-js) .panel[hidden] { display: block; margin-top: 20px; }
   @keyframes pin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .free-band { display: grid; gap: 18px; align-items: center; margin-top: 36px; padding: 22px clamp(20px, 3vw, 32px); border: 1px solid var(--sage); box-shadow: inset 0 0 0 1px var(--sage); border-radius: var(--r-lg); background: var(--sage-l); }
+  @media (min-width: 900px) { .free-band { grid-template-columns: auto 1fr auto; gap: 24px; } }
+  .free-band .icon-c { background: var(--white); }
+  .fb-t { margin: 0 0 4px; font-family: var(--display); font-weight: 500; font-size: clamp(1.2rem, 2vw, 1.45rem); letter-spacing: -.02em; color: var(--ink); }
+  .fb-s { margin: 0; color: var(--ink2); font-size: .95rem; }
+  @media (max-width: 520px) { .free-band .btn { width: 100%; } }
+  .duo { display: grid; gap: 20px; }
+  @media (min-width: 900px) { .duo { grid-template-columns: 1fr 1fr; } }
+  .step { display: flex; flex-direction: column; gap: 4px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(22px, 3vw, 34px); }
+  .step.free { border-color: var(--sage); box-shadow: inset 0 0 0 1px var(--sage); }
+  .step .ptag { display: inline-flex; align-items: center; gap: 8px; }
+  .step .ptitle { margin: 0; }
+  .smeta { margin: 4px 0 12px; font-size: .9rem; color: var(--ink3); }
+  .step > p:not(.ptag):not(.smeta):not(.snote) { margin: 0 0 16px; color: var(--ink2); }
+  .step .check { margin-bottom: 20px; }
+  .snote { margin: 0 0 20px; font-size: .9rem; color: var(--sage-d); }
+  .step .btn { margin-top: auto; align-self: flex-start; }
+  .why { display: grid; gap: 28px; align-items: center; margin-top: clamp(32px, 4vw, 48px); }
+  @media (min-width: 960px) { .why { grid-template-columns: .55fr 1.45fr; gap: 48px; } }
+  .why > div > p:not(.ptag) { color: var(--ink2); }
   .prow { display: grid; gap: 32px; align-items: start; }
   @media (min-width: 960px) { .prow { grid-template-columns: .8fr 1.2fr; gap: 56px; } }
   .pimg { aspect-ratio: 4 / 5; }
   @media (max-width: 959px) { .pimg { aspect-ratio: 16 / 10; } }
+  .bfaq-t { margin-top: 32px !important; }
   .ptag { margin: 0 0 8px; font-size: .76rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); }
   .ptitle { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 14px; }
   .cols2 { margin: 24px 0; }
@@ -464,23 +450,5 @@ const baladeFaq = [
   .steps p { margin: 0; color: var(--ink2); font-size: .94rem; }
   .who { margin: 10px 0 24px; }
 
-  /* ---------- 3. Galerie ---------- */
-  .media { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
-  @media (min-width: 1000px) { .media { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
-  .mitem { margin: 0; aspect-ratio: 3 / 4; }
-  .mitem.extra { display: none; }
-  .media.all .mitem.extra { display: block; animation: pin .35s var(--ease); }
-  .vid { position: relative; background: #111; }
-  .vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .vplay { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: rgb(0 0 0 / .18); cursor: pointer; transition: background .3s; }
-  .vplay:hover { background: rgb(0 0 0 / .08); }
-  .vplay .vi { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: rgb(255 255 255 / .92); box-shadow: 0 8px 24px -8px rgb(0 0 0 / .5); }
-  .vplay .vi::before { content: ''; margin-left: 4px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent var(--ink); }
-  .vid.playing .vplay { background: transparent; }
-  .vid.playing .vplay .vi { opacity: 0; transition: opacity .3s; }
-  .vid.playing:hover .vplay .vi { opacity: 1; }
-  .vid.playing .vplay .vi::before { margin-left: 0; width: 14px; height: 18px; border: 0; border-left: 5px solid var(--ink); border-right: 5px solid var(--ink); }
-  .vplay:focus-visible { outline: 3px solid var(--sage); outline-offset: -3px; }
-  .cta { display: flex; justify-content: center; margin-top: 28px; }
 
 </style>

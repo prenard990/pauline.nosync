@@ -1,6 +1,6 @@
 ---
 import OsloAvatar from './OsloAvatar.astro';
-import { nav, site } from '../data/site';
+import { nav, site, freeCall } from '../data/site';
 import Icon from './Icon.astro';
 // cta = false : pas de bandeau « Commençons par faire connaissance » (ex. accueil, qui a déjà son appel final)
 interface Props { cta?: boolean }
@@ -14,9 +14,9 @@ const { cta = true } = Astro.props;
         <h2 data-split>Commençons par <em>faire connaissance</em>.</h2>
       </div>
       <div>
-        <p class="sub">La séance bilan permet d’observer votre chien, de comprendre votre quotidien et de définir ensemble un plan adapté.</p>
+        <p class="sub">Un appel découverte gratuit de 30 minutes, par téléphone, pour faire le point sur votre chien et voir ensemble comment avancer. Sans engagement.</p>
         <div class="btns">
-          <a class="btn light" href="/contact/?motif=Bilan%20comportemental&offre=S%C3%A9ance%20bilan">Réserver une séance bilan <Icon name="arrow" size={17} /></a>
+          <a class="btn light" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
         </div>
       </div>
     </div>
@@ -25,7 +25,7 @@ const { cta = true } = Astro.props;
     <div class="w cols">
       <div>
         <p class="brand">Pauline Renard</p>
-        <p class="muted">{site.role} à Lyon.<br />Diplômée EFM Métiers Animaliers · Titulaire de l’ACACED</p>
+        <p class="muted">{site.role} à Lyon.<br />Diplômée éducateur comportementaliste canin par EFM Métiers Animaliers · Titulaire de l’ACACED + TAV</p>
       </div>
       <div>
         <p class="t">Navigation</p>
@@ -37,18 +37,20 @@ const { cta = true } = Astro.props;
           <li><a href="/contact/">Formulaire de contact</a></li>
           <li><a href="/espace-client/">Espace client</a></li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li class="muted">{site.city} · {site.area}</li>
+          <li class="muted">{site.location}</li>
+          <li><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href={site.reviewUrl} target="_blank" rel="noopener">Laisser un avis Google</a></li>
         </ul>
       </div>
     </div>
-    <div class="w bottom"><span>© {new Date().getFullYear()} Pauline Renard</span><span>Éducatrice &amp; comportementaliste canin · Lyon</span></div>
+    <div class="w bottom"><span>© {new Date().getFullYear()} Pauline Renard</span><span>Éducateur canin &amp; comportementaliste · {site.location}</span></div>
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="paw-sym" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><ellipse cx="5.5" cy="10" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9" cy="5" rx="2" ry="2.6"/><ellipse cx="15" cy="5" rx="2" ry="2.6"/></g></symbol>
   </svg>
 </footer>
 <style>
-  .cta { padding: clamp(80px, 10vw, 130px) 0; }
+  .cta { padding: clamp(52px, 6.5vw, 90px) 0; }
   .cta-grid { display: grid; gap: 40px; align-items: end; }
   @media (min-width: 900px) { .cta-grid { grid-template-columns: 1.2fr .8fr; } }
   .cta .label:not(.osl-bub) { color: #c9dccd; }

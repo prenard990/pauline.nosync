@@ -6,6 +6,7 @@ import Layout from '../../layouts/Layout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
 import OsloTip from '../../components/OsloTip.astro';
+import { site, freeCall } from '../../data/site';
 
 export async function getStaticPaths() {
   const all = await getCollection('conseils');
@@ -16,7 +17,7 @@ const { Content } = await render(entry);
 const { title, description, category, cover, coverAlt, readingTime } = entry.data;
 const related = all.filter((a) => a.id !== entry.id).sort((a, b) => Number(b.data.category === category) - Number(a.data.category === category)).slice(0, 3);
 ---
-<Layout footerCta={false} title={title} description={description} image={cover} type="article">
+<Layout footerCta={false} title={title} description={`${description} Les conseils de Pauline Renard, éducateur canin à Lyon.`} image={cover} type="article">
   <div class="progress" aria-hidden="true"></div>
   <article>
     <header class="ah" data-hero>
@@ -34,8 +35,8 @@ const related = all.filter((a) => a.id !== entry.id).sort((a, b) => Number(b.dat
       <aside class="box" data-reveal>
         <div class="osl-say"><OsloAvatar size={120} mood="bravo" /><p class="label osl-bub">Accompagnement personnalisé</p></div>
         <p class="t">Chaque chien est unique.</p>
-        <p class="muted">Lors d’une séance bilan, on analyse votre situation et je vous propose un plan adapté.</p>
-        <a class="btn sage" href="/contact/">Réserver une séance bilan <Icon name="arrow" size={17} /></a>
+        <p class="muted">Lors d’un appel découverte gratuit de 30 minutes, par téléphone, vous m’exposez la situation et je vous indique les points à travailler.</p>
+        <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
       </aside>
     </div>
   </article>
@@ -49,7 +50,7 @@ const related = all.filter((a) => a.id !== entry.id).sort((a, b) => Number(b.dat
 <style>
   .progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; background: var(--sage); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; }
   @supports (animation-timeline: scroll()) { .progress { animation: grow linear both; animation-timeline: scroll(root); } @keyframes grow { to { transform: scaleX(1); } } }
-  .ah { padding: clamp(48px, 7vw, 96px) 0 clamp(40px, 5vw, 64px); }
+  .ah { padding: clamp(36px, 5vw, 72px) 0 clamp(28px, 3.5vw, 48px); }
   .back { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink2); text-decoration: none; margin-bottom: 30px; }
   .back :global(svg) { transform: rotate(180deg); }
   .back:hover { color: var(--ink); }

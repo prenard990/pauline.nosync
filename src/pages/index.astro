@@ -134,6 +134,13 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
           </article>
         ))}
       </div>
+      <div class="private" data-reveal>
+        <span class="icon-c"><LIcon name="key" /></span>
+        <div>
+          <h3>Votre accès privé</h3>
+          <p>Chaque client dispose d’un espace personnel en ligne : vous y retrouvez votre bilan, le suivi de votre chien et les exercices à pratiquer entre les séances.</p>
+        </div>
+      </div>
       <p class="center more-p"><a class="btn ghost" href="/prestations/#tarifs">Voir les tarifs <Icon name="arrow" size={17} /></a></p>
     </div>
   </section>
@@ -310,6 +317,9 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
   .offer h3 { margin: 0 0 12px; font-size: 1.35rem; }
   .o-txt { flex: 1; color: var(--ink2); font-size: .97rem; margin: 0 0 22px; }
   .more-p { margin-top: 56px; }
+  .private { display: flex; gap: 18px; align-items: flex-start; margin-top: 28px; padding: 22px 24px; border: 1px solid var(--sage); border-radius: var(--r); background: var(--white); }
+  .private h3 { margin: 2px 0 6px; font-size: 1.15rem; }
+  .private p { margin: 0; color: var(--ink2); font-size: .97rem; }
 
   /* 6. Avis + contact */
   .final-s { padding-top: 0; padding-bottom: 0; }

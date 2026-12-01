@@ -79,6 +79,7 @@ export const prices = [
       'Histoire, santé, quotidien : tout ce qui compte pour comprendre',
       'Analyse de l’origine des comportements gênants',
       'Plan de travail détaillé et personnalisé',
+      'Bilan consultable dans votre accès privé',
     ],
     featured: false,
   },
@@ -90,7 +91,7 @@ export const prices = [
     features: [
       'Travail à domicile ou en extérieur',
       'Exercices adaptés à votre chien',
-      'Récapitulatif des exercices après la séance',
+      'Exercices et suivi dans votre accès privé',
       'Idéal pour un point d’étape',
     ],
     featured: false,
@@ -103,7 +104,7 @@ export const prices = [
     features: [
       'Progression construite séance après séance',
       'Idéal pour l’éducation de base ou un chiot',
-      'Suivi de vos avancées entre les séances',
+      'Suivi et exercices dans votre accès privé',
       'Soit 15 € d’économie',
     ],
     featured: true,
@@ -115,6 +116,7 @@ export const prices = [
     pitch: 'Pour les problématiques de comportement.',
     features: [
       'Accompagnement dans la durée',
+      'Suivi et exercices dans votre accès privé',
       'Réactivité, anxiété, protection de ressources…',
       'Généralisation dans différents lieux',
       'Soit 35 € d’économie',

@@ -1,0 +1,757 @@
+---
+// Espace client : chaque client retrouve son bilan, ses séances, les comptes rendus et les exercices débloqués,
+// et peut demander un créneau. Connexion : nom de famille + nom du chien + code personnel (envoyé par e-mail
+// depuis l'application « Mes bilans »).
+// Tout le contenu est publié depuis l'application (bouton « Publier sur l'espace client ») et servi par
+// worker/index.js (/api/espace…). Les exercices pas encore débloqués ne sont jamais envoyés en ligne : seul leur titre l'est.
+// Interactif : mode entraînement pas à pas, « je l'ai fait aujourd'hui », plan d'action à cocher, ajout à l'agenda.
+// Ces suivis (entraînements, cases cochées) restent sur l'appareil du client (localStorage).
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { getImage } from 'astro:assets';
+import { site } from '../data/site';
+import heureux from '../assets/oslo/heureux.jpg';
+import joyeux from '../assets/oslo/joyeux.jpg';
+import clinOeil from '../assets/oslo/clin-oeil.jpg';
+import bravo from '../assets/oslo/bravo.jpg';
+import curieux from '../assets/oslo/curieux.jpg';
+import fier from '../assets/oslo/fier.jpg';
+const moods = { heureux, joyeux, 'clin-oeil': clinOeil, bravo, curieux, fier };
+const oslo: Record<string, string> = {};
+for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, width: 200, format: 'webp' })).src;
+---
+<Layout title="Espace client" description="Espace client : votre bilan, vos séances et vos exercices avec Pauline Renard." footerCta={false} noindex>
+  <section class="ec" data-oslo={JSON.stringify(oslo)}>
+    <div class="w">
+      <div id="login" class="login" hidden>
+        <div class="login-hero">
+          <img class="login-oslo" src={oslo.heureux} alt="" width="110" height="110" />
+          <div>
+            <p class="label">Espace client</p>
+            <h1 class="h">Votre suivi, <em>au même endroit</em></h1>
+          </div>
+        </div>
+        <p class="lead">Votre bilan, vos prochaines séances, le compte rendu de chaque séance et vos exercices, à faire pas à pas. Les identifiants vous ont été envoyés par e-mail.</p>
+        <form id="lf" class="card" novalidate>
+          <div class="two">
+            <label>Votre nom de famille<input name="nom" required autocomplete="family-name" /></label>
+            <label>Le nom de votre chien<input name="chien" required autocomplete="off" /></label>
+          </div>
+          <label>Code personnel<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. : K7M-Q2P" maxlength="12" class="code" /></label>
+          <button class="btn sage" type="submit"><span class="lbl">Accéder à mon espace</span> <Icon name="arrow" size={17} /></button>
+          <p class="msg" id="lmsg" role="status" aria-live="polite"></p>
+          <p class="privacy">Code perdu ? Écrivez-moi à <a href={`mailto:${site.email}`}>{site.email}</a> et je vous en renvoie un. Sur un ordinateur partagé, pensez à vous déconnecter.</p>
+        </form>
+      </div>
+
+      <div id="wait" class="wait"><span class="paws" aria-hidden="true"><i></i><i></i><i></i></span> Chargement de votre espace…</div>
+
+      <div id="app" hidden>
+        <div class="top">
+          <div>
+            <p class="label">Espace client</p>
+            <h1 class="h" id="hello"></h1>
+          </div>
+          <button class="btn ghost" id="logout" type="button">Se déconnecter</button>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="Rubriques de l’espace client">
+          <button role="tab" data-tab="accueil">Accueil</button>
+          <button role="tab" data-tab="bilan">Mon bilan</button>
+          <button role="tab" data-tab="seances">Séances</button>
+          <button role="tab" data-tab="exercices">Exercices</button>
+          <button role="tab" data-tab="reserver">Réserver</button>
+          <span class="ink" aria-hidden="true"></span>
+        </nav>
+        <div id="pane" class="pane" role="tabpanel" tabindex="-1"></div>
+      </div>
+    </div>
+    <div id="trainer" class="trainer" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle"></div>
+  </section>
+</Layout>
+
+<style>
+  .ec { padding-top: clamp(28px, 5vw, 56px); padding-bottom: 90px; overflow-x: clip; }
+  .login { max-width: 720px; animation: rise .7s var(--ease) both; }
+  .login-hero { display: flex; align-items: center; gap: 18px; }
+  .login-oslo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--white), 0 0 0 4.5px var(--sage); animation: bob 3.2s ease-in-out infinite; flex: none; }
+  .h { font-family: var(--display); font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; margin: 8px 0 14px; }
+  .h em, .ec :global(h2 em) { font-family: var(--serif); font-weight: 400; }
+  .lead { color: var(--ink2); margin: 0 0 28px; max-width: 60ch; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(20px, 4vw, 36px); }
+  form.card { display: grid; gap: 20px; }
+  .wait { color: var(--ink2); display: flex; align-items: center; gap: 12px; padding: 30px 0; }
+  .ec [hidden] { display: none !important; }
+  /* Oslo est déjà dans la page : pas de bulle flottante du site ici */
+  :global([data-buddy]) { display: none !important; }
+  .paws { display: inline-flex; gap: 5px; }
+  .paws i { width: 9px; height: 9px; border-radius: 50%; background: var(--sage); animation: blink 1s ease-in-out infinite; }
+  .paws i:nth-child(2) { animation-delay: .15s; } .paws i:nth-child(3) { animation-delay: .3s; }
+  .two { display: grid; gap: 16px; }
+  @media (min-width: 620px) { .two { grid-template-columns: 1fr 1fr; } }
+  label { display: grid; gap: 7px; font-weight: 500; font-size: .9rem; }
+  input, textarea { font: inherit; font-weight: 400; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; transition: border-color .2s, box-shadow .2s, background .2s; }
+  input.code { text-transform: uppercase; letter-spacing: .18em; font-family: ui-monospace, 'Cascadia Mono', monospace; }
+  @media (max-width: 760px) { input, textarea { font-size: 16px; } }
+  input:focus, textarea:focus { outline: none; background: var(--white); border-color: var(--sage); box-shadow: 0 0 0 3px var(--sage-l); }
+  form .btn { justify-self: start; }
+  .btn[disabled] { opacity: .7; cursor: wait; }
+  .msg { margin: 0; font-weight: 500; }
+  .msg.err { color: var(--clay); animation: shake .4s; }
+  .msg:empty { display: none; }
+  .privacy { margin: 0; font-size: .85rem; color: var(--ink3); }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .top .h { margin-bottom: 0; }
+  .ec :global(.btn.ghost) { background: var(--white); border: 1px solid var(--line); color: var(--ink2); padding: 10px 18px; font-size: .9rem; }
+  .tabs { position: relative; display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 26px; scrollbar-width: none; }
+  .tabs button { font: inherit; font-size: .95rem; background: none; border: 0; padding: 13px 16px; color: var(--ink2); cursor: pointer; white-space: nowrap; transition: color .25s; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected='true'] { color: var(--sage); font-weight: 600; }
+  .tabs .ink { position: absolute; bottom: 0; left: 0; height: 2px; width: 0; background: var(--sage); border-radius: 2px; transition: transform .45s var(--ease), width .45s var(--ease); }
+  .pane:focus { outline: none; }
+  .ec :global(.pane > *) { animation: rise .5s var(--ease) both; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-3deg); } }
+  @keyframes blink { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(74 107 85 / .45); } 100% { box-shadow: 0 0 0 14px rgb(74 107 85 / 0); } }
+  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+  /* ---- éléments générés (globaux) ---- */
+  .ec :global(.rv) { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .7s var(--ease); }
+  .ec :global(.rv.in) { opacity: 1; transform: none; }
+  .ec :global(.grid) { display: grid; gap: 18px; }
+  @media (min-width: 860px) { .ec :global(.g2) { grid-template-columns: 1fr 1fr; } .ec :global(.g3) { grid-template-columns: repeat(3, 1fr); } }
+  .ec :global(.box) { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 3vw, 28px); transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .3s; }
+  .ec :global(.box.lift:hover) { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d3cdc0; }
+  .ec :global(.box h2) { font-family: var(--display); font-size: 1.25rem; margin: 0 0 12px; }
+  .ec :global(.kicker) { font-size: .74rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin: 0 0 8px; }
+  .ec :global(.big) { font-family: var(--display); font-size: 1.45rem; line-height: 1.2; margin: 0 0 4px; }
+  .ec :global(.muted) { color: var(--ink2); }
+  .ec :global(.small) { font-size: .88rem; }
+  .ec :global(.empty) { color: var(--ink3); margin: 0; }
+  .ec :global(.link) { background: none; border: 0; padding: 0; font: inherit; color: var(--sage); font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .ec :global(.link::after) { content: '→'; transition: transform .3s var(--ease); }
+  .ec :global(.link:hover::after) { transform: translateX(4px); }
+  .ec :global(.link.nolink::after) { content: none; }
+  .ec :global(.pill) { display: inline-block; font-size: .76rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--stone); color: var(--ink2); }
+  .ec :global(.pill.ok) { background: var(--sage-l); color: var(--sage-d); }
+  .ec :global(.pill.wait) { background: var(--clay-l); color: var(--clay); }
+  .ec :global(.txt) { white-space: pre-wrap; margin: 0 0 8px; }
+  .ec :global(.btn.sm) { padding: 10px 16px; font-size: .9rem; }
+
+  /* accueil */
+  .ec :global(.hero) { display: grid; gap: 20px; align-items: center; background: linear-gradient(135deg, var(--sage-l), #f3f1e8 70%); border: 1px solid #d5e0d5; border-radius: var(--r-lg); padding: clamp(20px, 4vw, 34px); margin-bottom: 18px; position: relative; overflow: hidden; }
+  @media (min-width: 760px) { .ec :global(.hero) { grid-template-columns: auto 1fr auto; } }
+  .ec :global(.hero-oslo) { width: 108px; height: 108px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--white); animation: bob 3.4s ease-in-out infinite; cursor: pointer; }
+  .ec :global(.bubble) { background: var(--white); border-radius: 18px 18px 18px 4px; padding: 14px 18px; box-shadow: var(--shadow); max-width: 520px; position: relative; animation: pop .6s var(--ease) .2s both; }
+  .ec :global(.bubble b) { font-family: var(--display); }
+  .ec :global(.count) { text-align: center; }
+  .ec :global(.count .n) { font-family: var(--display); font-size: clamp(2.6rem, 7vw, 3.6rem); line-height: 1; color: var(--sage-d); display: block; }
+  .ec :global(.ring) { display: flex; gap: 16px; align-items: center; }
+  .ec :global(.ring svg) { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
+  .ec :global(.ring circle) { fill: none; stroke-width: 9; }
+  .ec :global(.ring .bg) { stroke: var(--stone2); }
+  .ec :global(.ring .fg) { stroke: var(--sage); stroke-linecap: round; transition: stroke-dashoffset 1.4s var(--ease); }
+  .ec :global(.ring .fg.clay) { stroke: var(--clay); }
+  .ec :global(.ring-n) { font-family: var(--display); font-size: 1.6rem; line-height: 1; }
+  .ec :global(.week) { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .ec :global(.week span) { flex: 1; text-align: center; font-size: .72rem; color: var(--ink3); }
+  .ec :global(.week i) { display: block; height: 34px; border-radius: 10px; background: var(--stone); margin-bottom: 4px; transition: background .4s; position: relative; }
+  .ec :global(.week i.on) { background: var(--sage); animation: pop .5s var(--ease) both; }
+  .ec :global(.week i.on::after) { content: '🐾'; position: absolute; inset: 0; display: grid; place-items: center; font-size: .9rem; }
+  .ec :global(.week .today) { color: var(--ink); font-weight: 700; }
+
+  /* parcours */
+  .ec :global(.trail) { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding: 8px 4px 14px; scrollbar-width: thin; }
+  .ec :global(.step) { flex: 1 0 96px; display: grid; justify-items: center; gap: 8px; text-align: center; position: relative; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 0 4px; }
+  .ec :global(.step::before) { content: ''; position: absolute; top: 21px; left: -50%; right: 50%; height: 3px; background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); z-index: 0; }
+  .ec :global(.step.done::before), .ec :global(.step.cur::before) { background: var(--sage); }
+  .ec :global(.step:first-child::before) { display: none; }
+  .ec :global(.dot) { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--white); border: 2px solid var(--line); z-index: 1; font-weight: 700; transition: transform .3s var(--ease); }
+  .ec :global(.step:hover .dot) { transform: scale(1.1); }
+  .ec :global(.step.done .dot) { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .ec :global(.step.cur .dot) { border-color: var(--sage); color: var(--sage); animation: pulse 1.8s infinite; }
+  .ec :global(.step small) { font-size: .78rem; color: var(--ink2); line-height: 1.25; }
+
+  /* bilan */
+  .ec :global(.bhero) { display: grid; gap: 18px; align-items: center; margin-bottom: 22px; }
+  @media (min-width: 760px) { .ec :global(.bhero) { grid-template-columns: 1fr auto; } }
+  .ec :global(.bhero h2) { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; margin: 0; }
+  .ec :global(.quote) { position: relative; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px 22px 20px 70px; font-family: var(--serif); font-size: 1.15rem; line-height: 1.5; white-space: pre-wrap; margin-bottom: 22px; }
+  .ec :global(.quote img) { position: absolute; left: 14px; top: 18px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .ec :global(.chap) { position: sticky; top: 10px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 8px; margin: 0 -8px 18px; background: rgb(251 250 247 / .9); backdrop-filter: blur(10px); border-radius: 99px; scrollbar-width: none; }
+  .ec :global(.chap button) { font: inherit; font-size: .86rem; white-space: nowrap; border: 1px solid var(--line); background: var(--white); border-radius: 99px; padding: 7px 14px; cursor: pointer; transition: all .3s var(--ease); }
+  .ec :global(.chap button.on) { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .ec :global(.bsec) { scroll-margin-top: 80px; margin: 0 0 40px; }
+  .ec :global(.bsec > h3) { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 1.35rem; margin: 0 0 16px; }
+  .ec :global(.bsec > h3 .ico) { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--sage-l); font-size: 1.25rem; flex: none; }
+  .ec :global(.cards) { display: grid; gap: 12px; }
+  @media (min-width: 760px) { .ec :global(.cards) { grid-template-columns: 1fr 1fr; } }
+  .ec :global(.ci) { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
+  .ec :global(.ci b) { display: block; font-family: var(--display); margin-bottom: 4px; color: var(--sage-d); }
+  .ec :global(details.ci > summary) { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .ec :global(details.ci > summary::-webkit-details-marker) { display: none; }
+  .ec :global(details.ci > summary::after) { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--sage); transition: transform .3s var(--ease); }
+  .ec :global(details.ci[open] > summary::after) { transform: rotate(45deg); }
+  .ec :global(details.ci p) { margin: 8px 0 0; animation: rise .4s var(--ease) both; }
+  .ec :global(.axes) { display: grid; gap: 14px; counter-reset: ax; }
+  @media (min-width: 760px) { .ec :global(.axes) { grid-template-columns: repeat(2, 1fr); } }
+  .ec :global(.axe) { position: relative; background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px 18px 74px; min-height: 84px; transition: transform .35s var(--ease), box-shadow .35s; }
+  .ec :global(.axe:hover) { transform: translateY(-3px) rotate(-.4deg); box-shadow: var(--shadow); }
+  .ec :global(.axe::before) { counter-increment: ax; content: counter(ax); position: absolute; left: 18px; top: 18px; width: 40px; height: 40px; border-radius: 50%; background: var(--sage); color: #fff; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+  .ec :global(.axe b) { display: block; font-family: var(--display); font-size: 1.05rem; margin-bottom: 2px; }
+  .ec :global(.stepper) { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .ec :global(.stepper li) { position: relative; padding: 0 0 22px 46px; }
+  .ec :global(.stepper li::before) { content: ''; position: absolute; left: 15px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+  .ec :global(.stepper li:last-child::before) { display: none; }
+  .ec :global(.stepper .sd) { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: var(--white); display: grid; place-items: center; font-size: .82rem; font-weight: 700; }
+  .ec :global(.stepper li.done .sd) { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .ec :global(.stepper li.done::before) { background: var(--sage); }
+  .ec :global(.check) { display: grid; gap: 8px; }
+  .ec :global(.chk) { display: flex; gap: 12px; align-items: flex-start; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; cursor: pointer; transition: background .3s, border-color .3s; }
+  .ec :global(.chk input) { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .ec :global(.chk .bx) { width: 24px; height: 24px; flex: none; border-radius: 8px; border: 2px solid var(--ink3); display: grid; place-items: center; color: #fff; font-size: .85rem; transition: all .3s var(--ease); margin-top: 1px; }
+  .ec :global(.chk input:checked + .bx) { background: var(--sage); border-color: var(--sage); transform: rotate(-8deg) scale(1.05); }
+  .ec :global(.chk input:checked + .bx::after) { content: '✓'; animation: pop .35s var(--ease); }
+  .ec :global(.chk input:checked ~ span:last-child) { color: var(--ink3); text-decoration: line-through; text-decoration-color: var(--sage); }
+  .ec :global(.chk input:focus-visible + .bx) { box-shadow: 0 0 0 3px var(--sage-l); }
+  .ec :global(.bar) { height: 8px; border-radius: 99px; background: var(--stone2); overflow: hidden; margin: 6px 0 12px; }
+  .ec :global(.bar i) { display: block; height: 100%; background: var(--sage); border-radius: 99px; transition: width .8s var(--ease); }
+  .ec :global(.fhero) { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .ec :global(.fhero img) { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--white), 0 0 0 5.5px #e9c46a; animation: bob 3.2s ease-in-out infinite; }
+  .ec :global(.fpara) { position: relative; max-width: 760px; background: linear-gradient(135deg, #fffaf0, #f4f8f2); border: 1px solid #ecdcb4; border-radius: 22px; padding: 22px 26px 20px 62px; font-family: var(--serif); font-size: 1.22rem; line-height: 1.6; color: var(--ink); }
+  .ec :global(.fpara p) { margin: 0 0 8px; }
+  .ec :global(.fpara p:last-child) { margin-bottom: 0; }
+  .ec :global(.fpara .star) { position: absolute; left: 22px; top: 22px; font-size: 1.5rem; line-height: 1; }
+  .ec :global(.fpara.in .star) { display: inline-block; animation: pop .6s var(--ease) .3s both; }
+  @media (max-width: 600px) { .ec :global(.fpara) { padding: 18px 18px 16px 50px; font-size: 1.1rem; } .ec :global(.fpara .star) { left: 16px; top: 18px; } }
+  .ec :global(.fbox) { background: linear-gradient(135deg, #fffaf0, var(--white)); border-color: #ecdcb4; }
+  .ec :global(.fquote) { font-family: var(--serif); font-size: 1.1rem; line-height: 1.5; margin: 0; }
+  .ec :global(.vigil) { background: var(--clay-l); border-left: 4px solid var(--clay); padding: 14px 18px; border-radius: 0 14px 14px 0; margin: 0 0 22px; }
+
+  /* exercices */
+  .ec :global(.exg) { display: grid; gap: 14px; }
+  @media (min-width: 700px) { .ec :global(.exg) { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1050px) { .ec :global(.exg) { grid-template-columns: repeat(3, 1fr); } }
+  .ec :global(.exc) { position: relative; text-align: left; font: inherit; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 20px; cursor: pointer; display: grid; gap: 10px; align-content: start; min-height: 170px; transition: transform .35s var(--ease), box-shadow .35s, border-color .3s; overflow: hidden; }
+  .ec :global(.exc:hover) { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--sage); }
+  .ec :global(.exc .ex-ico) { width: 46px; height: 46px; border-radius: 15px; background: var(--sage-l); display: grid; place-items: center; font-size: 1.4rem; }
+  .ec :global(.exc h3) { font-family: var(--display); font-size: 1.12rem; margin: 0; line-height: 1.2; }
+  .ec :global(.exc .go) { margin-top: auto; color: var(--sage); font-weight: 600; font-size: .9rem; }
+  .ec :global(.exc.lock) { background: repeating-linear-gradient(-45deg, var(--stone) 0 12px, #efebe3 12px 24px); border-style: dashed; cursor: help; }
+  .ec :global(.exc.lock:hover) { transform: none; box-shadow: none; border-color: var(--line); }
+  .ec :global(.exc.lock .ex-ico) { background: var(--white); }
+  .ec :global(.exc.lock.shake) { animation: shake .45s; }
+  .ec :global(.exc .cnt) { position: absolute; top: 16px; right: 16px; }
+
+  /* mode entraînement */
+  .trainer { position: fixed; inset: 0; z-index: 200; background: rgb(29 32 28 / .55); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; animation: fade .3s both; }
+  .trainer[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  .ec :global(.tr) { background: var(--paper); width: min(680px, 100%); max-height: calc(100dvh - 32px); border-radius: 26px; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; box-shadow: 0 30px 80px rgb(0 0 0 / .3); animation: pop .45s var(--ease) both; }
+  .ec :global(.tr-h) { padding: 18px 22px 10px; display: grid; gap: 10px; }
+  .ec :global(.tr-h .row) { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ec :global(.tr-h h2) { font-family: var(--display); font-size: 1.2rem; margin: 0; }
+  .ec :global(.x) { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); cursor: pointer; font-size: 1.2rem; flex: none; }
+  .ec :global(.prog) { display: flex; gap: 5px; }
+  .ec :global(.prog i) { flex: 1; height: 5px; border-radius: 99px; background: var(--stone2); transition: background .4s; }
+  .ec :global(.prog i.on) { background: var(--sage); }
+  .ec :global(.tr-b) { overflow: auto; padding: 10px 26px 20px; position: relative; touch-action: pan-y; }
+  .ec :global(.slide) { animation: slideIn .45s var(--ease) both; }
+  .ec :global(.slide.back) { animation-name: slideBack; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes slideBack { from { opacity: 0; transform: translateX(-40px); } }
+  .ec :global(.slide .sn) { font-family: var(--display); font-size: 4.2rem; line-height: 1; color: var(--sage-l); -webkit-text-stroke: 2px var(--sage); }
+  .ec :global(.slide .st) { font-size: 1.25rem; line-height: 1.5; margin: 10px 0; }
+  .ec :global(.slide .info) { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin: 10px 0; }
+  .ec :global(.slide .info b) { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink3); margin-bottom: 2px; }
+  .ec :global(.slide .goal) { font-family: var(--serif); font-size: 1.35rem; line-height: 1.4; margin: 6px 0 14px; }
+  .ec :global(.tr-f) { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--line); background: var(--white); }
+  .ec :global(.done-btn) { position: relative; }
+  .ec :global(.fly) { position: fixed; z-index: 300; pointer-events: none; font-size: 1.4rem; animation: fly 1.2s var(--ease) forwards; }
+  .ec :global(.cheer) { display: flex; gap: 14px; align-items: center; background: var(--sage-l); border-radius: 16px; padding: 12px 16px; margin-top: 14px; animation: pop .5s var(--ease) both; }
+  .ec :global(.cheer img) { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+
+  /* séances */
+  .ec :global(.tl) { position: relative; display: grid; gap: 16px; padding-left: 34px; }
+  .ec :global(.tl::before) { content: ''; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--line); }
+  .ec :global(.tl .fill) { position: absolute; left: 11px; top: 8px; width: 3px; border-radius: 3px; background: var(--sage); height: 0; transition: height 1.4s var(--ease); }
+  .ec :global(.sc) { position: relative; background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 18px 22px; }
+  .ec :global(.sc::before) { content: ''; position: absolute; left: -31px; top: 22px; width: 17px; height: 17px; border-radius: 50%; background: var(--white); border: 3px solid var(--line); }
+  .ec :global(.sc.done::before) { background: var(--sage); border-color: var(--sage); }
+  .ec :global(.sc.next) { border-color: var(--sage); box-shadow: 0 0 0 4px var(--sage-l); }
+  .ec :global(.sc.next::before) { border-color: var(--sage); animation: pulse 1.8s infinite; }
+  .ec :global(.sc.off) { opacity: .55; }
+  .ec :global(.sc-h) { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+  .ec :global(.sc-h b) { font-family: var(--display); font-size: 1.1rem; }
+  .ec :global(.sc details) { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .ec :global(.sc summary) { cursor: pointer; font-weight: 600; color: var(--sage); }
+  .ec :global(.sc details > div) { animation: rise .4s var(--ease) both; }
+  .ec :global(.lab) { font-weight: 600; margin-top: 12px; }
+  .ec :global(.sc ul) { margin: 6px 0; padding-left: 20px; }
+  .ec :global(.tags) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .ec :global(.tagb) { font: inherit; font-size: .86rem; border: 1px solid var(--line); background: var(--paper); border-radius: 99px; padding: 5px 12px; cursor: pointer; transition: border-color .2s; }
+  .ec :global(.tagb:hover) { border-color: var(--sage); }
+
+  /* réserver */
+  .ec :global(.dstrip) { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 14px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .ec :global(.dchip) { scroll-snap-align: start; flex: none; width: 76px; font: inherit; border: 1px solid var(--line); background: var(--white); border-radius: 18px; padding: 10px 6px; cursor: pointer; display: grid; justify-items: center; gap: 2px; transition: all .3s var(--ease); }
+  .ec :global(.dchip:hover) { transform: translateY(-2px); border-color: var(--sage); }
+  .ec :global(.dchip small) { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); }
+  .ec :global(.dchip b) { font-family: var(--display); font-size: 1.6rem; line-height: 1; }
+  .ec :global(.dchip[aria-pressed='true']) { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .ec :global(.dchip[aria-pressed='true'] small) { color: rgb(255 255 255 / .8); }
+  .ec :global(.slots) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .ec :global(.slot) { font: inherit; border: 1px solid var(--line); background: var(--white); border-radius: 14px; padding: 12px 18px; cursor: pointer; text-align: left; animation: pop .4s var(--ease) both; transition: border-color .2s, background .2s; }
+  .ec :global(.slot:hover) { border-color: var(--sage); }
+  .ec :global(.slot[aria-pressed='true']) { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .ec :global(.slot b) { font-family: var(--display); font-size: 1.15rem; }
+  .ec :global(.slot small) { display: block; font-size: .78rem; opacity: .8; }
+  .ec :global(.confirm) { display: grid; gap: 12px; margin-top: 18px; padding: 18px; border-radius: 18px; background: var(--sage-l); animation: rise .4s var(--ease) both; }
+  .ec :global(.confirm .btn) { justify-self: start; }
+  .ec :global(.confirm label) { display: grid; gap: 7px; font-weight: 500; font-size: .9rem; }
+  .ec :global(.confirm textarea) { font: inherit; font-weight: 400; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); width: 100%; resize: vertical; }
+  .ec :global(.confirm textarea:focus) { outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgb(255 255 255 / .8); }
+  .ec :global(.msg) { margin: 0; font-weight: 500; }
+  .ec :global(.msg.err) { color: var(--clay); }
+  .ec :global(.msg:empty) { display: none; }
+  .ec :global(.req) { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px dashed var(--line); }
+  .ec :global(.req:first-of-type) { border-top: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ec *, .ec :global(*) { animation: none !important; transition: none !important; }
+    .ec :global(.rv) { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  type Any = any;
+  const SKEY = 'espace-client-session';
+  const root = document.querySelector('.ec') as HTMLElement;
+  const OSLO: Record<string, string> = JSON.parse(root.dataset.oslo || '{}');
+  const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLElement;
+  const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as HTMLElement[];
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Any)[c]);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isoDay = (d = new Date()) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+  const todayISO = () => isoDay();
+  const dt = (iso: string) => new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso);
+  const fDate = (iso: string, o: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) => iso ? dt(iso).toLocaleDateString('fr-FR', o) : '';
+  const fTime = (iso: string) => dt(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  const fH = (h: string) => (h || '').replace(':', 'h');
+  const fDur = (m: number) => !m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
+  const lines = (t: unknown) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const daysTo = (iso: string) => Math.round((dt(iso).getTime() - dt(todayISO()).getTime()) / 864e5);
+  const splitLab = (x: string) => { const m = x.replace(/^[-•*]\s*/, '').match(/^([^:]{2,70}?)\s*:\s+(.+)$/); return m ? [m[1], m[2]] : ['', x.replace(/^[-•*]\s*/, '')]; };
+
+  // ---------- suivi local (entraînements, cases cochées) : reste sur l'appareil ----------
+  let E: Any = null; let tab = 'accueil'; let chosen = ''; let day = '';
+  const lkey = (k: string) => `ec-${k}-` + (E ? (E.client + '|' + E.chien).toLowerCase() : '');
+  const store = { get: (k: string) => { try { return JSON.parse(localStorage.getItem(lkey(k)) || '{}'); } catch { return {}; } }, set: (k: string, v: Any) => { try { localStorage.setItem(lkey(k), JSON.stringify(v)); } catch {} } };
+  const practice = () => store.get('pratique') as Record<string, string[]>;
+  const practiced = (id: string) => (practice()[id] || []).length;
+  const practiceDays = () => new Set(Object.values(practice()).flat());
+  // partage avec Pauline : envoyé au site (sans bloquer la page), et récupéré d'un appareil à l'autre
+  let pushT: Any = 0;
+  const pushSuivi = () => { clearTimeout(pushT); pushT = setTimeout(() => {
+    const plan = Object.fromEntries(Object.entries(store.get('plan')).filter(([, v]) => v === true));
+    api('/suivi', { method: 'POST', body: JSON.stringify({ pratique: practice(), plan }) }).catch(() => {});
+  }, 800); };
+  function mergeSuivi() {
+    const srv = E.suivi || { pratique: {}, plan: {} };
+    const P = practice(); let changed = false;
+    for (const [k, d] of Object.entries(srv.pratique || {}) as [string, string[]][]) { const u = [...new Set([...(P[k] || []), ...d])].sort(); if (u.length !== (P[k] || []).length) changed = true; P[k] = u; }
+    const local = store.get('plan'); const plan = { ...(srv.plan || {}), ...local }; // une case décochée ici l'emporte
+    store.set('pratique', P); store.set('plan', plan);
+    const srvN = Object.values(srv.pratique || {}).flat().length + Object.keys(srv.plan || {}).length;
+    const locN = Object.values(P).flat().length + Object.values(plan).filter((v) => v === true).length;
+    if (locN !== srvN || changed) pushSuivi();
+  }
+
+  // ---------- exercices : texte → structure ----------
+  const parseExo = (txt: string) => {
+    const o: Any = { but: '', steps: [] as string[], infos: [] as string[][], ok: '', notes: [] as string[] };
+    for (const l of lines(txt)) {
+      if (/^exercice\b/i.test(l)) continue;
+      if (/^\d+[.)]\s/.test(l)) { o.steps.push(l.replace(/^\d+[.)]\s*/, '')); continue; }
+      const m = l.match(/^(But|Comment faire|Combien|On passe à la suite quand|À savoir|Ses aptitudes|Principe|À la maison[^:]*)\s*:?\s*(.*)$/i);
+      if (m) {
+        const k = m[1].toLowerCase();
+        if (k === 'but') o.but = m[2];
+        else if (k.startsWith('on passe')) o.ok = m[2];
+        else if (k === 'comment faire') { if (m[2]) o.steps.push(m[2]); }
+        else if (m[2]) o.infos.push([m[1], m[2]]);
+      } else o.notes.push(l.replace(/^[-•*]\s*/, ''));
+    }
+    if (!o.steps.length) { o.steps = o.notes; o.notes = []; }
+    return o;
+  };
+  const exoIcon = (t: string) => { const s = t.toLowerCase();
+    return /rappel|revien/.test(s) ? '📣' : /laisse|marche/.test(s) ? '🦮' : /calme|détente|retour/.test(s) ? '🧘' : /regard|attention/.test(s) ? '👀' : /seul|absence|autonomie|tapis/.test(s) ? '🏠' : /flair|fouille|cherche|renifl/.test(s) ? '👃' : /croise|chien|distance/.test(s) ? '🐕' : /attente|patience|frustr/.test(s) ? '⏳' : /jeu|jouet/.test(s) ? '🎾' : '🐾'; };
+
+  // ---------- API ----------
+  const session = () => localStorage.getItem(SKEY) || '';
+  const api = async (path: string, opt: RequestInit = {}) => {
+    const r = await fetch('/api/espace' + path, { ...opt, cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session(), ...(opt.headers || {}) } });
+    const res = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== '/connexion') { localStorage.removeItem(SKEY); showLogin(res.message); throw new Error('session'); }
+    if (!r.ok) throw new Error(res.message || 'Erreur ' + r.status);
+    return res;
+  };
+  function showLogin(msg = '') {
+    $('#wait').hidden = true; $('#app').hidden = true; $('#login').hidden = false;
+    const m = $('#lmsg'); m.className = msg ? 'msg err' : 'msg'; m.textContent = msg;
+  }
+  async function load() {
+    if (!session()) return showLogin();
+    try { E = await api(''); } catch (e: Any) { if (e.message !== 'session') $('#wait').textContent = 'Impossible de charger votre espace pour le moment : vérifiez votre connexion et rechargez la page.'; return; }
+    $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = false;
+    $('#hello').innerHTML = `Bonjour${E.prenom ? ' ' + esc(E.prenom) : ''}, <em>et ${esc(E.chien || 'votre chien')}</em>`;
+    mergeSuivi();
+    const t = location.hash.slice(1); if (['accueil', 'bilan', 'seances', 'exercices', 'reserver'].includes(t)) tab = t;
+    render();
+  }
+
+  // ---------- données dérivées ----------
+  const seances = () => (E.seances || []) as Any[];
+  // ordre des séances = leur numéro (les séances sans date encore fixée restent à leur place, à la fin)
+  const sorted = () => seances().slice().sort((a, b) => (+a.n || 0) - (+b.n || 0));
+  const prochaines = () => sorted().filter((s) => s.statut === 'prevue' && s.date >= todayISO());
+  const faites = () => sorted().filter((s) => s.statut === 'faite').reverse();
+  const exos = () => (E.exercices || []) as Any[];
+  const exoById = (id: string) => exos().find((x) => x.id === id);
+  const lieuTxt = (s: Any) => [s.heure ? 'à ' + fH(s.heure) : '', s.duree ? '· ' + fDur(s.duree) : '', s.lieu ? '· ' + esc(s.lieu) : ''].filter(Boolean).join(' ');
+  const quand = (n: number) => n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : `dans ${n} jours`;
+
+  // ---------- animations ----------
+  let io: IntersectionObserver | null = null;
+  function animate() {
+    io?.disconnect();
+    io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io!.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
+    let k = 0, last: Element | null = null;
+    $$('.rv', $('#pane')).forEach((el) => { if (el.parentElement !== last) { k = 0; last = el.parentElement; } el.style.transitionDelay = reduced ? '0s' : `${Math.min(k++, 6) * 70}ms`; if (reduced) el.classList.add('in'); else io!.observe(el); });
+    // chiffres qui défilent
+    $$('[data-count]', $('#pane')).forEach((el) => {
+      const to = +el.dataset.count!; if (reduced || !to) { el.textContent = String(to); return; }
+      const t0 = performance.now(); const tick = (t: number) => { const p = Math.min(1, (t - t0) / 900); el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    });
+    // anneaux de progression
+    requestAnimationFrame(() => requestAnimationFrame(() => $$('.ring .fg', $('#pane')).forEach((c) => { c.style.strokeDashoffset = c.dataset.off!; })));
+    // frise des séances
+    const fill = $('.tl .fill', $('#pane')); if (fill) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.height = fill.dataset.h!; }));
+    // « Ce qui va déjà bien » : petite pluie de pattes quand on arrive dessus
+    const fh = $('.fhero', $('#pane'));
+    if (fh && !reduced) { const o = new IntersectionObserver((es) => { if (es[0].isIntersecting) { setTimeout(() => burst(fh.querySelector('img') as HTMLElement), 350); o.disconnect(); } }, { threshold: .6 }); o.observe(fh); }
+  }
+  const ring = (val: number, total: number, cls = '') => { const C = 2 * Math.PI * 40; const off = total ? C * (1 - val / total) : C;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg ${cls}" cx="50" cy="50" r="40" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg>`; };
+  function burst(from: HTMLElement) {
+    if (reduced) return;
+    const r = from.getBoundingClientRect();
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('span'); s.className = 'fly'; s.textContent = ['🐾', '✨', '🦴', '💚'][i % 4];
+      s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + 'px';
+      const a = (Math.PI * 2 * i) / 16; s.style.setProperty('--dx', Math.cos(a) * (90 + Math.random() * 80) + 'px'); s.style.setProperty('--dy', Math.sin(a) * (70 + Math.random() * 60) - 60 + 'px'); s.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+      root.append(s); setTimeout(() => s.remove(), 1300);
+    }
+  }
+
+  // ---------- onglets ----------
+  function renderTabs() {
+    $$('.tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+      if (b.dataset.tab === 'bilan') b.hidden = !E.bilan;
+      if (b.dataset.tab === 'reserver') b.hidden = !E.reservation;
+    });
+    const on = $(`.tabs [data-tab="${tab}"]`), ink = $('.tabs .ink');
+    if (on && ink) { ink.style.width = on.offsetWidth + 'px'; ink.style.transform = `translateX(${on.offsetLeft}px)`; }
+  }
+  function go(t: string) { tab = t; history.replaceState(null, '', '#' + t); render(); $('#pane').focus({ preventScroll: true }); const top = $('.tabs').getBoundingClientRect().top + scrollY - 100; if (scrollY > top) scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }); }
+  addEventListener('resize', () => E && renderTabs());
+
+  // ---------- Accueil ----------
+  function osloSays() {
+    const next = prochaines()[0]; const last = faites().find((s) => s.partage);
+    const fresh = last && daysTo(last.date) >= -7 ? last : null;
+    const todayDone = practiceDays().has(todayISO());
+    if (fresh) { const ex = (fresh.exercices || []).map(exoById).filter((x: Any) => x && x.debloque); return ['bravo', `Bravo pour la séance ${fresh.n} ! ${ex.length ? `${ex.length > 1 ? 'Vos nouveaux exercices sont débloqués' : `Nouvel exercice débloqué : <b>${esc(ex[0].titre)}</b>`}. On s’y met ?` : 'Le compte rendu vous attend.'}`]; }
+    if (next && daysTo(next.date) <= 1) return ['joyeux', `On se voit <b>${quand(daysTo(next.date))}</b>${next.heure ? ' à ' + fH(next.heure) : ''} ! ${esc(E.chien)} est prêt${E.femelle ? 'e' : ''} ?`];
+    if (todayDone) return ['fier', `Entraînement fait aujourd’hui, bravo ! Je suis fier de vous deux.`];
+    if (exos().some((x) => x.debloque)) return ['clin-oeil', `Cinq minutes d’exercice aujourd’hui avec ${esc(E.chien)} ? C’est la régularité qui fait la différence.`];
+    return ['heureux', `Bienvenue dans votre espace ! Vous retrouverez ici tout votre suivi avec ${esc(E.pro?.nom?.split(' ')[0] || 'moi')}.`];
+  }
+  function vAccueil() {
+    const next = prochaines()[0]; const last = faites().find((s) => s.partage);
+    const X = exos(); const unlocked = X.filter((x) => x.debloque).length;
+    const S = seances().filter((s) => s.statut !== 'annulee'); const done = S.filter((s) => s.statut === 'faite').length;
+    const pend = E.demandes || [];
+    const [mood, say] = osloSays();
+    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return isoDay(d); });
+    const P = practiceDays(); const week = days.filter((d) => P.has(d)).length;
+    const steps = [{ l: 'Bilan', s: E.bilan ? fDate(E.bilan.date, { day: 'numeric', month: 'short' }) : '', st: 'done', go: E.bilan ? 'bilan' : 'seances' },
+      ...sorted().filter((s) => s.statut !== 'annulee').map((s) => ({ n: s.n, l: `Séance ${s.n}`, s: s.date ? fDate(s.date, { day: 'numeric', month: 'short' }) : 'date à venir', st: s.statut === 'faite' ? 'done' : s === next ? 'cur' : '', go: 'seances' }))];
+    return `<div class="hero rv">
+        <img class="hero-oslo" src="${OSLO[mood] || OSLO.heureux}" alt="Oslo" data-woof>
+        <div class="bubble">${say}</div>
+        ${next ? `<div class="count"><span class="n" data-count="${daysTo(next.date)}">${daysTo(next.date)}</span><span class="small muted">${daysTo(next.date) === 0 ? 'c’est aujourd’hui !' : daysTo(next.date) === 1 ? 'jour avant la séance' : 'jours avant la séance'}</span></div>` : ''}
+      </div>
+      <div class="grid g3">
+        <div class="box lift rv"><p class="kicker">Prochaine séance</p>
+          ${next ? `<p class="big">${esc(fDate(next.date))}</p><p class="muted" style="margin:0 0 10px">${lieuTxt(next)}</p>${next.objet ? `<p style="margin:0 0 10px">${esc(next.objet)}</p>` : ''}<button class="link" data-ics="${esc(next.n)}">Ajouter à mon agenda</button>`
+          : `<p class="empty">Aucune séance prévue.</p>${E.reservation ? `<p style="margin:10px 0 0"><button class="link" data-go="reserver">Réserver une séance</button></p>` : ''}`}
+          ${pend.length ? `<p class="small" style="margin:12px 0 0"><span class="pill wait">En attente</span> ${pend.map((r: Any) => esc(fDate(r.start, { day: 'numeric', month: 'long' }) + ' à ' + fTime(r.start))).join(', ')}</p>` : ''}
+        </div>
+        <div class="box lift rv"><p class="kicker">Exercices débloqués</p>
+          <div class="ring">${ring(unlocked, X.length)}<div><span class="ring-n"><span data-count="${unlocked}">${unlocked}</span> / ${X.length}</span><p class="small muted" style="margin:4px 0 8px">débloqués au fil des séances</p>${X.length ? '<button class="link" data-go="exercices">M’entraîner</button>' : ''}</div></div>
+        </div>
+        <div class="box lift rv"><p class="kicker">Séances</p>
+          <div class="ring">${ring(done, S.length, 'clay')}<div><span class="ring-n"><span data-count="${done}">${done}</span> / ${S.length}</span><p class="small muted" style="margin:4px 0 8px">séance${done > 1 ? 's' : ''} faite${done > 1 ? 's' : ''}</p>${S.length ? '<button class="link" data-go="seances">Voir le détail</button>' : ''}</div></div>
+        </div>
+      </div>
+      ${(() => { const fi = (E.bilan?.sections || []).findIndex((s: Any) => s.k === 'forces'); if (fi < 0) return '';
+        const txt = lines(E.bilan.sections[fi].txt).join(' ');
+        const extrait = txt.length > 230 ? txt.slice(0, txt.lastIndexOf(' ', 220)) + '…' : txt;
+        return `<div class="box rv fbox" style="margin-top:18px"><p class="kicker">🌟 Ce qui va déjà bien</p><p class="fquote">${esc(extrait)}</p>
+          <p style="margin:12px 0 0"><button class="link" data-goch="${fi}">Lire la suite</button></p></div>`; })()}
+      ${steps.length > 1 ? `<div class="box rv" style="margin-top:18px"><p class="kicker">Notre parcours</p><div class="trail">${steps.map((s, i) => `<button class="step ${s.st}" data-go="${s.go}"><span class="dot">${s.st === 'done' ? '✓' : i === 0 ? '★' : esc(s.n)}</span><span>${esc(s.l)}<br><small>${esc(s.s)}</small></span></button>`).join('')}</div></div>` : ''}
+      <div class="grid g2" style="margin-top:18px">
+        <div class="box rv"><p class="kicker">Mes entraînements cette semaine</p>
+          <p class="big"><span data-count="${week}">${week}</span> jour${week > 1 ? 's' : ''} sur 7</p>
+          <div class="week">${days.map((d) => `<span class="${d === todayISO() ? 'today' : ''}"><i class="${P.has(d) ? 'on' : ''}"></i>${dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>`).join('')}</div>
+          <p class="small muted" style="margin:6px 0 0">Ouvrez un exercice et appuyez sur « Je l’ai fait aujourd’hui » : la journée se colore. ${esc(E.pro?.nom?.split(' ')[0] || 'Votre éducatrice')} voit vos entraînements pour adapter les séances.</p>
+        </div>
+        <div class="box rv"><p class="kicker">${last ? 'Dernier compte rendu' : 'Une question ?'}</p>
+          ${last ? `<p class="big">Séance ${esc(last.n)} · ${esc(fDate(last.date, { day: 'numeric', month: 'long' }))}</p><p class="txt muted">${esc(String(last.compteRendu || '').slice(0, 220))}${String(last.compteRendu || '').length > 220 ? '…' : ''}</p><button class="link" data-go="seances">Lire la suite</button>`
+          : `<p>${esc(E.pro?.nom || '')}</p>`}
+          <p class="small muted" style="margin:14px 0 0">${E.pro?.email ? `✉ <a href="mailto:${esc(E.pro.email)}">${esc(E.pro.email)}</a>` : ''}${E.pro?.tel ? ` · ☎ <a href="tel:${esc(String(E.pro.tel).replace(/\s/g, ''))}">${esc(E.pro.tel)}</a>` : ''}</p>
+        </div>
+      </div>`;
+  }
+
+  // ---------- Mon bilan ----------
+  const ICONS: [RegExp, string][] = [[/va (déjà )?bien/i, '🌟'], [/contexte/i, '🏡'], [/observ/i, '👀'], [/analyse/i, '💡'], [/axes/i, '🎯'], [/déroulé/i, '🗺️'], [/thérapie|exercice/i, '🐾'], [/plan|maintenant|entre les/i, '✅'], [/éviter/i, '🚫'], [/matériel/i, '🎒'], [/résumé/i, '📝']];
+  const icoFor = (t: string) => (ICONS.find(([r]) => r.test(t)) || [, '📌'])[1];
+  const shortT = (t: string) => { const s = shortT0(t); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const shortT0 = (t: string) => t.replace(/ lors du bilan| et motif de consultation|La thérapie proposée : /gi, '').replace(/^Axes de travail prioritaires$/, 'Axes de travail').replace(/ d’ici la prochaine séance/, '');
+  const checklist = (key: string, items: string[]) => {
+    const st = store.get('plan'); const n = items.filter((_, i) => st[key + i]).length;
+    return `<div class="small muted">${n} / ${items.length} mis en place</div><div class="bar"><i style="width:${items.length ? (n / items.length) * 100 : 0}%"></i></div>
+      <div class="check">${items.map((x, i) => { const [t, v] = splitLab(x); return `<label class="chk rv"><input type="checkbox" data-plan="${esc(key + i)}" ${st[key + i] ? 'checked' : ''}><span class="bx"></span><span>${t ? `<b>${esc(t)} :</b> ` : ''}${esc(v)}</span></label>`; }).join('')}</div>`;
+  };
+  function secHTML(s: Any, idx: number) {
+    const L = lines(s.txt);
+    if (s.k === 'forces') return `<div class="fhero rv"><img src="${OSLO.fier}" alt=""><div class="bubble"><b>Bravo à vous deux !</b> Avant de parler de ce que nous allons travailler, voici ce qui va déjà bien.</div></div>
+      <div class="fpara rv"><span class="star" aria-hidden="true">🌟</span>${L.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+    if (s.k === 'ol') return `<div class="axes">${L.map((x) => { const [t, v] = splitLab(x); return `<div class="axe rv">${t ? `<b>${esc(t)}</b>${esc(v)}` : `<b>${esc(v)}</b>`}</div>`; }).join('')}</div>`;
+    if (/^déroulé/i.test(s.t)) {
+      const S = sorted().filter((x) => x.statut !== 'annulee');
+      return `<ol class="stepper">${L.map((x, i) => { const sd = S[i]; const m = x.match(/^s[ée]ance\s*(\d+)\s*[:—–-]*\s*(.*)$/i); return `<li class="rv ${sd && sd.statut === 'faite' ? 'done' : ''}"><span class="sd">${sd && sd.statut === 'faite' ? '✓' : m ? m[1] : '•'}</span>${m ? `<b>Séance ${esc(m[1])}</b> — ${esc(m[2])}` : esc(x)}${sd && sd.statut === 'faite' ? ` <span class="pill ok">faite</span>` : ''}</li>`; }).join('')}</ol>`;
+    }
+    if (s.k === 'exolist' || s.k === 'exo') {
+      const B = exos().filter((x) => x.source === 'bilan');
+      return `${s.k === 'exolist' && s.txt.trim() ? `<p>${esc(s.txt)}</p>` : ''}<div class="tags">${B.map((x) => `<button class="tagb" data-exo="${esc(x.id)}">${x.debloque ? '✅' : '🔒'} ${esc(x.titre)}</button>`).join('')}</div>
+        <p class="small muted">Chaque exercice se débloque dans « Exercices » une fois que nous l’avons vu ensemble, avec son mode pas à pas.</p>`;
+    }
+    if (s.k === 'action') return (s.parts || []).map(([l, t]: string[], i: number) => `<div class="lab" style="margin:${i ? 22 : 0}px 0 8px">${esc(l)}</div>${i === 0 ? checklist('a' + idx, lines(t)) : `<div class="cards">${lines(t).map((x) => { const [a, b] = splitLab(x); return `<div class="ci rv">${a ? `<b>${esc(a)}</b>` : ''}${esc(b)}</div>`; }).join('')}</div>`}`).join('');
+    if (/plan|maintenant|entre les/i.test(s.t)) return checklist('s' + idx, L);
+    if (s.k === 'p') return `<p class="txt">${esc(s.txt)}</p>`;
+    // cartes ; les textes longs se déplient
+    return `<div class="cards">${L.map((x) => { const [t, v] = splitLab(x);
+      return t && v.length > 150 ? `<details class="ci rv"><summary><b>${esc(t)}</b></summary><p>${esc(v)}</p></details>` : `<div class="ci rv">${t ? `<b>${esc(t)}</b>` : ''}${esc(v)}</div>`; }).join('')}</div>`;
+  }
+  function vBilan() {
+    const B = E.bilan; if (!B) return '<p class="empty">Votre bilan n’est pas encore disponible.</p>';
+    const S = B.sections || [];
+    return `<div class="bhero rv"><div><p class="kicker">Bilan du ${esc(fDate(B.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</p><h2>Le bilan de <em>${esc(E.chien)}</em></h2></div></div>
+      ${B.message ? `<div class="quote rv"><img src="${OSLO.heureux}" alt="">${esc(B.message)}</div>` : ''}
+      ${(B.alertes || []).length ? `<div class="vigil rv">${B.alertes.map((a: string[]) => `<div><b>⚠ ${esc(a[0])}</b> — ${esc(a[1])}</div>`).join('')}</div>` : ''}
+      <nav class="chap" aria-label="Chapitres du bilan">${S.map((s: Any, i: number) => `<button data-chap="${i}">${icoFor(s.t)} ${esc(shortT(s.t))}</button>`).join('')}</nav>
+      ${S.map((s: Any, i: number) => `<section class="bsec" id="ch${i}"><h3 class="rv"><span class="ico">${icoFor(s.t)}</span>${esc(shortT(s.t))}</h3>${secHTML(s, i)}</section>`).join('')}
+      <p class="muted">${esc(E.pro?.nom || '')}</p>`;
+  }
+  function spyChapters() {
+    const btns = $$('.chap button'); if (!btns.length) return;
+    const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { btns.forEach((b) => b.classList.toggle('on', 'ch' + b.dataset.chap === e.target.id)); const on = btns.find((b) => b.classList.contains('on')); on?.parentElement?.scrollTo({ left: on.offsetLeft - 20, behavior: 'smooth' }); } }), { rootMargin: '-30% 0px -60% 0px' });
+    $$('.bsec').forEach((s) => spy.observe(s));
+  }
+
+  // ---------- Séances ----------
+  function vSeances() {
+    const L = sorted(); if (!L.length) return '<p class="empty">Aucune séance pour le moment.</p>';
+    const next = prochaines()[0]; const doneN = L.filter((s) => s.statut === 'faite').length;
+    return `<div class="tl"><span class="fill" data-h="${L.length ? Math.round((doneN / L.length) * 100) : 0}%"></span>${L.map((s) => {
+      const st = s.statut === 'faite' ? '<span class="pill ok">Faite</span>' : s.statut === 'annulee' ? '<span class="pill">Annulée</span>' : s === next ? `<span class="pill wait">${quand(daysTo(s.date))}</span>` : '<span class="pill">À venir</span>';
+      const ex = (s.exercices || []).map(exoById).filter(Boolean);
+      return `<div class="sc rv ${s.statut === 'faite' ? 'done' : ''} ${s === next ? 'next' : ''} ${s.statut === 'annulee' ? 'off' : ''}">
+        <div class="sc-h"><b>Séance ${esc(s.n)}${s.objet ? ' — ' + esc(s.objet) : ''}</b>${st}</div>
+        <p class="muted" style="margin:4px 0 0">${s.date ? `${esc(fDate(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} ${lieuTxt(s)}` : 'Date à venir'}</p>
+        ${s.statut === 'prevue' ? `${ex.length ? `<div class="tags">${ex.map((x: Any) => `<button class="tagb" data-exo="${esc(x.id)}">${x.debloque ? '✅' : '🔒'} ${esc(x.titre)}</button>`).join('')}</div>` : ''}${s.date ? `<p style="margin:12px 0 0"><button class="link" data-ics="${esc(s.n)}">Ajouter à mon agenda</button></p>` : ''}` : ''}
+        ${s.statut === 'faite' ? (s.partage ? `<details ${s === faites()[0] ? 'open' : ''}><summary>Compte rendu de la séance</summary><div>
+          ${s.compteRendu ? `<p class="txt">${esc(s.compteRendu)}</p>` : ''}
+          ${lines(s.aFaire).length ? `<div class="lab">🎯 D’ici la prochaine séance</div><ul>${lines(s.aFaire).map((x) => `<li>${esc(x.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul>` : ''}
+          ${ex.length ? `<div class="lab">Exercices vus</div><div class="tags">${ex.map((x: Any) => `<button class="tagb" data-exo="${esc(x.id)}">✅ ${esc(x.titre)}</button>`).join('')}</div>` : ''}</div></details>`
+          : '<p class="small muted" style="margin:10px 0 0">⏳ Le compte rendu de cette séance arrive bientôt.</p>') : ''}
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  // ---------- Exercices ----------
+  function vExercices() {
+    const L = exos(); if (!L.length) return '<p class="empty">Vos exercices apparaîtront ici au fil des séances.</p>';
+    const on = L.filter((x) => x.debloque), off = L.filter((x) => !x.debloque);
+    return `<p class="muted rv" style="margin-top:0">Touchez un exercice pour le faire <b>pas à pas</b>. Les exercices verrouillés se débloquent une fois vus ensemble en séance.</p>
+      <div class="exg">${on.map((x) => { const p = parseExo(x.txt || ''); const n = practiced(x.id); return `<button class="exc rv" data-train="${esc(x.id)}">
+        ${n ? `<span class="pill ok cnt">🐾 ${n}×</span>` : ''}<span class="ex-ico">${exoIcon(x.titre)}</span><h3>${esc(x.titre)}</h3>${p.but ? `<span class="small muted">${esc(p.but.slice(0, 110))}${p.but.length > 110 ? '…' : ''}</span>` : ''}
+        <span class="go">${p.steps.length ? p.steps.length + ' étapes · ' : ''}Commencer →</span></button>`; }).join('')}
+      ${off.map((x) => `<div class="exc lock rv" data-locked="${esc(x.prevuSeance || '')}"><span class="ex-ico">🔒</span><h3>${esc(x.titre)}</h3><span class="go" style="color:var(--ink3)">Se débloque ${x.prevuSeance ? 'après la séance ' + esc(x.prevuSeance) : 'quand nous le verrons ensemble'}</span></div>`).join('')}</div>`;
+  }
+  // mode entraînement
+  let TR: Any = null;
+  function openTrainer(id: string) {
+    const x = exoById(id); if (!x || !x.debloque) return;
+    const p = parseExo(x.txt || '');
+    const slides: Any[] = [{ k: 'intro' }, ...p.steps.map((s: string, i: number) => ({ k: 'step', i, s })), { k: 'end' }];
+    TR = { x, p, slides, i: 0, dir: 1, last: document.activeElement };
+    drawTrainer(); $('#trainer').hidden = false; document.documentElement.style.overflow = 'hidden'; (window as Any).lenis?.stop();
+    ($('#trainer .x') as HTMLElement)?.focus();
+  }
+  function closeTrainer() { $('#trainer').hidden = true; document.documentElement.style.overflow = ''; (window as Any).lenis?.start(); TR?.last?.focus?.(); TR = null; if (tab === 'exercices' || tab === 'accueil') render(); }
+  function drawTrainer() {
+    const { x, p, slides, i, dir } = TR; const sl = slides[i];
+    const doneToday = (practice()[x.id] || []).includes(todayISO());
+    let body = '';
+    if (sl.k === 'intro') body = `<p class="kicker">Objectif</p>${p.but ? `<p class="goal">${esc(p.but)}</p>` : `<p class="goal">${esc(x.titre)}</p>`}
+      ${p.infos.map(([k, v]: string[]) => `<div class="info"><b>${esc(k)}</b>${esc(v)}</div>`).join('')}
+      ${p.notes.map((n: string) => `<p>${esc(n)}</p>`).join('')}
+      <p class="small muted">${p.steps.length} étape${p.steps.length > 1 ? 's' : ''} · touchez « Suivant » ou faites glisser.</p>`;
+    else if (sl.k === 'step') body = `<span class="sn">${sl.i + 1}</span><p class="st">${esc(sl.s)}</p>`;
+    else body = `${p.ok ? `<p class="kicker">On passe à la suite quand…</p><p class="goal">${esc(p.ok)}</p>` : '<p class="goal">Bravo, c’est terminé !</p>'}
+      <p class="small muted">Déjà fait ${practiced(x.id)} fois${practiced(x.id) ? ` · dernière fois le ${esc(fDate((practice()[x.id] || []).slice(-1)[0], { day: 'numeric', month: 'long' }))}` : ''}.</p>
+      ${doneToday ? `<div class="cheer"><img src="${OSLO.bravo}" alt=""><span><b>Noté pour aujourd’hui !</b><br>Chaque petite séance compte. À demain ?</span></div>` : ''}`;
+    $('#trainer').innerHTML = `<div class="tr">
+      <div class="tr-h"><div class="row"><h2 id="trTitle">${exoIcon(x.titre)} ${esc(x.titre)}</h2><button class="x" data-tr="close" aria-label="Fermer">×</button></div>
+        <div class="prog">${slides.map((_: Any, k: number) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div></div>
+      <div class="tr-b"><div class="slide ${dir < 0 ? 'back' : ''}">${body}</div></div>
+      <div class="tr-f"><button class="btn ghost sm" data-tr="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← Précédent</button>
+        ${sl.k === 'end' ? `<button class="btn sage sm done-btn" data-tr="done" ${doneToday ? 'disabled' : ''}>${doneToday ? '✓ Fait aujourd’hui' : '🐾 Je l’ai fait aujourd’hui'}</button>` : `<button class="btn sage sm" data-tr="next">${i === 0 ? 'Commencer' : 'Suivant'} →</button>`}
+      </div></div>`;
+  }
+  function trStep(d: number) { if (!TR) return; const n = TR.i + d; if (n < 0 || n >= TR.slides.length) return; TR.i = n; TR.dir = d; drawTrainer(); }
+  $('#trainer').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement; if (t.id === 'trainer') return closeTrainer();
+    const a = t.closest<HTMLElement>('[data-tr]')?.dataset.tr;
+    if (a === 'close') closeTrainer(); if (a === 'next') trStep(1); if (a === 'prev') trStep(-1);
+    if (a === 'done' && TR) {
+      const P = practice(); const L = P[TR.x.id] || []; if (!L.includes(todayISO())) L.push(todayISO()); P[TR.x.id] = L.slice(-200); store.set('pratique', P); pushSuivi();
+      burst(t.closest('button')!); drawTrainer();
+    }
+  });
+  let sx = 0;
+  $('#trainer').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#trainer').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) trStep(dx < 0 ? 1 : -1); });
+  addEventListener('keydown', (e) => { if (!TR) return; if (e.key === 'Escape') closeTrainer(); if (e.key === 'ArrowRight') trStep(1); if (e.key === 'ArrowLeft') trStep(-1); });
+
+  // ---------- Réserver ----------
+  function vReserver() {
+    const C = (E.creneaux || []) as Any[]; const pend = (E.demandes || []) as Any[];
+    const days = new Map<string, Any[]>(); C.forEach((c) => { const k = c.start.slice(0, 10); days.set(k, [...(days.get(k) || []), c]); });
+    if (!days.has(day)) day = [...days.keys()][0] || '';
+    const sel = C.find((c) => c.id === chosen);
+    return `${pend.length ? `<div class="box rv" style="margin-bottom:18px"><h2>Mes demandes en attente</h2>${pend.map((r) => `<div class="req"><span><b>${esc(fDate(r.start))} à ${esc(fTime(r.start))}</b> <span class="muted small">${esc(fDur(r.duree))}${r.lieu ? ' · ' + esc(r.lieu) : ''}</span><br><span class="small muted">⏳ En attente de confirmation</span></span><button class="btn ghost sm" data-cancel="${esc(r.id)}">Annuler</button></div>`).join('')}</div>` : ''}
+      <div class="box rv"><h2>Choisir une date</h2>
+      ${C.length ? `<div class="dstrip">${[...days.keys()].map((d) => `<button class="dchip" data-day="${d}" aria-pressed="${d === day}"><small>${esc(dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''))}</small><b>${dt(d).getDate()}</b><small>${esc(dt(d).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''))}</small></button>`).join('')}</div>
+        <p class="kicker" style="margin-top:6px">${esc(fDate(day))}</p>
+        <div class="slots">${(days.get(day) || []).map((c, i) => `<button class="slot" style="animation-delay:${i * 50}ms" data-slot="${esc(c.id)}" aria-pressed="${c.id === chosen}"><b>${esc(fTime(c.start))}</b><small>${esc(fDur(c.duree))}${c.lieu ? ' · ' + esc(c.lieu) : ''}</small></button>`).join('')}</div>
+        ${sel ? `<form class="confirm" id="rf"><p style="margin:0">📅 <b>${esc(fDate(sel.start))} à ${esc(fTime(sel.start))}</b>${sel.lieu ? ' · ' + esc(sel.lieu) : ''}</p>
+          <label>Un mot pour moi (facultatif)<textarea name="message" rows="2" maxlength="1000" placeholder="Ce que vous aimeriez travailler, une précision sur le lieu…"></textarea></label>
+          <button class="btn sage" type="submit">Envoyer ma demande →</button><p class="msg" id="rmsg" role="status" aria-live="polite"></p></form>` : '<p class="small muted" style="margin:14px 0 0">Choisissez un horaire : je reçois votre demande et je vous confirme la séance par e-mail.</p>'}`
+      : `<p class="empty">Aucun créneau en ligne pour le moment. Écrivez-moi${E.pro?.email ? ` à <a href="mailto:${esc(E.pro.email)}">${esc(E.pro.email)}</a>` : ''} et nous trouverons une date ensemble.</p>`}
+      </div>`;
+  }
+
+  // ---------- agenda (.ics) ----------
+  function ics(n: string) {
+    const s = seances().find((x) => String(x.n) === n); if (!s) return;
+    const st = (s.date + 'T' + (s.heure || '09:00')).replace(/[-:]/g, '') + '00';
+    const txt = (v: string) => String(v || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pauline Renard//Espace client//FR', 'BEGIN:VEVENT', `UID:seance-${n}-${s.date}@paulinerenard-educateurcanin.fr`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART:${st}`, `DURATION:PT${+s.duree || 60}M`,
+      `SUMMARY:${txt(`Séance ${n} avec ${E.pro?.nom || 'Pauline Renard'} (${E.chien})`)}`, s.lieu ? `LOCATION:${txt(s.lieu)}` : '', s.objet ? `DESCRIPTION:${txt(s.objet)}` : '',
+      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Séance d’éducation', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = `seance-${n}-${E.chien}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function render() {
+    renderTabs();
+    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, seances: vSeances, exercices: vExercices, reserver: vReserver };
+    $('#pane').innerHTML = `<div>${(V[tab] || vAccueil)()}</div>`;
+    animate(); if (tab === 'bilan') spyChapters();
+  }
+
+  // ---------- événements ----------
+  $('#lf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement; const fd = new FormData(f);
+    const m = $('#lmsg'); const btn = f.querySelector('button') as HTMLButtonElement;
+    const body = { nom: String(fd.get('nom') || ''), chien: String(fd.get('chien') || ''), code: String(fd.get('code') || '') };
+    if (!body.nom.trim() || !body.chien.trim() || body.code.replace(/[^a-z0-9]/gi, '').length < 6) { m.className = ''; void m.offsetWidth; m.className = 'msg err'; m.textContent = 'Merci de remplir les trois champs (le code compte 6 caractères).'; return; }
+    btn.disabled = true; m.className = 'msg'; m.textContent = '';
+    try {
+      const r = await api('/connexion', { method: 'POST', body: JSON.stringify(body) });
+      localStorage.setItem(SKEY, r.session); f.reset(); $('#login').hidden = true; $('#wait').hidden = false; await load();
+    } catch (err: Any) { m.className = ''; void m.offsetWidth; m.className = 'msg err'; m.textContent = err.message === 'Failed to fetch' ? 'Connexion impossible : vérifiez votre accès à internet.' : err.message; }
+    finally { btn.disabled = false; }
+  });
+  $('#logout').addEventListener('click', async () => {
+    try { await api('/deconnexion', { method: 'POST' }); } catch {}
+    localStorage.removeItem(SKEY); E = null; showLogin();
+  });
+  $('.tabs').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) go(b.dataset.tab!); });
+  $('#pane').addEventListener('change', (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLInputElement>('[data-plan]'); if (!c) return;
+    const st = store.get('plan'); st[c.dataset.plan!] = c.checked; store.set('plan', st); pushSuivi();
+    const sec = c.closest('.bsec')!; const all = $$('[data-plan]', sec).filter((x) => x.dataset.plan!.startsWith(c.dataset.plan!.replace(/\d+$/, '')));
+    const n = all.filter((x) => (x as HTMLInputElement).checked).length; const box = c.closest('.check')!.previousElementSibling as HTMLElement;
+    (box.firstElementChild as HTMLElement).style.width = (n / all.length) * 100 + '%'; (box.previousElementSibling as HTMLElement).textContent = `${n} / ${all.length} mis en place`;
+    if (c.checked && n === all.length) burst(c.closest('.chk') as HTMLElement);
+  });
+  $('#pane').addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const g = t.closest<HTMLElement>('[data-go]'); if (g) { go(g.dataset.go!); return; }
+    const w = t.closest<HTMLElement>('[data-woof]'); if (w) { w.animate?.([{ transform: 'rotate(0)' }, { transform: 'rotate(-12deg) scale(1.08)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }], { duration: 600 }); return; }
+    const gc = t.closest<HTMLElement>('[data-goch]'); if (gc) { go('bilan'); setTimeout(() => document.getElementById('ch' + gc.dataset.goch)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 80); return; }
+    const ch = t.closest<HTMLElement>('[data-chap]'); if (ch) { document.getElementById('ch' + ch.dataset.chap)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
+    const ic = t.closest<HTMLElement>('[data-ics]'); if (ic) { ics(ic.dataset.ics!); return; }
+    const tr = t.closest<HTMLElement>('[data-train]'); if (tr) { openTrainer(tr.dataset.train!); return; }
+    const lk = t.closest<HTMLElement>('[data-locked]'); if (lk) { lk.classList.remove('shake'); void lk.offsetWidth; lk.classList.add('shake'); return; }
+    const x = t.closest<HTMLElement>('[data-exo]');
+    if (x) { const ex = exoById(x.dataset.exo!); if (ex?.debloque) openTrainer(ex.id); else { go('exercices'); } return; }
+    const d = t.closest<HTMLElement>('[data-day]'); if (d) { day = d.dataset.day!; chosen = ''; render(); return; }
+    const s = t.closest<HTMLElement>('[data-slot]'); if (s) { chosen = s.dataset.slot === chosen ? '' : s.dataset.slot!; render(); ($('#rf textarea') as HTMLElement)?.focus({ preventScroll: true }); $('#rf')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    const c = t.closest<HTMLButtonElement>('[data-cancel]');
+    if (c && confirm('Annuler cette demande de séance ?')) {
+      c.disabled = true;
+      try { await api('/reservation/' + encodeURIComponent(c.dataset.cancel!), { method: 'DELETE' }); E = await api(''); render(); } catch (err: Any) { if (err.message !== 'session') alert(err.message); c.disabled = false; }
+    }
+  });
+  $('#pane').addEventListener('submit', async (e) => {
+    const f = e.target as HTMLFormElement; if (f.id !== 'rf') return;
+    e.preventDefault();
+    const btn = f.querySelector('button') as HTMLButtonElement; const m = $('#rmsg');
+    btn.disabled = true;
+    try {
+      await api('/reservation', { method: 'POST', body: JSON.stringify({ creneau: chosen, message: String(new FormData(f).get('message') || '') }) });
+      burst(btn); chosen = ''; E = await api(''); render();
+      $('#pane').insertAdjacentHTML('afterbegin', `<div class="cheer" style="margin:0 0 18px"><img src="${OSLO.joyeux}" alt=""><span><b>Demande envoyée !</b><br>Je vous confirme la séance très vite par e-mail.</span></div>`);
+    } catch (err: Any) {
+      if (err.message === 'session') return;
+      m.className = 'msg err'; m.textContent = err.message; btn.disabled = false;
+      E = await api('').catch(() => E);
+    }
+  });
+
+  load();
+</script>

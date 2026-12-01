@@ -24,9 +24,6 @@ Sous Windows, si `npx` est bloqué, utiliser `npx.cmd` ; si Cloudflare refuse le
 Hébergement : tout est sur Cloudflare (domaine géré par Cloudflare, nom de domaine acheté chez WordPress.com).
 `npm run deploy` met en ligne le site et le serveur. Netlify n'est plus utilisé.
 
-Fiche de renseignements (`/questionnaire/`) : réservée aux clients invités. L'application crée un lien personnel
-(`/questionnaire/?t=…`, usage unique, 60 jours) ; sans lien valide, le formulaire reste caché et le serveur refuse l'envoi.
-
 En local : `.dev.vars` (non versionné) avec `DEMANDES_TOKEN=...` et `LOCAL_DEV=1`, puis
 `npx wrangler dev -c wrangler.local.jsonc` (copie de la configuration sans le domaine, non versionnée).
 

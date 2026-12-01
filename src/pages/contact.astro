@@ -160,7 +160,8 @@ const motifGroups = [
       });
       if (!valid) { ok.className = 'msg err'; ok.textContent = 'Merci de compléter les champs obligatoires.'; return; }
       const o: Record<string, string> = Object.fromEntries(new FormData(f) as any);
-      if (o._honey) return;
+      // robots : champ caché rempli ou envoi en moins de 3 secondes → rien n'est envoyé (ni e-mail, ni demande)
+      if (o._honey || performance.now() < 3000) { ok.className = 'msg ok'; ok.textContent = 'Merci ! Votre message a bien été envoyé, je vous réponds rapidement. 🐶'; f.reset(); return; }
       Object.assign(o, { _subject: `Nouvelle demande via le site – ${o.motif}`, _captcha: 'false', _template: 'table' });
       btn.disabled = true; lbl.textContent = 'Envoi en cours…'; ok.textContent = '';
       // si le service d'envoi est lent, on rassure le visiteur pour qu'il ne ferme pas la page
@@ -171,7 +172,8 @@ const motifGroups = [
       // la demande est aussi enregistrée sur le site (worker/index.js) pour l'application « Mes bilans »
       const saved = fetch(site.demandesApi, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nom: o.nom, email: o.email, tel: o.tel, chien_nom: o.chien_nom, chien_age: o.chien_age, chien_race: o.chien_race, motif: o.motif, offre: o.offre, msg: o.msg }),
+        // _e : temps passé sur la page (anti-robots, vérifié par le serveur) ; _honey : champ caché que seuls les robots remplissent
+        body: JSON.stringify({ nom: o.nom, email: o.email, tel: o.tel, chien_nom: o.chien_nom, chien_age: o.chien_age, chien_race: o.chien_race, motif: o.motif, offre: o.offre, msg: o.msg, _honey: o._honey || '', _e: Math.round(performance.now()) }),
       }).then((r) => r.ok).catch(() => false);
       try {
         // Web3Forms (rapide) dès qu'une clé est renseignée dans site.ts, sinon FormSubmit

@@ -5,10 +5,19 @@
 //   POST   /api/demande        ← le formulaire de contact y enregistre chaque demande
 //   GET    /api/demandes       → l'application « Mes bilans » relève les demandes (clé secrète requise)
 //   DELETE /api/demandes/:id   → l'application supprime une demande une fois importée (clé secrète requise)
-//   POST   /api/questionnaire  ← la fiche de renseignements (/questionnaire/) y enregistre les réponses
-//   GET/DELETE /api/questionnaires[/:id] → relève par l'application, comme les demandes
-//   POST   /api/invitations    → l'application crée un lien personnel (à usage unique, 60 jours) pour un client
-//   GET    /api/invitation/:t  → la page de la fiche vérifie que son lien est valide
+//
+// Espace client (/espace-client/) :
+//   PUT    /api/espaces             → l'application publie ou met à jour l'espace d'un client (clé secrète)
+//   DELETE /api/espaces/:cle        → l'application retire l'espace d'un client (clé secrète)
+//   GET/PUT /api/creneaux           → l'application lit / publie ses créneaux libres (clé secrète)
+//   GET    /api/reservations        → l'application relève les demandes de réservation (clé secrète)
+//   DELETE /api/reservations/:id    → … puis les efface une fois traitées (?liberer=1 : le créneau redevient libre)
+//   POST   /api/espace/connexion    ← le client se connecte : nom de famille + nom du chien + code personnel
+//   GET    /api/espace              → contenu de son espace (jeton de session)
+//   POST   /api/espace/deconnexion
+//   POST   /api/espace/reservation  ← le client demande un créneau ; DELETE /api/espace/reservation/:id l'annule
+//   POST   /api/espace/suivi        ← entraînements faits et actions du plan cochées par le client
+//   GET    /api/suivis              → l'application relève ces entraînements (clé secrète)
 //
 // Les demandes sont gardées au plus 90 jours, puis effacées automatiquement.
 
@@ -52,7 +61,14 @@ async function saveDemande(request, env) {
   if (text.length > MAX_BODY) return json({ success: false, message: 'Message trop long' }, 413, h);
   let body;
   try { body = JSON.parse(text); } catch { return json({ success: false, message: 'Format invalide' }, 400, h); }
-  if (body._honey) return json({ success: true }, 200, h); // robot : on fait semblant d'accepter
+  // anti-robots (on fait semblant d'accepter, pour ne pas les aider à s'adapter) :
+  // - champ caché rempli, ou formulaire envoyé sans mesure du temps passé sur la page (dépôt direct) ou en moins de 3 secondes
+  if (body._honey || !(+body._e >= 3000)) return json({ success: true }, 200, h);
+  // - 5 demandes par heure au plus depuis la même adresse
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const nIp = +(await env.DEMANDES.get('rd:' + ip)) || 0;
+  if (nIp >= 5) return json({ success: false, message: 'Trop de demandes envoyées : réessayez dans une heure ou écrivez-moi directement.' }, 429, h);
+  await env.DEMANDES.put('rd:' + ip, String(nIp + 1), { expirationTtl: 3600 });
   const fields = {};
   for (const k of FIELDS) {
     const v = typeof body[k] === 'string' ? body[k].trim().slice(0, 5000) : '';
@@ -61,56 +77,16 @@ async function saveDemande(request, env) {
   if (!fields.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) || !fields.msg) {
     return json({ success: false, message: 'E-mail et message obligatoires' }, 400, h);
   }
+  // - même e-mail et même message dans les 24 h : gardé une seule fois
+  const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fields.email.toLowerCase() + '|' + fields.msg.replace(/\s+/g, ' ').toLowerCase()));
+  const dk = 'dh:' + [...new Uint8Array(dig)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (await env.DEMANDES.get(dk)) return json({ success: true }, 200, h);
+  await env.DEMANDES.put(dk, '1', { expirationTtl: 60 * 60 * 24 });
   const now = new Date();
   // clé triable par date + partie aléatoire
   const id = `d:${now.getTime().toString().padStart(15, '0')}:${crypto.randomUUID().slice(0, 8)}`;
   await env.DEMANDES.put(id, JSON.stringify({ id, receivedAt: now.toISOString(), fields }), { expirationTtl: KEEP_SECONDS });
   return json({ success: true }, 200, h);
-}
-
-// Fiche de renseignements (/questionnaire/) : champs autorisés = identifiants de l'application « Mes bilans »
-const Q_TEXT = ['prenom', 'nom', 'email', 'tel', 'adresse', 'ville', 'adultes', 'logement', 'chien_nom', 'race', 'age', 'sexe', 'sterilise', 'poids',
-  'age_adoption', 'origine', 'veto_visite', 'douleur', 'sante', 'seul_duree', 'sorties_nb', 'sorties_duree', 'demande', 'debut', 'historique', 'deja_tente', 'attentes'];
-const Q_LISTS = ['enfants', 'animaux', 'materiel'];
-
-async function saveQuestionnaire(request, env) {
-  const origin = allowedOrigin(request);
-  if (!origin) return json({ success: false, message: 'Origine refusée' }, 403);
-  const h = formCors(origin);
-  const text = await request.text();
-  if (text.length > MAX_BODY) return json({ success: false, message: 'Réponses trop longues' }, 413, h);
-  let body;
-  try { body = JSON.parse(text); } catch { return json({ success: false, message: 'Format invalide' }, 400, h); }
-  const src = body && typeof body.fields === 'object' && body.fields ? body.fields : {};
-  const fields = {};
-  for (const k of Q_TEXT) { const v = typeof src[k] === 'string' ? src[k].trim().slice(0, 3000) : ''; if (v) fields[k] = v; }
-  for (const k of Q_LISTS) { if (Array.isArray(src[k])) { const v = src[k].filter((x) => typeof x === 'string').map((x) => x.slice(0, 80)).slice(0, 12); if (v.length) fields[k] = v; } }
-  if (!fields.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) || !fields.chien_nom || !fields.demande) {
-    return json({ success: false, message: 'Champs obligatoires manquants' }, 400, h);
-  }
-  // seuls les clients invités peuvent envoyer : le lien personnel contient une invitation à usage unique
-  const invit = await getInvitation(env, body.token);
-  if (!invit) return json({ success: false, message: 'Lien invalide, expiré ou déjà utilisé' }, 403, h);
-  const now = new Date();
-  const id = `q:${now.getTime().toString().padStart(15, '0')}:${crypto.randomUUID().slice(0, 8)}`;
-  await env.DEMANDES.put(id, JSON.stringify({ id, ref: invit.ref, receivedAt: now.toISOString(), fields }), { expirationTtl: KEEP_SECONDS });
-  await env.DEMANDES.delete('i:' + body.token);
-  return json({ success: true }, 200, h);
-}
-
-/* Invitations à remplir la fiche : créées par l'application (clé secrète), valables 60 jours, à usage unique */
-const INVIT_SECONDS = 60 * 60 * 24 * 60;
-const validToken = (t) => typeof t === 'string' && /^[\w-]{24,64}$/.test(t);
-async function getInvitation(env, token) {
-  if (!validToken(token)) return null;
-  return env.DEMANDES.get('i:' + token, 'json');
-}
-async function createInvitation(request, env) {
-  let body;
-  try { body = await request.json(); } catch { return json({ message: 'Format invalide' }, 400, CORS); }
-  if (!validToken(body.token) || typeof body.ref !== 'string' || !/^[\w-]{4,40}$/.test(body.ref)) return json({ message: 'Invitation invalide' }, 400, CORS);
-  await env.DEMANDES.put('i:' + body.token, JSON.stringify({ ref: body.ref, createdAt: new Date().toISOString() }), { expirationTtl: INVIT_SECONDS });
-  return json({ success: true }, 200, CORS);
 }
 
 async function listDemandes(env, prefix = 'd:', name = 'demandes') {
@@ -123,6 +99,204 @@ async function listDemandes(env, prefix = 'd:', name = 'demandes') {
   } while (cursor && keys.length < 2000);
   const values = await Promise.all(keys.map((k) => env.DEMANDES.get(k, 'json')));
   return json({ [name]: values.filter(Boolean) }, 200, CORS);
+}
+
+/* ======================= Espace client ======================= */
+// Clés KV : p:<cle> espace publié · s:<jeton> session · r:<date>:<id> demande de réservation · rl:<ip> essais de connexion
+// cfg:creneaux créneaux libres · cfg:pris créneaux déjà demandés ({ idCréneau: idDemande })
+// La clé d'un espace est calculée à partir des identifiants (HMAC avec la clé secrète) : rien ne se devine
+// en lisant le stockage, et seul quelqu'un qui connaît les trois identifiants retrouve l'espace.
+const ESPACE_SECONDS = 60 * 60 * 24 * 400;    // un espace non mis à jour pendant ~13 mois s'efface tout seul
+const SESSION_SECONDS = 60 * 60 * 24 * 30;
+const RL_SECONDS = 60 * 15, RL_MAX = 8;        // 8 essais ratés par quart d'heure et par adresse
+const MAX_ESPACE = 400_000;
+const normId = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const validKey = (k) => typeof k === 'string' && /^[0-9a-f]{64}$/.test(k);
+const validToken = (t) => typeof t === 'string' && /^[\w-]{24,64}$/.test(t);
+
+async function espaceKey(env, nom, chien, code) {
+  const n = normId(nom), c = normId(chien), k = normCode(code);
+  if (!n || !c || k.length < 6) return null;
+  const mac = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.DEMANDES_TOKEN), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', mac, new TextEncoder().encode(`espace|${n}|${c}|${k}`));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function newToken() { const a = new Uint8Array(24); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function readJson(request, max = MAX_BODY) {
+  const text = await request.text();
+  if (text.length > max) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+async function listValues(env, prefix) {
+  const keys = []; let cursor;
+  do {
+    const page = await env.DEMANDES.list({ prefix, cursor });
+    keys.push(...page.keys.map((k) => k.name));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor && keys.length < 2000);
+  return (await Promise.all(keys.map((k) => env.DEMANDES.get(k, 'json')))).filter(Boolean);
+}
+const nowLocal = () => new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16); // marge d'une heure (heure de Paris approchée)
+async function creneauxLibres(env) {
+  const [list, pris] = await Promise.all([env.DEMANDES.get('cfg:creneaux', 'json'), env.DEMANDES.get('cfg:pris', 'json')]);
+  const now = nowLocal();
+  return (list || []).filter((c) => c.start > now && !(pris || {})[c.id]).sort((a, b) => a.start.localeCompare(b.start));
+}
+async function setPris(env, fn) {
+  const pris = (await env.DEMANDES.get('cfg:pris', 'json')) || {};
+  fn(pris);
+  await env.DEMANDES.put('cfg:pris', JSON.stringify(pris));
+}
+
+// --- côté application (clé secrète) ---
+async function publishEspace(request, env) {
+  const body = await readJson(request, MAX_ESPACE);
+  if (!body || typeof body.contenu !== 'object' || !body.contenu) return json({ message: 'Format invalide' }, 400, CORS);
+  const key = await espaceKey(env, body.nom, body.chien, body.code);
+  if (!key) return json({ message: 'Identifiants incomplets (nom, chien, code de 6 caractères)' }, 400, CORS);
+  if (typeof body.ref !== 'string' || !/^[\w-]{4,40}$/.test(body.ref)) return json({ message: 'Référence invalide' }, 400, CORS);
+  await env.DEMANDES.put('p:' + key, JSON.stringify({ ref: body.ref, publishedAt: new Date().toISOString(), contenu: body.contenu }), { expirationTtl: ESPACE_SECONDS });
+  // identifiants changés : l'ancien espace est retiré
+  if (validKey(body.remplace) && body.remplace !== key) {
+    await env.DEMANDES.delete('p:' + body.remplace);
+    const t = await env.DEMANDES.get('t:' + body.remplace);     // les entraînements suivent le nouveau code
+    if (t) { await env.DEMANDES.put('t:' + key, t, { expirationTtl: ESPACE_SECONDS }); await env.DEMANDES.delete('t:' + body.remplace); }
+  }
+  return json({ success: true, cle: key }, 200, CORS);
+}
+async function putCreneaux(request, env) {
+  const body = await readJson(request, 100_000);
+  if (!body || !Array.isArray(body.creneaux)) return json({ message: 'Format invalide' }, 400, CORS);
+  const creneaux = body.creneaux.slice(0, 300).map((c) => ({
+    id: String(c.id || '').slice(0, 40), start: String(c.start || '').slice(0, 16),
+    duree: Math.max(15, Math.min(480, +c.duree || 60)), lieu: String(c.lieu || '').slice(0, 120),
+  })).filter((c) => /^[\w-]{4,40}$/.test(c.id) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(c.start));
+  await env.DEMANDES.put('cfg:creneaux', JSON.stringify(creneaux));
+  const ids = new Set(creneaux.map((c) => c.id));
+  await setPris(env, (p) => { for (const k of Object.keys(p)) if (!ids.has(k)) delete p[k]; });
+  return json({ success: true, creneaux: creneaux.length }, 200, CORS);
+}
+
+// --- côté client ---
+async function getSession(request, env) {
+  const t = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!validToken(t)) return null;
+  const s = await env.DEMANDES.get('s:' + t, 'json');
+  return s ? { ...s, token: t } : null;
+}
+async function connexion(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  const rlKey = 'rl:' + ip;
+  const essais = +(await env.DEMANDES.get(rlKey)) || 0;
+  if (essais >= RL_MAX) return json({ message: 'Trop d’essais. Patientez un quart d’heure avant de réessayer.' }, 429);
+  const body = await readJson(request, 2000);
+  const key = body && await espaceKey(env, body.nom, body.chien, body.code);
+  const espace = key && await env.DEMANDES.get('p:' + key, 'json');
+  if (!espace) {
+    await env.DEMANDES.put(rlKey, String(essais + 1), { expirationTtl: RL_SECONDS });
+    return json({ message: 'Identifiants non reconnus. Vérifiez l’orthographe et le code reçu par e-mail.' }, 401);
+  }
+  const token = newToken();
+  await env.DEMANDES.put('s:' + token, JSON.stringify({ key, ref: espace.ref }), { expirationTtl: SESSION_SECONDS });
+  return json({ success: true, session: token });
+}
+async function lireEspace(env, s) {
+  const espace = await env.DEMANDES.get('p:' + s.key, 'json');
+  if (!espace) return null;
+  const demandes = (await listValues(env, 'r:')).filter((r) => r.key === s.key)
+    .map((r) => ({ id: r.id, start: r.slot.start, duree: r.slot.duree, lieu: r.slot.lieu, message: r.message, createdAt: r.createdAt }));
+  const resa = espace.contenu.reservation !== false;
+  const suivi = (await env.DEMANDES.get('t:' + s.key, 'json')) || { pratique: {}, plan: {} };
+  return { ...espace.contenu, publishedAt: espace.publishedAt, demandes, creneaux: resa ? await creneauxLibres(env) : [], suivi: { pratique: suivi.pratique, plan: suivi.plan } };
+}
+async function reserver(request, env, s) {
+  const body = await readJson(request, 3000);
+  if (!body || typeof body.creneau !== 'string') return json({ message: 'Format invalide' }, 400);
+  const espace = await env.DEMANDES.get('p:' + s.key, 'json');
+  if (!espace) return json({ message: 'Espace introuvable' }, 401);
+  if (espace.contenu.reservation === false) return json({ message: 'La réservation en ligne n’est pas ouverte pour vous : contactez-moi directement.' }, 403);
+  const mine = (await listValues(env, 'r:')).filter((r) => r.key === s.key);
+  if (mine.length >= 3) return json({ message: 'Vous avez déjà 3 demandes en attente : je reviens vers vous très vite.' }, 429);
+  const slot = (await creneauxLibres(env)).find((c) => c.id === body.creneau);
+  if (!slot) return json({ message: 'Ce créneau vient d’être pris ou n’est plus disponible. Choisissez-en un autre.' }, 409);
+  const c = espace.contenu;
+  const now = new Date();
+  const id = `r:${now.getTime().toString().padStart(15, '0')}:${crypto.randomUUID().slice(0, 8)}`;
+  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 1000) : '';
+  await env.DEMANDES.put(id, JSON.stringify({ id, key: s.key, ref: s.ref, slot, message, chien: c.chien || '', client: c.client || '', createdAt: now.toISOString() }), { expirationTtl: KEEP_SECONDS });
+  await setPris(env, (p) => { p[slot.id] = id; });
+  return json({ success: true });
+}
+// entraînements à la maison : t:<cle> = { ref, pratique: { idExercice: [dates] }, plan: { case: true }, updatedAt }
+const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+async function saveSuivi(request, env, s) {
+  const body = await readJson(request, 40_000);
+  if (!body) return json({ message: 'Format invalide' }, 400);
+  const pratique = {}, plan = {};
+  for (const [k, v] of Object.entries(body.pratique || {}).slice(0, 60)) {
+    if (/^[\w-]{1,60}$/.test(k) && Array.isArray(v)) { const d = [...new Set(v.filter(isDay))].sort().slice(-400); if (d.length) pratique[k] = d; }
+  }
+  for (const [k, v] of Object.entries(body.plan || {}).slice(0, 300)) if (/^[as]\d{1,4}$/.test(k) && v === true) plan[k] = true;
+  const rec = { ref: s.ref, pratique, plan, updatedAt: new Date().toISOString() };
+  await env.DEMANDES.put('t:' + s.key, JSON.stringify(rec), { expirationTtl: ESPACE_SECONDS });
+  return json({ success: true });
+}
+async function annulerDemande(env, s, id) {
+  const r = id.startsWith('r:') && await env.DEMANDES.get(id, 'json');
+  if (!r || r.key !== s.key) return json({ message: 'Demande introuvable' }, 404);
+  await env.DEMANDES.delete(id);
+  await setPris(env, (p) => { if (p[r.slot.id] === id) delete p[r.slot.id]; });
+  return json({ success: true });
+}
+
+async function handleEspace(request, env, path) {
+  const m = request.method;
+  // application (clé secrète)
+  const owner = path.match(/^\/api\/(espaces|creneaux|reservations|suivis)(\/.*)?$/);
+  if (owner) {
+    const [, area, rest] = owner;
+    if (m === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' } });
+    if (!isOwner(request, env)) return json({ message: 'Clé secrète manquante ou incorrecte' }, 401, CORS);
+    if (area === 'espaces' && m === 'PUT' && !rest) return publishEspace(request, env);
+    if (area === 'espaces' && m === 'DELETE' && rest) {
+      const k = decodeURIComponent(rest.slice(1));
+      if (!validKey(k)) return json({ message: 'Clé invalide' }, 400, CORS);
+      await env.DEMANDES.delete('p:' + k);
+      await env.DEMANDES.delete('t:' + k);
+      return json({ success: true }, 200, CORS);
+    }
+    if (area === 'creneaux' && m === 'PUT' && !rest) return putCreneaux(request, env);
+    if (area === 'creneaux' && m === 'GET' && !rest) {
+      const [list, pris] = await Promise.all([env.DEMANDES.get('cfg:creneaux', 'json'), env.DEMANDES.get('cfg:pris', 'json')]);
+      return json({ creneaux: list || [], pris: pris || {} }, 200, CORS);
+    }
+    if (area === 'reservations' && m === 'GET' && !rest) return json({ reservations: await listValues(env, 'r:') }, 200, CORS);
+    if (area === 'suivis' && m === 'GET' && !rest) return json({ suivis: await listValues(env, 't:') }, 200, CORS);
+    if (area === 'reservations' && m === 'DELETE' && rest) {
+      const id = decodeURIComponent(rest.slice(1));
+      if (!id.startsWith('r:')) return json({ message: 'Identifiant invalide' }, 400, CORS);
+      const r = await env.DEMANDES.get(id, 'json');
+      await env.DEMANDES.delete(id);
+      if (r) await setPris(env, (p) => { if (p[r.slot.id] === id) { if (new URL(request.url).searchParams.get('liberer') === '1') delete p[r.slot.id]; else p[r.slot.id] = 'confirme'; } });
+      return json({ success: true }, 200, CORS);
+    }
+    return json({ message: 'Introuvable' }, 404, CORS);
+  }
+  // client (même adresse que le site : pas besoin d'autorisation CORS)
+  if (path === '/api/espace/connexion' && m === 'POST') return connexion(request, env);
+  const s = await getSession(request, env);
+  if (!s) return json({ message: 'Session expirée : reconnectez-vous.' }, 401);
+  if (path === '/api/espace' && m === 'GET') {
+    const e = await lireEspace(env, s);
+    if (!e) { await env.DEMANDES.delete('s:' + s.token); return json({ message: 'Cet espace n’est plus disponible.' }, 401); }
+    return json(e);
+  }
+  if (path === '/api/espace/deconnexion' && m === 'POST') { await env.DEMANDES.delete('s:' + s.token); return json({ success: true }); }
+  if (path === '/api/espace/reservation' && m === 'POST') return reserver(request, env, s);
+  if (path === '/api/espace/suivi' && m === 'POST') return saveSuivi(request, env, s);
+  if (path.startsWith('/api/espace/reservation/') && m === 'DELETE') return annulerDemande(env, s, decodeURIComponent(path.slice('/api/espace/reservation/'.length)));
+  return json({ message: 'Introuvable' }, 404);
 }
 
 export default {
@@ -150,29 +324,10 @@ export default {
       if (request.method === 'POST') return saveDemande(request, env);
     }
 
-    if (path === '/api/questionnaire') {
-      if (request.method === 'OPTIONS') {
-        const origin = allowedOrigin(request);
-        return origin ? new Response(null, { status: 204, headers: formCors(origin) }) : new Response(null, { status: 403 });
-      }
-      if (request.method === 'POST') return saveQuestionnaire(request, env);
-    }
-    // la page de la fiche vérifie son lien avant d'afficher le formulaire (aucune donnée renvoyée)
-    if (path.startsWith('/api/invitation/') && request.method === 'GET') {
-      const ok = await getInvitation(env, decodeURIComponent(path.slice('/api/invitation/'.length)));
-      return json({ valid: Boolean(ok) }, ok ? 200 : 404);
-    }
-    // création d'une invitation par l'application (clé secrète)
-    if (path === '/api/invitations') {
-      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-      if (!isOwner(request, env)) return json({ message: 'Clé secrète manquante ou incorrecte' }, 401, CORS);
-      if (request.method === 'POST') return createInvitation(request, env);
-    }
-
-    // relève (application « Mes bilans », clé secrète) : /api/demandes et /api/questionnaires
-    const area = path.match(/^\/api\/(demandes|questionnaires)(\/.*)?$/);
+    // relève (application « Mes bilans », clé secrète) : /api/demandes
+    const area = path.match(/^\/api\/(demandes)(\/.*)?$/);
     if (area) {
-      const [, name, rest] = area; const prefix = name === 'demandes' ? 'd:' : 'q:';
+      const [, name, rest] = area; const prefix = 'd:';
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
       if (!isOwner(request, env)) return json({ message: 'Clé secrète manquante ou incorrecte' }, 401, CORS);
       if (request.method === 'GET' && !rest) return listDemandes(env, prefix, name);
@@ -183,6 +338,8 @@ export default {
         return json({ success: true }, 200, CORS);
       }
     }
+
+    if (/^\/api\/(espaces|creneaux|reservations|suivis|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);
 
     if (path.startsWith('/api/')) return json({ message: 'Introuvable' }, 404);
     const res = await env.ASSETS.fetch(request);

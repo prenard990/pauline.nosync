@@ -9,7 +9,7 @@ const isActive = (href: string) => {
   const item = nav.find((l) => l.href === href);
   return [href, ...(item?.also ?? [])].some((h) => path.startsWith(h));
 };
-const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', label: 'Contact' }];
+const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', label: 'Contact' }, { href: '/espace-client/', label: 'Espace client' }];
 ---
 <header class="hdr">
   <div class="w bar">
@@ -20,6 +20,7 @@ const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', la
     <nav class="links" aria-label="Navigation principale">
       {nav.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
     </nav>
+    <a class="espace" href="/espace-client/" aria-current={path.startsWith('/espace-client') ? 'page' : undefined}>Espace client</a>
     <a class="btn cta" href="/contact/">Prendre rendez-vous</a>
     <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>
@@ -44,6 +45,8 @@ const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', la
   .links a:hover, .links a[aria-current='page'] { color: var(--ink); }
   .links a:hover::after, .links a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
   .cta { display: none; padding: 12px 20px; font-size: .92rem; }
+  .espace { display: none; font-size: .9rem; color: var(--ink2); text-decoration: none; padding: 9px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--white); white-space: nowrap; transition: border-color .2s, color .2s; }
+  .espace:hover, .espace[aria-current='page'] { color: var(--sage); border-color: var(--sage); }
   .burger { position: relative; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); cursor: pointer; }
   .burger span { position: absolute; left: 14px; width: 17px; height: 1.5px; background: var(--ink); transition: transform .4s var(--ease); }
   .burger span:first-child { top: 19px; } .burger span:last-child { top: 25px; }
@@ -57,6 +60,7 @@ const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', la
   .hdr.open .mnav a { opacity: 1; transform: none; }
   .mnav .btn { margin-top: 28px; align-self: flex-start; }
   @media (min-width: 1060px) { .links, .cta { display: flex; } .burger, .mnav { display: none; } }
+  @media (min-width: 1200px) { .espace { display: inline-flex; } .bar { gap: 22px; } }
 </style>
 
 <script>

@@ -28,14 +28,14 @@ export const zones = ['Lyon', 'Villeurbanne', 'Caluire-et-Cuire', 'Tassin-la-Dem
 
 // Les 3 piliers de l'approche (accueil + page Mon approche).
 export const pillars = [
-  { icon: 'handheart', title: '100 % bienveillant', text: 'Zéro violence, zéro outil coercitif (pas de collier étrangleur ni d’intimidation).' },
+  { icon: 'handheart', title: '100 % bienveillant', text: 'Zéro violence, zéro outil coercitif.' },
   { icon: 'sparkles', title: 'Sur-mesure', text: 'Pas de recette toute faite : je m’adapte au tempérament de votre chien et à votre mode de vie.' },
   { icon: 'key', title: 'Autonomie', text: 'Mon but n’est pas de dresser votre chien à votre place, mais de vous donner les clés pour le guider toute sa vie.' },
 ];
 
 // Version développée des 3 piliers, avec les titres d'origine (page Mon approche).
 export const approachPillars = [
-  { icon: 'handheart', title: 'Bienveillance', text: 'Zéro violence, zéro outil coercitif (pas de collier étrangleur ni d’intimidation). Respect total des émotions du chien.' },
+  { icon: 'handheart', title: 'Bienveillance', text: 'Zéro violence, zéro outil coercitif. Respect des émotions du chien, mais aussi de ses maîtres.' },
   { icon: 'ear', title: 'Écoute', text: 'Pas de recette toute faite : je m’adapte au tempérament unique de votre chien, à vos besoins et à votre mode de vie.' },
   { icon: 'list', title: 'Concret', text: 'Des clés de compréhension et des exercices pratiques de terrain pour vous rendre durablement autonomes au quotidien.' },
 ];

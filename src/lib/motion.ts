@@ -38,11 +38,29 @@ function split() {
   });
 }
 
+// Apparition au défilement en CSS (classes rv-pre → rv-on, global.css) : les blocs finissent toujours à leur place.
+// (L'ancienne version GSAP pouvait laisser des blocs décalés de 28 px, collés au bloc suivant.)
 function reveal() {
+  const items: { t: HTMLElement; hero: boolean }[] = [];
   document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-    const targets = el.dataset.reveal === 'stagger' ? el.children : el;
-    gsap.from(targets, { y: 28, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.08, delay: inHero(el) ? 0.35 : 0, scrollTrigger: inHero(el) ? undefined : once(el) });
+    const targets = (el.dataset.reveal === 'stagger' ? [...el.children] : [el]) as HTMLElement[];
+    const hero = inHero(el);
+    targets.forEach((t, i) => {
+      t.classList.add('rv-pre');
+      t.style.setProperty('--rvd', `${(hero ? 0.35 : 0) + Math.min(i, 8) * 0.08}s`);
+      items.push({ t, hero });
+    });
   });
+  const show = (t: HTMLElement) => {
+    t.classList.add('rv-on');
+    // une fois arrivé, on retire tout : le bloc retrouve exactement ses styles normaux
+    const done = () => { t.classList.remove('rv-pre', 'rv-on'); t.style.removeProperty('--rvd'); t.removeEventListener('transitionend', end); };
+    const end = (ev: TransitionEvent) => { if (ev.target === t && ev.propertyName === 'transform') done(); };
+    t.addEventListener('transitionend', end);
+    setTimeout(done, 2400);
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  items.forEach(({ t, hero }) => (hero ? requestAnimationFrame(() => requestAnimationFrame(() => show(t))) : io.observe(t)));
   document.querySelectorAll<HTMLElement>('[data-img]').forEach((el) => {
     const img = el.querySelector('img');
     const tl = gsap.timeline({ scrollTrigger: inHero(el) ? undefined : once(el, 'top 90%'), delay: inHero(el) ? 0.2 : 0 });

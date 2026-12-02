@@ -98,6 +98,10 @@ section { padding: clamp(52px, 6.5vw, 96px) 0; position: relative; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .link { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size .35s var(--ease), color .2s; }
 .link:hover { color: var(--sage); background-size: 0 1px; background-position: 100% 100%; }
+/* apparition au défilement (lib/motion.ts) */
+.rv-pre { opacity: 0; transform: translateY(28px); }
+.rv-pre:not(.rv-on) { transition: none !important; }
+.rv-pre.rv-on { opacity: 1; transform: none; transition: opacity 1s cubic-bezier(.22, 1, .36, 1) var(--rvd, 0s), transform 1s cubic-bezier(.22, 1, .36, 1) var(--rvd, 0s) !important; }
 /* l'appel découverte gratuit, proposé en second à côté du bouton « bilan complet » */
 .link.hesite { font-size: .92rem; font-weight: 400; }
 

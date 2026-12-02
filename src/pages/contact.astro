@@ -4,7 +4,6 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
-import OsloTip from '../components/OsloTip.astro';
 import { site, prices, bilan } from '../data/site';
 import { stages } from '../data/groups';
 import { breeds } from '../data/breeds';
@@ -46,10 +45,10 @@ const motifGroups = [
         <form id="f" novalidate>
           <div class="two">
             <label>Votre nom<input name="nom" required autocomplete="name" /></label>
-            <label>Votre e-mail<input type="email" name="email" required autocomplete="email" /></label>
+            <label>Téléphone<input type="tel" name="tel" required autocomplete="tel" pattern="[\d\s.+()-]{10,}" title="Votre numéro de téléphone (10 chiffres)" /></label>
           </div>
           <div class="two">
-            <label><span>Téléphone <span class="opt">(facultatif)</span></span><input type="tel" name="tel" autocomplete="tel" /></label>
+            <label><span>Votre e-mail <span class="opt">(facultatif)</span></span><input type="email" name="email" autocomplete="email" /></label>
             <label>Nom du chien<input name="chien_nom" placeholder="Ex. : Oslo" autocomplete="off" /></label>
           </div>
           <div class="two">
@@ -77,10 +76,6 @@ const motifGroups = [
           <p class="privacy">Vos informations servent uniquement à répondre à votre demande. Elles ne sont ni revendues, ni utilisées à d’autres fins, et vous pouvez demander leur suppression à tout moment par e-mail.</p>
         </form>
       </div>
-
-      <aside class="side" data-reveal="stagger">
-        <OsloTip title="Bon à savoir"><p>Le <strong>bilan complet à 40 €</strong>, chez vous, est le point de départ de tout travail : ma maîtresse y fait connaissance avec votre chien et vous remet un plan personnalisé. Vous hésitez encore ? L’<strong>appel découverte gratuit</strong> (30 min, par téléphone, sans engagement) permet d’abord de faire connaissance.</p></OsloTip>
-      </aside>
     </div>
   </section>
 
@@ -93,11 +88,9 @@ const motifGroups = [
 </Layout>
 
 <style>
-  /* le formulaire, puis l'encadré « Bon à savoir » (à droite sur grand écran) */
-  .layout { display: grid; gap: 28px; align-items: start; }
-  @media (min-width: 980px) { .layout { grid-template-columns: 1.2fr .8fr; gap: 56px; } .side { position: sticky; top: 110px; } }
-  .side { display: grid; gap: 0; }
-  .side :global(.oslo-tip) { margin-top: 0; }
+  /* le formulaire seul, centré */
+  .layout { display: grid; }
+  .layout .form-card { width: 100%; max-width: 860px; margin: 0 auto; }
   #ecrire { padding-top: 28px; }
   .book { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 8px; }
   @media (max-width: 520px) { .book .btn { width: 100%; } }
@@ -192,8 +185,8 @@ const motifGroups = [
                 access_key: site.web3formsKey,
                 subject: o._subject,
                 from_name: 'Site Pauline Renard',
-                replyto: o.email,
-                'Nom': o.nom, 'E-mail': o.email, 'Téléphone': o.tel || '—',
+                ...(o.email ? { replyto: o.email } : {}),
+                'Nom': o.nom, 'Téléphone': o.tel, 'E-mail': o.email || '—',
                 'Nom du chien': o.chien_nom || '—', 'Âge du chien': o.chien_age || '—', 'Race': o.chien_race || '—',
                 'Besoin': o.motif, 'Formule envisagée': o.offre, 'Message': o.msg,
               }),

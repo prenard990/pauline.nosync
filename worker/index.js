@@ -74,11 +74,15 @@ async function saveDemande(request, env) {
     const v = typeof body[k] === 'string' ? body[k].trim().slice(0, 5000) : '';
     if (v) fields[k] = v;
   }
-  if (!fields.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) || !fields.msg) {
-    return json({ success: false, message: 'E-mail et message obligatoires' }, 400, h);
+  // téléphone obligatoire (au moins 10 chiffres) ; e-mail facultatif, mais valide s'il est donné
+  const telOk = (fields.tel || '').replace(/\D/g, '').length >= 10;
+  if (fields.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) delete fields.email;
+  if (!telOk || !fields.msg) {
+    return json({ success: false, message: 'Téléphone et message obligatoires' }, 400, h);
   }
-  // - même e-mail et même message dans les 24 h : gardé une seule fois
-  const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fields.email.toLowerCase() + '|' + fields.msg.replace(/\s+/g, ' ').toLowerCase()));
+  // - même téléphone (ou e-mail) et même message dans les 24 h : gardé une seule fois
+  const qui = (fields.tel || '').replace(/\D/g, '') || (fields.email || '').toLowerCase();
+  const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(qui + '|' + fields.msg.replace(/\s+/g, ' ').toLowerCase()));
   const dk = 'dh:' + [...new Uint8Array(dig)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
   if (await env.DEMANDES.get(dk)) return json({ success: true }, 200, h);
   await env.DEMANDES.put(dk, '1', { expirationTtl: 60 * 60 * 24 });

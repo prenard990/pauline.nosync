@@ -93,7 +93,7 @@ export const prices = [
       'Histoire, santé, quotidien : tout ce qui compte pour comprendre',
       'Analyse de l’origine des comportements gênants',
       'Plan de travail détaillé et personnalisé',
-      'Bilan consultable dans votre accès privé',
+      'Un espace personnel pour consulter vos bilans, votre progression et vos exercices',
     ],
     featured: false,
   },

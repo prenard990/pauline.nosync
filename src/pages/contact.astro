@@ -41,13 +41,6 @@ const motifGroups = [
 
   <section id="ecrire" class="anchor">
     <div class="w layout">
-      <aside class="side" data-reveal="stagger">
-        <a class="ct" href={`mailto:${site.email}`}><span class="icon-c"><Icon name="mail" size={20} /></span><span><small>E-mail</small><strong>{site.email}</strong></span></a>
-        <a class="ct" href={site.instagram} target="_blank" rel="noopener"><span class="icon-c"><Icon name="instagram" size={20} /></span><span><small>Instagram</small><strong>@pauline_educ_oslo</strong></span></a>
-        <div class="ct"><span class="icon-c"><Icon name="pin" size={20} /></span><span><small>Zone d’intervention</small><strong>{site.location}</strong></span></div>
-        <OsloTip title="Bon à savoir"><p>L’<strong>appel découverte gratuit</strong> (30 min, par téléphone) permet de faire connaissance : ma maîtresse vous indique les points à travailler et vous propose un échéancier de séances. Le <strong>bilan complet à 40 €</strong>, chez vous, est ensuite indispensable pour démarrer le travail.</p></OsloTip>
-      </aside>
-
       <div class="form-card" data-reveal>
         <h2 class="fc-t">Ou écrivez-moi</h2>
         <p class="fc-s">Décrivez-moi votre situation, je vous réponds sous 24 h.</p>
@@ -85,6 +78,13 @@ const motifGroups = [
           <p class="privacy">Vos informations servent uniquement à répondre à votre demande. Elles ne sont ni revendues, ni utilisées à d’autres fins, et vous pouvez demander leur suppression à tout moment par e-mail.</p>
         </form>
       </div>
+
+      <aside class="side" data-reveal="stagger">
+        <a class="ct" href={`mailto:${site.email}`}><span class="icon-c"><Icon name="mail" size={20} /></span><span><small>E-mail</small><strong>{site.email}</strong></span></a>
+        <a class="ct" href={site.instagram} target="_blank" rel="noopener"><span class="icon-c"><Icon name="instagram" size={20} /></span><span><small>Instagram</small><strong>@pauline_educ_oslo</strong></span></a>
+        <div class="ct"><span class="icon-c"><Icon name="pin" size={20} /></span><span><small>Zone d’intervention</small><strong>{site.location}</strong></span></div>
+        <OsloTip title="Bon à savoir"><p>L’<strong>appel découverte gratuit</strong> (30 min, par téléphone) permet de faire connaissance : ma maîtresse vous indique les points à travailler et vous propose un échéancier de séances. Le <strong>bilan complet à 40 €</strong>, chez vous, est ensuite indispensable pour démarrer le travail.</p></OsloTip>
+      </aside>
     </div>
   </section>
 
@@ -97,10 +97,13 @@ const motifGroups = [
 </Layout>
 
 <style>
-  .layout { display: grid; gap: 40px; align-items: start; }
-  @media (min-width: 980px) { .layout { grid-template-columns: .8fr 1.2fr; gap: 64px; } .side { position: sticky; top: 110px; } }
+  /* le formulaire d'abord, puis les coordonnées (à droite sur grand écran) */
+  .layout { display: grid; gap: 28px; align-items: start; }
+  @media (min-width: 980px) { .layout { grid-template-columns: 1.2fr .8fr; gap: 56px; } .side { position: sticky; top: 110px; } }
   .side { display: grid; gap: 0; border-top: 1px solid var(--line); }
-  .ct { display: flex; gap: 16px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
+  .side :global(.oslo-tip) { margin-top: 20px; }
+  #ecrire { padding-top: 28px; }
+  .ct { display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
   a.ct:hover strong { color: var(--sage); }
   .ct small { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
   .ct strong { font-weight: 500; transition: color .2s; }

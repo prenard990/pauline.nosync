@@ -98,6 +98,8 @@ section { padding: clamp(52px, 6.5vw, 96px) 0; position: relative; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .link { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size .35s var(--ease), color .2s; }
 .link:hover { color: var(--sage); background-size: 0 1px; background-position: 100% 100%; }
+/* l'appel découverte gratuit, proposé en second à côté du bouton « bilan complet » */
+.link.hesite { font-size: .92rem; font-weight: 400; }
 
 /* ─────────────────────────  Surfaces  ───────────────────────── */
 .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 3vw, 34px); transition: border-color .3s, box-shadow .4s var(--ease), transform .4s var(--ease); }

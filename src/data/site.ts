@@ -5,7 +5,7 @@ export const site = {
   area: 'Lyon et alentours',
   // zone d'intervention : même formulation partout (pied de page, contact, prestations, accueil, FAQ)
   location: 'Lyon et alentours : Villeurbanne, Caluire-et-Cuire, Tassin-la-Demi-Lune, Meyzieu, Est et Ouest lyonnais',
-  // agenda en ligne pour réserver l'appel découverte gratuit (bouton principal du site)
+  // agenda en ligne pour réserver l'appel découverte gratuit (proposé en second, pour ceux qui hésitent)
   bookingUrl: 'https://cal.com/pauline-renard/appel-decouverte-gratuit',
   // appel de suivi pour les clients (bouton « Contactez-moi » de Mon espace) : événement Cal.com « Appel de suivi »
   followUpUrl: 'https://cal.com/pauline-renard/appel-de-suivi',
@@ -48,12 +48,24 @@ export const nav: { href: string; label: string; also?: string[] }[] = [
   { href: '/ecole-oslo/', label: 'L’école d’Oslo', also: ['/races/', '/conseils/'] },
 ];
 
+// Le bilan complet est l'offre principale du site : bouton principal partout. Il mène au formulaire de contact,
+// avec « Bilan complet » déjà choisi dans « Formule envisagée ».
+export const bilan = {
+  url: '/contact/?offre=Bilan%20complet#ecrire',
+  cta: 'Réserver mon bilan complet',
+  ctaShort: 'Réserver mon bilan',
+  // l'appel découverte, proposé en second, pour ceux qui hésitent
+  hesite: 'Vous hésitez ? Appel découverte gratuit de 30 min, sans engagement',
+  hesiteShort: 'Vous hésitez ? Appel gratuit de 30 min',
+};
+
 // Appel découverte gratuit : 30 min par téléphone, réservé dans l'agenda en ligne (site.bookingUrl). Pauline rappelle le client.
+// Proposé en option, sans engagement, pour ceux qui hésitent (le bilan complet reste l'offre principale).
 export const freeCall = {
   name: 'Appel découverte gratuit',
   duration: '30 min',
   where: 'par téléphone',
-  pitch: 'Vous hésitez encore ? Commencez par un appel découverte gratuit.',
+  pitch: 'Vous hésitez encore ? Un appel découverte gratuit, sans engagement.',
   // libellé du bouton principal
   cta: 'Réserver mon appel découverte gratuit (30 min)',
   // libellé court, quand le bloc parle déjà de l'appel découverte gratuit (évite les répétitions)

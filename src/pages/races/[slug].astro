@@ -8,7 +8,7 @@ import OsloTip from '../../components/OsloTip.astro';
 import { groups, stages, type Group } from '../../data/groups';
 import { groupStyle } from '../../data/groupStyle';
 import { breeds } from '../../data/breeds';
-import { site } from '../../data/site';
+import { site, bilan } from '../../data/site';
 import osloBalle from '../../assets/photos/oslo-balle.jpg';
 
 export function getStaticPaths() {
@@ -119,9 +119,9 @@ const others = groups.filter((o) => o.slug !== g.slug);
         <div class="note" data-reveal>
           <div>
             <p class="t">Chaque chien est unique.</p>
-            <p class="muted">La race donne des tendances, pas un destin : l’histoire, l’environnement et la personnalité de votre chien comptent tout autant. Pour une analyse personnalisée, commencez par un appel découverte gratuit de 30 minutes, par téléphone.</p>
+            <p class="muted">La race donne des tendances, pas un destin : l’histoire, l’environnement et la personnalité de votre chien comptent tout autant. Pour une analyse personnalisée, commencez par un bilan complet chez vous. <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort}</a></p>
           </div>
-          <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener"><span>Réserver mon appel <span data-dog-for></span></span> <Icon name="arrow" size={17} /></a>
+          <a class="btn sage" href={bilan.url}><span>Réserver mon bilan <span data-dog-for></span></span> <Icon name="arrow" size={17} /></a>
         </div>
         <details class="all">
           <summary>Voir les {groupBreeds.length} races de cette famille</summary>

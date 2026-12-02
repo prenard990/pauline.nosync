@@ -22,7 +22,7 @@ const contact = (motif: string) => `/contact/?motif=${encodeURIComponent(motif)}
 
 /* ---------- 1. Vue rapide : 4 cartes compactes ---------- */
 const quick = [
-  { tab: 'bilan', icon: 'list', name: bilan.name, price: `${bilan.price} €`, meta: '1h30 à 2h · chez vous', points: bilan.features.slice(0, 3), badge: 'Avant les séances' },
+  { tab: 'bilan', icon: 'list', name: bilan.name, price: `${bilan.price} €`, meta: '1h30 à 2h · chez vous', points: bilan.features.slice(0, 3), badge: 'Pour commencer' },
   { tab: 'seances', icon: 'target', name: seance.name, price: `${seance.price} €`, meta: 'environ 1h · à domicile ou en extérieur', points: seance.features.slice(0, 3) },
   { tab: 'seances', icon: 'calendar', name: 'Forfaits', price: `dès ${forfait3.price} €`, meta: 'Bilan + 3 ou 5 séances d’environ 1h', points: [`3 séances : ${forfait3.price} €`, `5 séances : ${forfait5.price} €`, 'Progression suivie dans la durée'], featured: true },
   { tab: 'balades', icon: 'users', name: 'Balades collectives', price: 'Gratuit', meta: '1h à 2h · une fois par semaine', points: ['Réservées aux chiens vus en bilan complet', 'Socialisation en douceur, en petit groupe', 'Toujours en laisse, encadrée'] },
@@ -77,7 +77,7 @@ const baladeFaq = [
   { q: 'Que dois-je apporter en balade ?', a: 'Une laisse (idéalement longue de 2 à 3 m) et un harnais confortable, des friandises appréciées par votre chien, de l’eau et des sacs à déjections.' },
 ];
 ---
-<Layout title="Prestations et tarifs" description="Appel découverte gratuit de 30 min, bilan complet à 40 €, séances individuelles, forfaits, accompagnements (chiot, réactivité, anxiété…) et balades collectives : les prestations de Pauline Renard, éducateur canin à Lyon.">
+<Layout title="Prestations et tarifs" description="Bilan complet à 40 €, séances individuelles, forfaits, accompagnements (chiot, réactivité, anxiété…), balades collectives et appel découverte gratuit de 30 min : les prestations de Pauline Renard, éducateur canin à Lyon.">
   <PageHero mood="bravo" label="Prestations et tarifs" title="Des formules <em>claires</em>, adaptées à votre chien." />
 
   <!-- ============ 1. VUE RAPIDE ============ -->
@@ -111,7 +111,7 @@ const baladeFaq = [
           <p class="fb-t">{freeCall.pitch}</p>
           <p class="fb-s">{freeCall.duration} {freeCall.where}, sans engagement : vous m’exposez la situation, je vous propose les points à travailler et un échéancier de séances.</p>
         </div>
-        <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
+        <a class="link" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={15} /></a>
       </div>
     </div>
   </section>
@@ -131,23 +131,23 @@ const baladeFaq = [
 
       <!-- Onglet : les bilans (gratuit facultatif, complet indispensable) -->
       <div class="panel" role="tabpanel" id="bilan" aria-labelledby="tab-bilan" tabindex="0">
+        <!-- le bilan complet d'abord ; l'appel découverte en option, pour ceux qui hésitent -->
         <div class="duo">
-          <article class="step free">
-            <p class="ptag"><LIcon name="gift" size={16} /> Facultatif · Gratuit</p>
-            <h3 class="ptitle">{freeCall.name}</h3>
-            <p class="smeta">{freeCall.duration} · {freeCall.where}</p>
-            <p>Un premier échange pour faire connaissance et savoir si je peux vous aider.</p>
-            <ul class="check">{freeCall.features.map((f) => <li>{f}</li>)}</ul>
-            <p class="snote">{freeCall.note}</p>
-            <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
-          </article>
           <article class="step">
-            <p class="ptag"><LIcon name="list" size={16} /> Avant toute séance · {bilan.price} €</p>
+            <p class="ptag"><LIcon name="list" size={16} /> Pour commencer · {bilan.price} €</p>
             <h3 class="ptitle">{bilan.name}</h3>
             <p class="smeta">1h30 à 2h · chez vous</p>
             <p>{bilan.pitch} Une rencontre chez vous pour analyser l’environnement de votre chien, comprendre l’origine de ses problématiques et établir un plan d’action personnalisé.</p>
             <ul class="check">{bilan.features.map((f) => <li>{f}</li>)}</ul>
-            <a class="btn ghost" href={contact('Bilan complet')}>Réserver mon bilan complet <Icon name="arrow" size={17} /></a>
+            <a class="btn sage" href={contact('Bilan complet')}>Réserver mon bilan complet <Icon name="arrow" size={17} /></a>
+          </article>
+          <article class="step free">
+            <p class="ptag"><LIcon name="gift" size={16} /> Vous hésitez ? · Gratuit, facultatif</p>
+            <h3 class="ptitle">{freeCall.name}</h3>
+            <p class="smeta">{freeCall.duration} · {freeCall.where}</p>
+            <p>Un premier échange pour faire connaissance avant de vous lancer, sans engagement.</p>
+            <ul class="check">{freeCall.features.map((f) => <li>{f}</li>)}</ul>
+            <a class="btn ghost" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
           </article>
         </div>
         <div class="why">
@@ -360,10 +360,11 @@ const baladeFaq = [
   .panel:focus-visible { outline: 2px solid var(--sage); outline-offset: 4px; }
   :global(.no-js) .panel[hidden] { display: block; margin-top: 20px; }
   @keyframes pin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .free-band { display: grid; gap: 18px; align-items: center; margin-top: 36px; padding: 22px clamp(20px, 3vw, 32px); border: 1px solid var(--sage); box-shadow: inset 0 0 0 1px var(--sage); border-radius: var(--r-lg); background: var(--sage-l); }
+  /* l'appel découverte : en option, discret (le bilan complet reste l'offre principale) */
+  .free-band { display: grid; gap: 14px; align-items: center; margin-top: 28px; padding: 16px clamp(18px, 3vw, 26px); border: 1px dashed var(--line); border-radius: var(--r-lg); background: transparent; }
   @media (min-width: 900px) { .free-band { grid-template-columns: auto 1fr auto; gap: 24px; } }
   .free-band .icon-c { background: var(--white); }
-  .fb-t { margin: 0 0 4px; font-family: var(--display); font-weight: 500; font-size: clamp(1.2rem, 2vw, 1.45rem); letter-spacing: -.02em; color: var(--ink); }
+  .fb-t { margin: 0 0 4px; font-family: var(--display); font-weight: 500; font-size: 1.05rem; letter-spacing: -.02em; color: var(--ink); }
   .fb-s { margin: 0; color: var(--ink2); font-size: .95rem; }
   @media (max-width: 520px) { .free-band .btn { width: 100%; } }
   .duo { display: grid; gap: 20px; }

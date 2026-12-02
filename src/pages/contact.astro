@@ -5,7 +5,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
 import OsloTip from '../components/OsloTip.astro';
-import { site, prices, freeCall } from '../data/site';
+import { site, prices, bilan } from '../data/site';
 import { stages } from '../data/groups';
 import { breeds } from '../data/breeds';
 // liste de races proposée dans le formulaire (sans doublons, par ordre alphabétique)
@@ -31,18 +31,18 @@ const motifGroups = [
   ] },
 ];
 ---
-<Layout footerCta={false} title="Contact" description="Contactez Pauline Renard, éducateur canin à Lyon : réservez votre appel découverte gratuit de 30 minutes par téléphone, ou décrivez votre situation par écrit.">
-  <PageHero mood="heureux" label="Écrivez à ma maîtresse" title="Parlons de <em>votre chien</em>." lead="Le plus simple pour commencer : réservez votre appel découverte gratuit de 30 minutes dans mon agenda en ligne. Je vous appelle à l’heure choisie, sans engagement.">
+<Layout footerCta={false} title="Contact" description="Contactez Pauline Renard, éducateur canin à Lyon : demandez votre bilan complet à domicile, ou réservez un appel découverte gratuit de 30 minutes si vous hésitez encore.">
+  <PageHero mood="heureux" label="Écrivez à ma maîtresse" title="Parlons de <em>votre chien</em>." lead="Pour commencer, demandez votre bilan complet : décrivez-moi votre situation ci-dessous, je vous réponds sous 24 h pour fixer la date.">
     <div class="book">
-      <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
-      <a class="link" href="#ecrire">Vous préférez écrire ? Formulaire de contact ↓</a>
+      <a class="btn sage" href={bilan.url}>Demander mon bilan complet <Icon name="arrow" size={17} /></a>
+      <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort} <Icon name="arrow" size={15} /></a>
     </div>
   </PageHero>
 
   <section id="ecrire" class="anchor">
     <div class="w layout">
       <div class="form-card" data-reveal>
-        <h2 class="fc-t">Ou écrivez-moi</h2>
+        <h2 class="fc-t">Votre demande</h2>
         <p class="fc-s">Décrivez-moi votre situation, je vous réponds sous 24 h.</p>
         <form id="f" novalidate>
           <div class="two">
@@ -83,7 +83,7 @@ const motifGroups = [
         <a class="ct" href={`mailto:${site.email}`}><span class="icon-c"><Icon name="mail" size={20} /></span><span><small>E-mail</small><strong>{site.email}</strong></span></a>
         <a class="ct" href={site.instagram} target="_blank" rel="noopener"><span class="icon-c"><Icon name="instagram" size={20} /></span><span><small>Instagram</small><strong>@pauline_educ_oslo</strong></span></a>
         <div class="ct"><span class="icon-c"><Icon name="pin" size={20} /></span><span><small>Zone d’intervention</small><strong>{site.location}</strong></span></div>
-        <OsloTip title="Bon à savoir"><p>L’<strong>appel découverte gratuit</strong> (30 min, par téléphone) permet de faire connaissance : ma maîtresse vous indique les points à travailler et vous propose un échéancier de séances. Le <strong>bilan complet à 40 €</strong>, chez vous, est ensuite indispensable pour démarrer le travail.</p></OsloTip>
+        <OsloTip title="Bon à savoir"><p>Le <strong>bilan complet à 40 €</strong>, chez vous, est le point de départ de tout travail : ma maîtresse y fait connaissance avec votre chien et vous remet un plan personnalisé. Vous hésitez encore ? L’<strong>appel découverte gratuit</strong> (30 min, par téléphone, sans engagement) permet d’abord de faire connaissance.</p></OsloTip>
       </aside>
     </div>
   </section>

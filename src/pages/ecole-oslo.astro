@@ -10,7 +10,7 @@ import OsloAvatar from '../components/OsloAvatar.astro';
 import LIcon from '../components/LIcon.astro';
 import Icon from '../components/Icon.astro';
 import { groups } from '../data/groups';
-import { site } from '../data/site';
+import { site, bilan } from '../data/site';
 import { groupStyle } from '../data/groupStyle';
 
 const articles = (await getCollection('conseils')).sort((a, b) => a.data.order - b.data.order);
@@ -36,7 +36,7 @@ const cats = ['Tous', ...new Set(articles.map((a) => a.data.category))];
       <div class="grid g3 list" data-reveal="stagger">
         {articles.map((a) => <ArticleCard entry={a} />)}
       </div>
-      <p class="note">Pour une situation précise, rien ne remplace une séance adaptée à votre chien. <a class="link" href={site.bookingUrl} target="_blank" rel="noopener">Réserver un appel découverte gratuit <Icon name="arrow" size={15} /></a></p>
+      <p class="note">Pour une situation précise, rien ne remplace un bilan complet chez vous. <a class="link" href={bilan.url}>Réserver mon bilan <Icon name="arrow" size={15} /></a> · <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort}</a></p>
     </div>
   </section>
 

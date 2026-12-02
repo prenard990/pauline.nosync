@@ -6,7 +6,7 @@ import Layout from '../../layouts/Layout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
 import OsloTip from '../../components/OsloTip.astro';
-import { site, freeCall } from '../../data/site';
+import { site, bilan } from '../../data/site';
 
 export async function getStaticPaths() {
   const all = await getCollection('conseils');
@@ -35,8 +35,11 @@ const related = all.filter((a) => a.id !== entry.id).sort((a, b) => Number(b.dat
       <aside class="box" data-reveal>
         <div class="osl-say"><OsloAvatar size={120} mood="bravo" /><p class="label osl-bub">Accompagnement personnalisé</p></div>
         <p class="t">Chaque chien est unique.</p>
-        <p class="muted">Lors d’un appel découverte gratuit de 30 minutes, par téléphone, vous m’exposez la situation et je vous indique les points à travailler.</p>
-        <a class="btn sage" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
+        <p class="muted">Lors d’un bilan complet chez vous, je prends le temps de comprendre votre chien et je vous remets un plan de travail personnalisé.</p>
+        <div class="btns">
+          <a class="btn sage" href={bilan.url}>{bilan.ctaShort} <Icon name="arrow" size={17} /></a>
+          <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort} <Icon name="arrow" size={15} /></a>
+        </div>
       </aside>
     </div>
   </article>

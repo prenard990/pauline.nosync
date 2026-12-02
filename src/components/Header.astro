@@ -1,5 +1,5 @@
 ---
-import { nav, site } from '../data/site';
+import { nav, site, bilan } from '../data/site';
 import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import logo from '../assets/pauline-oslo-dessin.jpg';
@@ -21,12 +21,12 @@ const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', la
       {nav.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
     </nav>
     <a class="espace" href="/espace-client/" aria-current={path.startsWith('/espace-client') ? 'page' : undefined}>Mon espace</a>
-    <a class="btn sage cta" href="/contact/">Prendre rendez-vous</a>
+    <a class="btn sage cta" href={bilan.url}>Réserver mon bilan</a>
     <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>
   <nav id="mnav" class="mnav" aria-label="Navigation mobile">
     {mobile.map((l, i) => <a href={l.href} style={`--i:${i}`} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
-    <a class="btn sage" href="/contact/" style={`--i:${mobile.length}`}>Prendre rendez-vous <Icon name="arrow" size={18} /></a>
+    <a class="btn sage" href={bilan.url} style={`--i:${mobile.length}`}>Réserver mon bilan <Icon name="arrow" size={18} /></a>
   </nav>
 </header>
 

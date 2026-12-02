@@ -1,6 +1,6 @@
 ---
 import OsloAvatar from './OsloAvatar.astro';
-import { nav, site, freeCall } from '../data/site';
+import { nav, site, bilan } from '../data/site';
 import Icon from './Icon.astro';
 // cta = false : pas de bandeau « Commençons par faire connaissance » (ex. accueil, qui a déjà son appel final)
 interface Props { cta?: boolean }
@@ -11,12 +11,13 @@ const { cta = true } = Astro.props;
     <div class="w cta-grid">
       <div>
         <div class="osl-say"><OsloAvatar size={120} mood="heureux" /></div>
-        <h2 data-split>Commençons par <em>faire connaissance</em>.</h2>
+        <h2 data-split>Commençons par <em>le bilan complet</em>.</h2>
       </div>
       <div>
-        <p class="sub">Un appel découverte gratuit de 30 minutes, par téléphone, pour faire le point sur votre chien et voir ensemble comment avancer. Sans engagement.</p>
+        <p class="sub">Chez vous, je prends le temps de connaître votre chien : son histoire, son quotidien, ce qui coince. Vous repartez avec un plan de travail clair et personnalisé.</p>
         <div class="btns">
-          <a class="btn light" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={17} /></a>
+          <a class="btn light" href={bilan.url}>{bilan.ctaShort} <Icon name="arrow" size={17} /></a>
+          <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesite}</a>
         </div>
       </div>
     </div>

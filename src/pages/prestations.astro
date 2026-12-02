@@ -105,14 +105,6 @@ const baladeFaq = [
         <div><p class="cond-t"><LIcon name="list" size={18} /> Paiement</p><p>{conditions.paiement}</p></div>
         <div><p class="cond-t"><LIcon name="calendar" size={18} /> Annulation</p><p>{conditions.annulation}</p></div>
       </div>
-      <div class="free-band" data-reveal>
-        <span class="icon-c"><LIcon name="gift" /></span>
-        <div>
-          <p class="fb-t">{freeCall.pitch}</p>
-          <p class="fb-s">{freeCall.duration} {freeCall.where}, sans engagement : vous m’exposez la situation, je vous propose les points à travailler et un échéancier de séances.</p>
-        </div>
-        <a class="link" href={site.bookingUrl} target="_blank" rel="noopener">{freeCall.ctaShort} <Icon name="arrow" size={15} /></a>
-      </div>
     </div>
   </section>
 
@@ -129,9 +121,8 @@ const baladeFaq = [
         ))}
       </div>
 
-      <!-- Onglet : les bilans (gratuit facultatif, complet indispensable) -->
+      <!-- Onglet : le bilan complet d'abord ; l'appel découverte en second (seule mention de l'appel sur cette page) -->
       <div class="panel" role="tabpanel" id="bilan" aria-labelledby="tab-bilan" tabindex="0">
-        <!-- le bilan complet d'abord ; l'appel découverte en option, pour ceux qui hésitent -->
         <div class="duo">
           <article class="step">
             <p class="ptag"><LIcon name="list" size={16} /> Pour commencer · {bilan.price} €</p>
@@ -153,8 +144,8 @@ const baladeFaq = [
         <div class="why">
           <div class="photo pimg"><Image src={paulineRecompense} alt="Pauline, accroupie sur un chemin, récompense une chienne au poil fauve" widths={[400, 675]} sizes="(min-width: 960px) 360px, 90vw" /></div>
           <div>
-            <p class="ptag">Pourquoi deux bilans ?</p>
-            <h3 class="ptitle">L’un pour <em>se rencontrer</em>, l’autre pour <em>bien travailler</em>.</h3>
+            <p class="ptag">Pourquoi un bilan complet ?</p>
+            <h3 class="ptitle">Pour <em>bien comprendre</em> avant de <em>bien travailler</em>.</h3>
             <p>{bilanWhy}</p>
             <OsloTip><p>Le bilan complet est inclus dans les forfaits 3 et 5 séances : si vous choisissez un forfait, il n’y a rien à payer en plus.</p></OsloTip>
           </div>

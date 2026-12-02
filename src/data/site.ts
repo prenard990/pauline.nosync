@@ -79,8 +79,8 @@ export const freeCall = {
   note: 'Sans engagement : vous décidez ensuite, tranquillement, si vous souhaitez aller plus loin.',
 };
 
-// Pourquoi le bilan complet reste indispensable, même après l’appel découverte.
-export const bilanWhy = 'En 30 minutes, on fait le point sur l’essentiel. Mais pour construire un travail sérieux, j’ai besoin de connaître votre chien en profondeur : son histoire, sa santé, son quotidien, son environnement, et de l’observer chez vous. C’est le rôle du bilan complet, indispensable avant de commencer les séances.';
+// Pourquoi le bilan complet est indispensable.
+export const bilanWhy = 'Pour construire un travail sérieux, j’ai besoin de connaître votre chien en profondeur : son histoire, sa santé, son quotidien, son environnement, et de l’observer chez vous. C’est le rôle du bilan complet, indispensable avant de commencer les séances.';
 
 export const prices = [
   {

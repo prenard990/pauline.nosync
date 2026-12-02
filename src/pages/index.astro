@@ -141,22 +141,22 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
           </article>
         ))}
       </div>
+      <!-- un « plus » de l'accompagnement : encart compact, captures en éventail qui s'agrandissent au survol (ou au toucher) -->
       <div class="private" data-reveal>
         <span class="icon-c"><LIcon name="key" /></span>
-        <div>
-          <h3>Votre accès privé</h3>
-          <p>Chaque client dispose d’un espace personnel en ligne : vous y retrouvez votre bilan, le suivi de votre chien et les exercices à pratiquer entre les séances.</p>
-          <a class="link private-link" href="/espace-client/">Accéder à mon espace <Icon name="arrow" size={15} /></a>
+        <div class="private-txt">
+          <h3>En plus : votre accès privé</h3>
+          <p>Un espace personnel en ligne pour retrouver votre bilan, le suivi de votre chien et vos exercices entre les séances.</p>
+          <p class="private-foot"><a class="link private-link" href="/espace-client/">Accéder à mon espace <Icon name="arrow" size={15} /></a><span class="shots-note">Aperçu : exemple fictif</span></p>
         </div>
-        <ul class="shots" aria-label="Aperçu de l’espace client (exemple fictif)">
-          {apercus.map((a) => (
-            <li>
+        <ul class="fan" aria-label="Aperçu de l’espace client (exemple fictif)">
+          {apercus.map((a, i) => (
+            <li tabindex="0" style={`--r:${[-12, -4, 4, 12][i] ?? 0}deg;--y:${[10, 2, 2, 10][i] ?? 0}px;--z:${i + 1}`}>
               <Image src={a.src} alt={a.alt} width={240} format="webp" loading="lazy" />
               <span>{a.label}</span>
             </li>
           ))}
         </ul>
-        <p class="shots-note">Exemple fictif</p>
       </div>
     </div>
   </section>
@@ -332,18 +332,25 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
   .offer h3 { margin: 0 0 12px; font-size: 1.35rem; }
   .o-txt { flex: 1; color: var(--ink2); font-size: .97rem; margin: 0 0 22px; }
   .more-p { margin-top: 56px; }
-  .private { display: flex; gap: 18px; align-items: flex-start; margin-top: 28px; padding: 22px 24px; border: 1px solid var(--sage); border-radius: var(--r); background: var(--white); }
-  .private h3 { margin: 2px 0 6px; font-size: 1.15rem; }
-  .private p { margin: 0; color: var(--ink2); font-size: .97rem; }
-  .private { flex-wrap: wrap; }
-  .private > div { flex: 1; min-width: 0; }
-  .private-link { display: inline-flex; margin-top: 10px; font-size: .93rem; }
-  .shots { flex-basis: 100%; display: flex; gap: 14px; list-style: none; margin: 4px 0 0; padding: 6px 0 4px 62px; overflow-x: auto; scrollbar-width: none; }
-  .shots li { flex: none; width: 112px; display: grid; gap: 6px; justify-items: center; font-size: .8rem; color: var(--ink3); text-align: center; }
-  .shots img { width: 100%; height: auto; aspect-ratio: 390 / 720; object-fit: cover; object-position: top; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 6px 18px -10px rgb(29 32 28 / .35); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-  .shots li:hover img { transform: translateY(-4px); box-shadow: 0 12px 24px -12px rgb(29 32 28 / .4); }
-  .shots-note { flex-basis: 100%; margin: 0 !important; padding-left: 62px; font-size: .72rem !important; color: var(--ink3) !important; }
-  @media (max-width: 620px) { .shots, .shots-note { padding-left: 0; } .shots li { width: 104px; } }
+  /* accès privé : encart compact (un « plus » de l'accompagnement) */
+  .private { display: grid; grid-template-columns: auto 1fr; gap: 14px 18px; align-items: center; margin-top: 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--white); }
+  @media (min-width: 860px) { .private { grid-template-columns: auto 1fr auto; padding: 16px 28px 16px 20px; } }
+  .private h3 { margin: 0 0 4px; font-size: 1.02rem; }
+  .private p { margin: 0; color: var(--ink2); font-size: .9rem; }
+  .private-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px !important; }
+  .private-link { display: inline-flex; font-size: .9rem; }
+  .shots-note { font-size: .72rem; color: var(--ink3); }
+  /* captures en éventail ; la carte survolée (ou touchée) s'agrandit au premier plan */
+  .fan { grid-column: 1 / -1; justify-self: center; display: flex; list-style: none; margin: 0; padding: 14px 10px 4px; }
+  @media (min-width: 860px) { .fan { grid-column: auto; padding: 8px 0; } }
+  .fan li { position: relative; z-index: var(--z); width: 58px; margin-left: -16px; transform: rotate(var(--r)) translateY(var(--y)); transform-origin: 50% 110%; transition: transform .35s var(--ease); cursor: zoom-in; outline: none; }
+  .fan li:first-child { margin-left: 0; }
+  .fan img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 720; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--line); background: var(--white); box-shadow: 0 6px 14px -8px rgb(29 32 28 / .45); }
+  .fan span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 3px; white-space: nowrap; font-size: 5px; color: var(--ink2); opacity: 0; transition: opacity .25s; }
+  .fan li:hover, .fan li:focus { z-index: 20; transform: rotate(0deg) translateY(-8px) scale(2.7); cursor: default; }
+  .fan li:hover img, .fan li:focus img { box-shadow: 0 10px 24px -10px rgb(29 32 28 / .5); }
+  .fan li:hover span, .fan li:focus span { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .fan li { transition: none; } }
 
   /* 6. Avis + contact */
   .final-s { padding-top: 0; padding-bottom: 0; }

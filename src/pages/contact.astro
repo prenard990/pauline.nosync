@@ -11,11 +11,8 @@ import { breeds } from '../data/breeds';
 const breedNames = [...new Set(breeds.map((b) => b.name))].sort((a, b) => a.localeCompare(b, 'fr'));
 // « Votre besoin » : options regroupées. `alias` = valeurs envoyées par les liens du site (?motif=…)
 // pour présélectionner la bonne option.
+// Le formulaire sert toujours à demander un bilan complet : « Votre besoin » décrit seulement ce qui vous amène.
 const motifGroups = [
-  { label: 'Pour commencer', options: [
-    { text: 'Bilan complet (1h30 à 2h chez vous)', alias: ['Bilan comportemental', 'Séance bilan', 'Bilan complet'] },
-    { text: 'Une question avant de me lancer', alias: [] },
-  ] },
   { label: 'Ce qui vous amène', options: [
     { text: 'Éducation de base (laisse, rappel, bonnes habitudes)', alias: ['Éducation de base'] },
     { text: 'Arrivée d’un chiot ou d’un chien adopté', alias: ['Chiot & nouvel arrivant', 'Chiot'] },

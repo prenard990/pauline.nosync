@@ -67,11 +67,6 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
           <div class="hero-mini" aria-hidden="true"><Image src={heroPhoto} alt="" widths={[160, 240]} sizes="120px" loading="eager" /></div>
         </div>
         <p class="lead" data-reveal>Retrouvez une relation sereine et complice avec votre chien grâce à une approche bienveillante, respectueuse de ses émotions et adaptée à votre quotidien.</p>
-        <div class="btns" data-reveal>
-          <a class="btn sage" href={bilan.url}>{bilan.cta} <Icon name="arrow" size={17} /></a>
-          <a class="btn ghost" href="/prestations/#tarifs">Voir les tarifs</a>
-        </div>
-        <p class="hero-hesite" data-reveal><a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesite} <Icon name="arrow" size={15} /></a></p>
         <ul class="trust" data-reveal="stagger">
           <li><LIcon name="cap" size={20} /> Diplômée EFM · ACACED + TAV</li>
           <li><LIcon name="handheart" size={20} /> Méthodes bienveillantes</li>
@@ -254,8 +249,7 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
   @media (min-width: 1000px) { .hero-grid { grid-template-columns: 1.4fr .6fr; gap: 64px; } }
   .hero h1 { font-size: clamp(2.3rem, 5.2vw, 4.4rem); margin-bottom: 26px; }
   .hero .lead { margin-bottom: 34px; max-width: 54ch; }
-  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
-  .hero-hesite { margin: 14px 0 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
   @media (max-width: 520px) { .btns .btn { width: 100%; justify-content: center; } }
   .trust { list-style: none; padding: 26px 0 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 14px 30px; font-size: .92rem; color: var(--ink2); border-top: 1px solid var(--line); }
   .trust li { display: inline-flex; align-items: center; gap: 10px; }

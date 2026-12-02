@@ -81,7 +81,6 @@ const others = groups.filter((o) => o.slug !== g.slug);
         </div>
         <div class="edu-cta" data-reveal>
           <p class="muted">Voici les grandes lignes. La mise en pratique dépend de votre chien, de son histoire et de votre quotidien : c’est ce que nous construisons ensemble, pas à pas, en séance.</p>
-          <a class="btn sage" href={`/contact/?motif=${encodeURIComponent('Bilan complet')}&offre=${encodeURIComponent('Bilan complet')}`} data-bilan><span>Réserver mon bilan complet <span data-dog-for></span></span> <Icon name="arrow" size={17} /></a>
         </div>
       </div>
     </section>
@@ -121,7 +120,7 @@ const others = groups.filter((o) => o.slug !== g.slug);
             <p class="t">Chaque chien est unique.</p>
             <p class="muted">La race donne des tendances, pas un destin : l’histoire, l’environnement et la personnalité de votre chien comptent tout autant. Pour une analyse personnalisée, commencez par un bilan complet chez vous. <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort}</a></p>
           </div>
-          <a class="btn sage" href={bilan.url}><span>Réserver mon bilan <span data-dog-for></span></span> <Icon name="arrow" size={17} /></a>
+          <a class="btn sage" href={bilan.url} data-bilan><span>Réserver mon bilan <span data-dog-for></span></span> <Icon name="arrow" size={17} /></a>
         </div>
         <details class="all">
           <summary>Voir les {groupBreeds.length} races de cette famille</summary>

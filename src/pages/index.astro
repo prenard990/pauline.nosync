@@ -184,37 +184,36 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
             <p class="zones-l"><LIcon name="pin" size={16} /> À domicile et en extérieur, {site.location}.</p>
           </div>
           <div class="final-cta" data-reveal>
-            <a class="btn light" href="/contact/">Prendre rendez-vous <Icon name="arrow" size={17} /></a>
+            <a class="btn light" href={bilan.url}>Prendre rendez-vous <Icon name="arrow" size={17} /></a>
             <p class="reassure"><LIcon name="clock" size={16} /> Réponse sous 24 h · 7j/7</p>
           </div>
         </div>
       </div>
     </div>
   </section>
-  <!-- 5. LE BILAN COMPLET (en fin de page) ; l'appel découverte gratuit en option, pour ceux qui hésitent -->
-  <section class="free-s" id="bilan-complet">
+  <!-- 5. L'APPEL DÉCOUVERTE GRATUIT (dernier bloc) : l'option sans engagement, après « Prendre rendez-vous » -->
+  <section class="free-s" id="appel-gratuit">
     <div class="w">
       <div class="free-card" data-reveal>
         <div class="free-main">
-          <div class="osl-say"><OsloAvatar size={120} mood="joyeux" /><p class="label osl-bub">Bilan complet · {prices[0].price} €</p></div>
-          <h2 data-split>Tout commence par <em>le bilan complet.</em></h2>
-          <p class="lead">Chez vous, je prends le temps de connaître votre chien en profondeur pour construire avec vous un plan de travail adapté.</p>
+          <div class="osl-say"><OsloAvatar size={120} mood="joyeux" /><p class="label osl-bub">Appel découverte gratuit · {freeCall.duration}</p></div>
+          <h2>Vous hésitez encore&nbsp;? <em>Parlons-en d’abord.</em></h2>
+          <p class="lead">Un premier échange gratuit et sans engagement, pour faire connaissance et voir ensemble comment je peux vous aider, votre chien et vous.</p>
           <ul class="free-meta" aria-label="En pratique">
-            <li><LIcon name="clock" size={18} /> 1h30 à 2h</li>
-            <li><LIcon name="house" size={18} /> Chez vous</li>
-            <li><LIcon name="handheart" size={18} /> Plan de travail personnalisé</li>
+            <li><LIcon name="clock" size={18} /> {freeCall.duration}</li>
+            <li><LIcon name="phone" size={18} /> Par téléphone, je vous appelle</li>
+            <li><LIcon name="gift" size={18} /> Gratuit, sans engagement</li>
           </ul>
           <div class="btns">
-            <a class="btn sage" href={bilan.url}>{bilan.ctaShort} <Icon name="arrow" size={17} /></a>
-            <a class="link free-more" href="/prestations/#bilan">Tout savoir sur le bilan <Icon name="arrow" size={15} /></a>
+            <a class="btn ghost" href={site.bookingUrl} target="_blank" rel="noopener">Réserver mon appel gratuit <Icon name="arrow" size={17} /></a>
           </div>
         </div>
         <div class="free-side">
-          <p class="free-t">Pendant le bilan</p>
-          <ul class="check">{prices[0].features.map((f) => <li>{f}</li>)}</ul>
+          <p class="free-t">Pendant ces 30 minutes</p>
+          <ul class="check">{freeCall.features.map((f) => <li>{f}</li>)}</ul>
           <div class="free-next">
-            <p class="free-t">Vous hésitez encore ?</p>
-            <p>Un appel découverte gratuit de {freeCall.duration}, par téléphone et sans engagement, pour faire connaissance avant de vous lancer. <a href={site.bookingUrl} target="_blank" rel="noopener">Réserver mon appel gratuit →</a></p>
+            <p class="free-t">Et ensuite ?</p>
+            <p>Le bilan complet ({prices[0].price} €), chez vous, pour construire le plan de travail de votre chien. <a href={bilan.url}>Réserver mon bilan →</a></p>
           </div>
         </div>
       </div>

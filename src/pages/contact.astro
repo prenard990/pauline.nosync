@@ -80,9 +80,6 @@ const motifGroups = [
       </div>
 
       <aside class="side" data-reveal="stagger">
-        <a class="ct" href={`mailto:${site.email}`}><span class="icon-c"><Icon name="mail" size={20} /></span><span><small>E-mail</small><strong>{site.email}</strong></span></a>
-        <a class="ct" href={site.instagram} target="_blank" rel="noopener"><span class="icon-c"><Icon name="instagram" size={20} /></span><span><small>Instagram</small><strong>@pauline_educ_oslo</strong></span></a>
-        <div class="ct"><span class="icon-c"><Icon name="pin" size={20} /></span><span><small>Zone d’intervention</small><strong>{site.location}</strong></span></div>
         <OsloTip title="Bon à savoir"><p>Le <strong>bilan complet à 40 €</strong>, chez vous, est le point de départ de tout travail : ma maîtresse y fait connaissance avec votre chien et vous remet un plan personnalisé. Vous hésitez encore ? L’<strong>appel découverte gratuit</strong> (30 min, par téléphone, sans engagement) permet d’abord de faire connaissance.</p></OsloTip>
       </aside>
     </div>
@@ -97,16 +94,12 @@ const motifGroups = [
 </Layout>
 
 <style>
-  /* le formulaire d'abord, puis les coordonnées (à droite sur grand écran) */
+  /* le formulaire, puis l'encadré « Bon à savoir » (à droite sur grand écran) */
   .layout { display: grid; gap: 28px; align-items: start; }
   @media (min-width: 980px) { .layout { grid-template-columns: 1.2fr .8fr; gap: 56px; } .side { position: sticky; top: 110px; } }
-  .side { display: grid; gap: 0; border-top: 1px solid var(--line); }
-  .side :global(.oslo-tip) { margin-top: 20px; }
+  .side { display: grid; gap: 0; }
+  .side :global(.oslo-tip) { margin-top: 0; }
   #ecrire { padding-top: 28px; }
-  .ct { display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
-  a.ct:hover strong { color: var(--sage); }
-  .ct small { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
-  .ct strong { font-weight: 500; transition: color .2s; }
   .book { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 8px; }
   @media (max-width: 520px) { .book .btn { width: 100%; } }
   .fc-t { font-size: clamp(1.4rem, 2.4vw, 1.8rem); margin: 0 0 6px; }

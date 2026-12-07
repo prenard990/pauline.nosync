@@ -142,6 +142,10 @@ const motifGroups = [
     pick('#chien_age', stages.find((s) => s.key === ageKey)?.label ?? null);
 
     const ok = f.querySelector<HTMLElement>('#ok')!;
+    // téléphone : au moins 10 chiffres, comme le vérifie le serveur (sinon l'e-mail partait mais la demande n'était pas enregistrée)
+    const telEl = f.querySelector<HTMLInputElement>('[name=tel]')!;
+    const telCheck = () => telEl.setCustomValidity(telEl.value.trim() && telEl.value.replace(/\D/g, '').length < 10 ? 'Votre numéro de téléphone doit compter au moins 10 chiffres.' : '');
+    telEl.addEventListener('input', telCheck);
     // un champ signalé en rouge redevient normal dès qu'il est correctement rempli
     f.querySelectorAll<HTMLInputElement>('[required]').forEach((el) =>
       el.addEventListener('input', () => { if (el.checkValidity()) el.classList.remove('invalid'); }));
@@ -150,6 +154,7 @@ const motifGroups = [
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       let valid = true;
+      telCheck();
       f.querySelectorAll<HTMLInputElement>('[required]').forEach((el) => {
         const bad = !el.checkValidity();
         el.classList.toggle('invalid', bad);
@@ -167,7 +172,9 @@ const motifGroups = [
         ok.textContent = 'Envoi en cours, merci de patienter et de ne pas fermer la page : cela peut prendre jusqu’à une minute.';
       }, 4000);
       // la demande est aussi enregistrée sur le site (worker/index.js) pour l'application « Mes bilans »
-      const saved = fetch(site.demandesApi, {
+      // sur le site lui-même, adresse du même domaine (certains bloqueurs refusent workers.dev) ; ailleurs (test local), adresse fixe
+      const api = /(^|\.)paulinerenard-educateurcanin\.fr$/.test(location.hostname) ? '/api/demande' : site.demandesApi;
+      const saved = fetch(api, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         // _e : temps passé sur la page (anti-robots, vérifié par le serveur) ; _honey : champ caché que seuls les robots remplissent
         body: JSON.stringify({ nom: o.nom, email: o.email, tel: o.tel, chien_nom: o.chien_nom, chien_age: o.chien_age, chien_race: o.chien_race, motif: o.motif, offre: o.offre, msg: o.msg, _honey: o._honey || '', _e: Math.round(performance.now()) }),

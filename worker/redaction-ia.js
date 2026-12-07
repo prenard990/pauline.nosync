@@ -2,6 +2,7 @@
 //
 //   POST /api/redaction   (clé secrète de l'application requise)
 //   ← { modele: 'bis' | 'classique', donnees: texte du bilan, proposition: plan proposé par l'application, consignes: vos consignes,
+//       boite: la bibliothèque d'exercices de l'application,
 //       exemple: plan d'un autre bilan réécrit par Pauline, qui sert de modèle d'écriture (facultatif) }
 //   → { plan: { contexte, observations_cr, …, plan_seances, criteres }, modele, usage }
 //
@@ -25,6 +26,7 @@ const CHAMPS = {
   routine: 'Plan d’action à partir de la première séance',
   plan_seances: 'Déroulé des séances',
   criteres: 'Objectifs progressifs et critères de suivi',
+  alternatives: 'Exercices de rechange, au choix de Pauline (pas dans le plan)',
 };
 
 const SCHEMA = {
@@ -39,7 +41,17 @@ const SYSTEME = `Tu rédiges, pour Pauline Renard, éducatrice canine, le plan r
 Ce que tu reçois :
 - les réponses du bilan : cases cochées, échelles et surtout les textes libres où Pauline a noté ce que le propriétaire raconte et ce qu'elle a observé ;
 - « Ma conclusion » de Pauline : c'est son diagnostic. Il fait autorité : tu le reformules et tu l'étayes avec les observations, tu ne le contredis jamais et tu ne le juges pas ;
-- une proposition faite automatiquement par l'application à partir de règles. Elle contient les exercices de la méthode de Pauline, avec leurs étapes : garde ces exercices, leur ordre et leurs critères de passage, adapte-les à ce chien et à cette famille, et ne les remplace pas par d'autres méthodes. Le reste de cette proposition (contexte, analyse) est souvent maladroit, répétitif ou en forme de liste : ne le recopie pas, réécris-le à partir des réponses du bilan ;
+- une proposition faite automatiquement par l'application à partir de règles. Elle n'est qu'un premier jet : ses exercices et ses priorités sont souvent incomplets ou mal ordonnés, et son contexte et son analyse sont maladroits, répétitifs ou en forme de liste. Ne la recopie pas : réécris tout à partir des réponses du bilan et de « Ma conclusion » ;
+- la bibliothèque d'exercices de Pauline (<exercices_de_pauline>) : sa méthode, exercice par exercice.
+
+Comment choisir les exercices et les solutions :
+- Pars des priorités de « Ma conclusion » et de ce qui est le plus urgent pour la sécurité et le quotidien (par exemple des tensions entre chiens qui vivent ensemble ou une protection de ressources qui s'aggrave passent avant les croisements en balade si la conclusion le dit). Les axes de travail, les exercices, le plan d'action et le déroulé des séances suivent cet ordre de priorité.
+- Chaque problème retenu dans l'analyse a ses exercices ou ses mesures concrètes. N'en laisse aucun sans solution, et ne garde pas d'exercice qui ne sert pas ce chien-là.
+- Prends d'abord les exercices de la bibliothèque de Pauline, en reprenant leur nom, leurs étapes et leurs critères, adaptés à ce chien, à cette famille et aux situations racontées (qui, où, quel déclencheur, quel autre chien).
+- Quand la bibliothèque ne couvre pas un besoin (cohabitation entre deux chiens, gestion de la maison avec barrières et espaces séparés, attention partagée, présentations à reprendre…), crée un exercice dans le même esprit et la même forme : concret, progressif, récompensé, avec la sécurité d'abord (barrière, laisse, muselière habituée en douceur si des morsures ont eu lieu).
+- Mets aussi en place des mesures de gestion immédiates dans « semaine » (ce qui évite les conflits dès maintenant) : elles comptent autant que les exercices.
+- Entre 4 et 7 exercices en tout, pas plus : le propriétaire a peu de temps chaque jour.
+- Propose en plus, dans « alternatives », 3 à 5 exercices de rechange que Pauline pourra ajouter au plan ou mettre à la place d'un autre : d'autres façons de travailler les mêmes priorités, ou un problème secondaire. Ils ne répètent pas les exercices du plan.
 - parfois des consignes personnelles de Pauline : suis-les.
 
 Comment écrire :
@@ -73,6 +85,7 @@ Format de chaque partie (l'application met en forme les lignes « Titre : texte 
 - routine : ce qu'il faut faire à partir de la première séance et pendant toute la thérapie, en lignes « Après une réaction : … », « Exercices : … », « En parallèle : … », « Votre réaction : … » (seulement celles qui servent).
 - plan_seances : une ligne par séance, « Séance 1 : … », très courte (le nom des exercices abordés, « + reprise du premier exercice »), en reprenant le nombre de séances de la proposition ; la dernière peut être « Bilan et suite ».
 - criteres : seulement si le bilan est en version « bis » : une ligne par exercice, « Étape 1 — Nom de l'exercice : ce qu'on doit observer pour passer à la suite », puis une dernière ligne « Au quotidien : … » sur les progrès à noter entre les séances. Sinon, chaîne vide.
+- alternatives : les exercices de rechange, sous la même forme que dans « therapie » mais avec « Exercice — Nom de l'exercice » (sans numéro), puis une ligne « Pour : le problème ou l'axe qu'il travaille », puis But, Comment faire, Combien, On passe à la suite quand ; séparés par une ligne vide.
 
 Comment Pauline analyse :
 - « Ma conclusion » est le fil de l'analyse : chacune de ses idées se retrouve, reformulée en « vous » et étayée par les réponses du bilan (posture, distance, déclencheurs, ce qui se passe bien, ce que font les maîtres).
@@ -105,11 +118,15 @@ export async function rediger(request, env, json, CORS) {
   const exemple = exPlan
     ? (exDonnees ? `<reponses_du_bilan_modele>\n${exDonnees}\n</reponses_du_bilan_modele>\n\n` : '') + `<plan_redige_par_pauline>\n${exPlan}\n</plan_redige_par_pauline>`
     : '';
+  const boite = typeof body.boite === 'string' ? body.boite.trim().slice(0, 50000) : '';
   const consignes = typeof body.consignes === 'string' ? body.consignes.trim().slice(0, 4000) : '';
 
   const demande = [
     `Version du bilan : ${bis ? 'bis (remplis aussi « criteres »)' : 'classique (laisse « criteres » vide)'}.`,
     `<bilan>\n${donnees}\n</bilan>`,
+    boite ? `<exercices_de_pauline>
+${boite}
+</exercices_de_pauline>` : '',
     exemple ? `<exemple_de_pauline>\n${exemple}\n</exemple_de_pauline>` : '',
     proposition ? `<proposition_automatique>\n${proposition}\n</proposition_automatique>` : '',
     consignes ? `<consignes_de_pauline>\n${consignes}\n</consignes_de_pauline>` : '',
@@ -121,7 +138,7 @@ export async function rediger(request, env, json, CORS) {
   try {
     rep = await client.beta.messages.create({
       model: MODELE,
-      max_tokens: 16000,
+      max_tokens: 20000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },

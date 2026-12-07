@@ -19,7 +19,12 @@
 //   POST   /api/espace/suivi        ← entraînements faits et actions du plan cochées par le client
 //   GET    /api/suivis              → l'application relève ces entraînements (clé secrète)
 //
+// Rédaction par l'IA (voir redaction-ia.js) :
+//   POST   /api/redaction           → l'application fait rédiger le plan d'un bilan par Claude (clé secrète)
+//
 // Les demandes sont gardées au plus 90 jours, puis effacées automatiquement.
+
+import { rediger } from './redaction-ia.js';
 
 const KEEP_SECONDS = 60 * 60 * 24 * 90;
 const MAX_BODY = 20_000;
@@ -346,6 +351,13 @@ export default {
         await env.DEMANDES.delete(id);
         return json({ success: true }, 200, CORS);
       }
+    }
+
+    // rédaction du plan d'un bilan par l'IA (application « Mes bilans », clé secrète)
+    if (path === '/api/redaction') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      if (!isOwner(request, env)) return json({ message: 'Clé secrète manquante ou incorrecte' }, 401, CORS);
+      if (request.method === 'POST') return rediger(request, env, json, CORS);
     }
 
     if (/^\/api\/(espaces|creneaux|reservations|suivis|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);

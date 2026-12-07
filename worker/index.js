@@ -80,6 +80,11 @@ async function saveDemande(request, env) {
   if (!telOk || !fields.msg) {
     return json({ success: false, message: 'Téléphone et message obligatoires' }, 400, h);
   }
+  // - lien dans le message, le nom ou les champs du chien : publicité déposée directement sur le serveur par un robot
+  //   (le 07/12/2026, « tarifs … à retrouver ici : https://… » arrivé dans Mes bilans sans e-mail). Un vrai visiteur
+  //   passe par la page : son e-mail part quand même, seul l'enregistrement pour l'application est écarté.
+  const LIEN = /https?:\/\/|www\.|\b[a-z0-9-]+\.[a-z]{2,}\/\S/i;
+  if (['nom', 'chien_nom', 'chien_race', 'msg'].some((k) => LIEN.test(fields[k] || ''))) return json({ success: true }, 200, h);
   // - même téléphone (ou e-mail) et même message dans les 24 h : gardé une seule fois
   const qui = (fields.tel || '').replace(/\D/g, '') || (fields.email || '').toLowerCase();
   const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(qui + '|' + fields.msg.replace(/\s+/g, ' ').toLowerCase()));

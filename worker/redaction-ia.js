@@ -1,7 +1,8 @@
 // Rédaction du plan d'un bilan par Claude (Anthropic), demandée par l'application « Mes bilans ».
 //
 //   POST /api/redaction   (clé secrète de l'application requise)
-//   ← { modele: 'bis' | 'classique', donnees: texte du bilan, proposition: plan proposé par l'application, consignes: vos consignes }
+//   ← { modele: 'bis' | 'classique', donnees: texte du bilan, proposition: plan proposé par l'application, consignes: vos consignes,
+//       exemple: plan d'un autre bilan réécrit par Pauline, qui sert de modèle d'écriture (facultatif) }
 //   → { plan: { contexte, observations_cr, …, plan_seances, criteres }, modele, usage }
 //
 // La clé Anthropic est un secret du serveur (ANTHROPIC_API_KEY, à ajouter dans Cloudflare : Workers → pauline-renard →
@@ -11,7 +12,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const MODELE = 'claude-opus-5-5';
-const MAX_ENTREE = 120_000;
+const MAX_ENTREE = 180_000;
 
 const CHAMPS = {
   contexte: 'Contexte et motif de consultation',
@@ -53,12 +54,12 @@ Comment écrire :
 - Texte brut : pas de Markdown, pas d'astérisques, pas de titres avec #. Les retours à la ligne séparent les lignes décrites ci-dessous.
 
 Format de chaque partie (l'application met en forme les lignes « Titre : texte » avec le titre en gras) :
-- contexte : trois lignes, « Demande principale : … », « Historique : … », « Quotidien actuel : … ». Chaque ligne fait 2 à 4 phrases.
-- observations_cr : « Comportement observé : … » puis « Relation et communication : … », 2 à 4 phrases chacune.
-- forces_cr : un ou deux petits paragraphes (une ligne chacun), sans titre, sur ce qui va déjà bien chez le chien et dans la relation, pour encourager.
-- analyse_cr : une ligne par problème retenu, « Titre court : explication en 3 à 5 phrases » (ce qui se passe, ce qui l'explique, ce que ça signifie pour le chien) ; puis, si utile, « Ce qui y contribue : … » (mode de vie, réactions des maîtres, passé du chien, dites une seule fois) et « Sa race : … » si la race éclaire le comportement.
-- objectifs : 4 lignes au plus, « Titre : une phrase », par ordre de priorité.
-- therapie : les exercices, chacun sous cette forme exacte, séparés par une ligne vide :
+- contexte : trois lignes, « Votre demande : … » (pourquoi le propriétaire m'a appelée, ce qui se passe le plus souvent, ses priorités), « Son histoire : … » (origine, âge d'arrivée, événements marquants, santé), « Son quotidien : … » (sorties, temps seul, activités). 2 à 5 phrases chacune.
+- observations_cr : une seule ligne « Ce que j'ai observé : … », 4 à 8 phrases qui interprètent ce que j'ai vu (« elle cherchait à me tenir à distance, une réaction de méfiance plutôt que d'agressivité ») au lieu de l'énumérer.
+- forces_cr : un seul paragraphe sans titre, 3 à 5 phrases, sur les atouts du chien puis la relation et l'implication du propriétaire, pour encourager.
+- analyse_cr : une ligne par problème retenu, avec un titre qui décrit sans juger (« Une marche en laisse à construire : … », « Des réactions envers certains chiens : … », « Un rappel parfois peu fiable : … »). Chaque explication fait 5 à 10 phrases : ce que fait le chien et quand, ce que montre sa posture (entre parenthèses : queue, oreilles, poils, babines), ce qui déclenche ou fait basculer la situation, mon avis (« Selon moi, … »), ce que cela implique pour le travail (« Le travail devra donc se faire à une distance où… »), puis ce qui peut l'expliquer. Ensuite, si utile : « En parallèle : … » pour un point secondaire (frustration, patience) et son lien avec le reste ; « Ce qui y contribue : … » (passé du chien, mode de vie, réactions des maîtres présentées sans reproche, dites une seule fois) ; « Ce que vous faites déjà bien : … ».
+- objectifs : 4 lignes au plus, « Titre court : une phrase concrète », par ordre de priorité.
+- therapie : une première ligne « Principe : … » (la règle commune à tous les exercices), puis les exercices, chacun sous cette forme exacte, séparés par une ligne vide :
   Exercice 1 — Nom de l'exercice
   But : …
   Comment faire :
@@ -66,10 +67,22 @@ Format de chaque partie (l'application met en forme les lignes « Titre : texte 
   2. …
   Combien : …
   On passe à la suite quand …
-- semaine : ce qu'il faut faire dès réception du bilan, avant la première séance, en lignes « Sécurité : … », « À éviter : … », « Matériel : … » (seulement celles qui servent).
-- routine : ce qu'il faut faire à partir de la première séance et pendant toute la thérapie, en lignes « Exercices : … », « Balades : … », « Votre réaction : … » (seulement celles qui servent).
-- plan_seances : une ligne par séance, « Séance 1 : … », en reprenant le nombre de séances de la proposition.
-- criteres : seulement si le bilan est en version « bis » : une ligne par étape, « Étape 1 — Nom de l'exercice : ce qu'on doit observer au quotidien pour passer à la suite », puis une dernière ligne sur les progrès au quotidien. Sinon, chaîne vide.`;
+  À savoir : … (facultatif : une précaution importante)
+  Les étapes de « Comment faire » sont concrètes (distance, mot à dire, moment exact où récompenser) et reprennent ce que le propriétaire a décrit (« Vous l'avez décrit : avant de réagir, elle fixe l'autre chien. »).
+- semaine : ce qu'il faut faire dès réception du bilan, avant la première séance, en lignes « Balades : … », « Maison : … », « À éviter : … », « Matériel : … », « Mêmes règles pour tous : … » (seulement celles qui servent).
+- routine : ce qu'il faut faire à partir de la première séance et pendant toute la thérapie, en lignes « Après une réaction : … », « Exercices : … », « En parallèle : … », « Votre réaction : … » (seulement celles qui servent).
+- plan_seances : une ligne par séance, « Séance 1 : … », très courte (le nom des exercices abordés, « + reprise du premier exercice »), en reprenant le nombre de séances de la proposition ; la dernière peut être « Bilan et suite ».
+- criteres : seulement si le bilan est en version « bis » : une ligne par exercice, « Étape 1 — Nom de l'exercice : ce qu'on doit observer pour passer à la suite », puis une dernière ligne « Au quotidien : … » sur les progrès à noter entre les séances. Sinon, chaîne vide.
+
+Comment Pauline analyse :
+- « Ma conclusion » est le fil de l'analyse : chacune de ses idées se retrouve, reformulée en « vous » et étayée par les réponses du bilan (posture, distance, déclencheurs, ce qui se passe bien, ce que font les maîtres).
+- Elle distingue la peur de l'agressivité par les signaux du corps, qu'elle cite entre parenthèses, et dit à quoi sert la réaction pour le chien (« elle cherche à faire reculer ce qui l'inquiète »).
+- Elle repère ce qui fait basculer la situation (la réponse de l'autre chien, un contact imposé, la fin de la liberté) et ce qui se passe bien (« quand elle garde le choix, elle gère la rencontre »).
+- Un chien qui refuse la nourriture ou n'écoute plus pendant la réaction a dépassé son seuil : elle en tire la règle de travail (la bonne distance).
+- Elle termine chaque problème par ce qui peut l'expliquer (passé, socialisation, frustration, habitude apprise) et rassemble dans « Ce qui y contribue » ce qui entretient les difficultés, dont les réactions des maîtres, expliquées sans reproche.
+- Elle relie les problèmes entre eux quand c'est utile (la marche en laisse, base du travail sur les croisements ; la frustration, qui joue sur la laisse et les rencontres).
+
+Parfois tu reçois aussi un bilan modèle (<exemple_de_pauline>) : les réponses d'un autre bilan et le plan que Pauline a entièrement relu et réécrit à partir d'elles. Compare les deux pour voir comment elle passe des réponses à la rédaction, et fais de même : imite son ton, la longueur de ses parties, sa façon d'interpréter, d'expliquer et de donner son avis, et les titres de ses lignes. N'en reprends jamais les faits : ce chien, sa famille et son histoire ne sont pas ceux du bilan à rédiger.`;
 
 export async function rediger(request, env, json, CORS) {
   if (!env.ANTHROPIC_API_KEY) return json({ message: 'La rédaction par l’IA n’est pas encore activée : la clé Anthropic n’est pas enregistrée sur le serveur.' }, 503, CORS);
@@ -83,11 +96,21 @@ export async function rediger(request, env, json, CORS) {
   const proposition = body.proposition && typeof body.proposition === 'object'
     ? Object.keys(CHAMPS).filter((k) => typeof body.proposition[k] === 'string' && body.proposition[k].trim()).map((k) => `## ${CHAMPS[k]}\n${body.proposition[k].trim()}`).join('\n\n')
     : '';
+  // bilan modèle : ses réponses et le plan que Pauline a réécrit à partir d'elles
+  const ex = body.exemple && typeof body.exemple === 'object' ? body.exemple : {};
+  const exPlan = ex.plan && typeof ex.plan === 'object'
+    ? Object.keys(CHAMPS).filter((k) => typeof ex.plan[k] === 'string' && ex.plan[k].trim()).map((k) => `## ${CHAMPS[k]}\n${ex.plan[k].trim()}`).join('\n\n').slice(0, 40000)
+    : '';
+  const exDonnees = typeof ex.donnees === 'string' ? ex.donnees.trim().slice(0, 60000) : '';
+  const exemple = exPlan
+    ? (exDonnees ? `<reponses_du_bilan_modele>\n${exDonnees}\n</reponses_du_bilan_modele>\n\n` : '') + `<plan_redige_par_pauline>\n${exPlan}\n</plan_redige_par_pauline>`
+    : '';
   const consignes = typeof body.consignes === 'string' ? body.consignes.trim().slice(0, 4000) : '';
 
   const demande = [
     `Version du bilan : ${bis ? 'bis (remplis aussi « criteres »)' : 'classique (laisse « criteres » vide)'}.`,
     `<bilan>\n${donnees}\n</bilan>`,
+    exemple ? `<exemple_de_pauline>\n${exemple}\n</exemple_de_pauline>` : '',
     proposition ? `<proposition_automatique>\n${proposition}\n</proposition_automatique>` : '',
     consignes ? `<consignes_de_pauline>\n${consignes}\n</consignes_de_pauline>` : '',
     'Rédige le plan complet à remettre au propriétaire.',

@@ -61,6 +61,10 @@ Comment écrire :
 - Ne dis rien deux fois d'une partie à l'autre : le contexte raconte la demande et l'histoire, les observations ce que Pauline a vu, l'analyse explique pourquoi, le plan dit quoi faire.
 - Ne culpabilise jamais le propriétaire : ce qu'il fait aujourd'hui est présenté comme compréhensible, et ce qu'on va changer comme une piste.
 - Explique les termes techniques en une phrase simple ou évite-les.
+- Chaque phrase doit être comprise du premier coup par le propriétaire, sans ambiguïté. Relis-toi : si une phrase peut se comprendre de deux façons, réécris-la.
+- Garde le contexte d'un fait : le moment, le lieu, ce qui était déjà en place (« pendant les repas, alors qu'ils mangent déjà séparés, l'autre chien sur le balcon, il aboie à travers la baie vitrée »), au lieu d'un raccourci qui en change le sens (« il lui suffit de voir l'autre chien derrière la baie vitrée »).
+- Pour la distance de travail, écris « à une distance où il reste assez calme pour prendre une friandise », jamais « tout en mangeant » ni « pendant qu'il mange » : on croirait qu'il s'agit du repas, ce qui est dangereux quand le chien protège sa gamelle.
+- Quand tu annonces un principe de travail (associer la présence de l'autre chien à quelque chose de bon, par exemple), dis concrètement ce qu'on fait (où, avec quoi, à quel moment on donne la récompense) et ce que le chien va apprendre, en deux phrases simples plutôt qu'une longue.
 - Méthode bienveillante uniquement : jamais de punition physique, de collier étrangleur ou électrique, d'intimidation ni de « dominance ».
 - Accorde au masculin ou au féminin selon le sexe du chien et appelle-le par son nom.
 - Texte brut : pas de Markdown, pas d'astérisques, pas de titres avec #. Les retours à la ligne séparent les lignes décrites ci-dessous.

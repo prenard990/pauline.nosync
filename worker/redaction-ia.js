@@ -109,12 +109,22 @@ Comment Pauline analyse :
 
 Parfois tu reçois aussi un ou deux bilans modèles (<exemple_de_pauline>) : pour chacun, les réponses d'un autre bilan et le plan que Pauline a entièrement relu et réécrit à partir d'elles, y compris le choix des priorités et des exercices. Compare réponses et plan pour voir comment elle passe des réponses à la rédaction, et fais de même : imite son ton, la longueur de ses parties, sa façon d'interpréter, d'expliquer et de donner son avis, et les titres de ses lignes. N'en reprends jamais les faits ni les noms : ces chiens, leurs familles et leurs histoires ne sont pas ceux du bilan à rédiger.`;
 
-export async function rediger(request, env, json, CORS) {
+// une rédaction déjà payée est gardée un jour : si la réponse se perd en route, l'application la récupère sans repayer
+const ID_OK = /^[\w-]{8,64}$/;
+export async function recuperer(id, env, json, CORS) {
+  if (!ID_OK.test(id || '')) return json({ message: 'Identifiant invalide' }, 400, CORS);
+  const r = await env.DEMANDES.get('ia:' + id, 'json');
+  return json(r || { attente: true }, 200, CORS);
+}
+
+export async function rediger(request, env, json, CORS, ctx) {
   if (!env.ANTHROPIC_API_KEY) return json({ message: 'La rédaction par l’IA n’est pas encore activée : la clé Anthropic n’est pas enregistrée sur le serveur.' }, 503, CORS);
   const text = await request.text();
   if (text.length > MAX_ENTREE) return json({ message: 'Bilan trop long pour la rédaction automatique' }, 413, CORS);
   let body;
   try { body = JSON.parse(text); } catch { return json({ message: 'Format invalide' }, 400, CORS); }
+  const id = ID_OK.test(body.id || '') ? body.id : '';
+  if (id) { const deja = await env.DEMANDES.get('ia:' + id, 'json'); if (deja) return json(deja, 200, CORS); }
   const donnees = typeof body.donnees === 'string' ? body.donnees.trim() : '';
   if (donnees.length < 50) return json({ message: 'Le bilan est presque vide : remplissez-le avant de demander une rédaction.' }, 400, CORS);
   const bis = body.modele === 'bis';
@@ -146,32 +156,48 @@ ${boite}
     'Rédige le plan complet à remettre au propriétaire.',
   ].filter(Boolean).join('\n\n');
 
+  const tache = produire(env, demande, bis).catch(() => ({ message: 'Erreur du serveur pendant la rédaction : réessayez.' }));
+  // la réponse part tout de suite et reçoit un espace toutes les 10 secondes : la connexion ne se coupe pas pendant les minutes de rédaction
+  const { readable, writable } = new TransformStream();
+  const w = writable.getWriter(), enc = new TextEncoder();
+  const bip = setInterval(() => { w.write(enc.encode(' ')).catch(() => {}); }, 10000);
+  const fin = (async () => {
+    const r = await tache;
+    clearInterval(bip);
+    if (id && r.plan) await env.DEMANDES.put('ia:' + id, JSON.stringify(r), { expirationTtl: 86400 }).catch(() => {});
+    try { await w.write(enc.encode(JSON.stringify(r))); await w.close(); } catch {}
+  })();
+  if (ctx) ctx.waitUntil(fin);
+  return new Response(readable, { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+async function produire(env, demande, bis) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 2 });
   let rep;
   try {
-    rep = await client.beta.messages.create({
+    rep = await client.beta.messages.stream({
       model: MODELE,
-      max_tokens: 20000,
+      max_tokens: 48000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
       system: SYSTEME,
       messages: [{ role: 'user', content: demande }],
-    });
+    }).finalMessage();
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) return json({ message: 'La clé Anthropic enregistrée sur le serveur est refusée : vérifiez-la dans la console Anthropic.' }, 502, CORS);
-    if (e instanceof Anthropic.PermissionDeniedError) return json({ message: 'Le compte Anthropic refuse la demande : vérifiez qu’il reste du crédit dans la console Anthropic.' }, 502, CORS);
-    if (e instanceof Anthropic.RateLimitError) return json({ message: 'Trop de demandes en même temps : réessayez dans une minute.' }, 429, CORS);
-    if (e instanceof Anthropic.BadRequestError) return json({ message: 'Demande refusée par Anthropic (crédit épuisé ?) : ' + e.message }, 502, CORS);
-    if (e instanceof Anthropic.APIError) return json({ message: `Anthropic est indisponible pour le moment (erreur ${e.status ?? 'réseau'}) : réessayez plus tard.` }, 502, CORS);
+    if (e instanceof Anthropic.AuthenticationError) return { message: 'La clé Anthropic enregistrée sur le serveur est refusée : vérifiez-la dans la console Anthropic.' };
+    if (e instanceof Anthropic.PermissionDeniedError) return { message: 'Le compte Anthropic refuse la demande : vérifiez qu’il reste du crédit dans la console Anthropic.' };
+    if (e instanceof Anthropic.RateLimitError) return { message: 'Trop de demandes en même temps : réessayez dans une minute.' };
+    if (e instanceof Anthropic.BadRequestError) return { message: 'Demande refusée par Anthropic (crédit épuisé ?) : ' + e.message };
+    if (e instanceof Anthropic.APIError) return { message: `Anthropic est indisponible pour le moment (erreur ${e.status ?? 'réseau'}) : réessayez plus tard.` };
     throw e;
   }
-  if (rep.stop_reason === 'refusal') return json({ message: 'L’IA a refusé de rédiger ce bilan. Utilisez la proposition habituelle.' }, 422, CORS);
-  if (rep.stop_reason === 'max_tokens') return json({ message: 'La rédaction a été coupée avant la fin : réessayez.' }, 502, CORS);
+  if (rep.stop_reason === 'refusal') return { message: 'L’IA a refusé de rédiger ce bilan. Utilisez la proposition habituelle.' };
+  if (rep.stop_reason === 'max_tokens') return { message: 'La rédaction a été coupée avant la fin : réessayez.' };
   const texte = rep.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   let plan;
-  try { plan = JSON.parse(texte); } catch { return json({ message: 'Réponse de l’IA illisible : réessayez.' }, 502, CORS); }
+  try { plan = JSON.parse(texte); } catch { return { message: 'Réponse de l’IA illisible : réessayez.' }; }
   const propre = Object.fromEntries(Object.keys(CHAMPS).map((k) => [k, String(plan[k] || '').replace(/\*\*/g, '').replace(/\r/g, '').trim()]));
   if (!bis) propre.criteres = '';
-  return json({ plan: propre, modele: rep.model, usage: { entree: rep.usage.input_tokens, sortie: rep.usage.output_tokens } }, 200, CORS);
+  return { plan: propre, modele: rep.model, usage: { entree: rep.usage.input_tokens, sortie: rep.usage.output_tokens } };
 }

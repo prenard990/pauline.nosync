@@ -24,7 +24,7 @@
 //
 // Les demandes sont gardées au plus 90 jours, puis effacées automatiquement.
 
-import { rediger } from './redaction-ia.js';
+import { rediger, recuperer } from './redaction-ia.js';
 
 const KEEP_SECONDS = 60 * 60 * 24 * 90;
 const MAX_BODY = 20_000;
@@ -320,7 +320,7 @@ async function handleEspace(request, env, path) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');    // http → https, et www.paulinerenard-educateurcanin.fr → adresse principale (une seule adresse pour Google)
     // en test local (.dev.vars : LOCAL_DEV=1), pas de redirection vers https
@@ -363,7 +363,8 @@ export default {
     if (path === '/api/redaction') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
       if (!isOwner(request, env)) return json({ message: 'Clé secrète manquante ou incorrecte' }, 401, CORS);
-      if (request.method === 'POST') return rediger(request, env, json, CORS);
+      if (request.method === 'POST') return rediger(request, env, json, CORS, ctx);
+      if (request.method === 'GET') return recuperer(new URL(request.url).searchParams.get('id'), env, json, CORS);
     }
 
     if (/^\/api\/(espaces|creneaux|reservations|suivis|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);

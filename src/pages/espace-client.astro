@@ -246,6 +246,45 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.fc) { position: relative; background: var(--white); border: 1px solid var(--line); border-left: 4px solid #e9c46a; border-radius: 14px; padding: 12px 16px; line-height: 1.5; }
   .ec :global(.anx.in .fc) { animation: rise .5s var(--ease) var(--d, 0ms) both; }
   @media print { .ec :global(.pbt) { display: none; } .ec :global(.pbf[hidden]) { display: block !important; } .ec :global(.pbl) { display: block; font-weight: 700; margin-top: 8px; } }
+  .ec :global(.obs) { display: grid; gap: 8px; }
+  .ec :global(.ob) { display: flex; gap: 14px; align-items: flex-start; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+  .ec :global(.ob p) { margin: 0; line-height: 1.55; }
+  .ec :global(.obi) { width: 38px; height: 38px; flex: none; border-radius: 12px; background: var(--sage-l); display: grid; place-items: center; font-size: 1.2rem; }
+  .ec :global(.ob.in) { animation: rise .5s var(--ease) var(--d, 0ms) both; }
+  .ec :global(.stars) { display: grid; gap: 10px; }
+  @media (min-width: 760px) { .ec :global(.stars) { grid-template-columns: 1fr 1fr; } }
+  .ec :global(.stx) { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, #fffaf0, #f4f8f2); border: 1px solid #ecdcb4; border-radius: 18px; padding: 14px 18px; }
+  .ec :global(.stx span) { font-size: 1.3rem; line-height: 1.3; }
+  .ec :global(.stx p) { margin: 0; font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; }
+  .ec :global(.stx.in span) { display: inline-block; animation: pop .6s var(--ease) var(--d, 0ms) both; }
+  .ec :global(.acthead) { display: flex; gap: 16px; align-items: center; margin: 0 0 14px; }
+  .ec :global(.ring) { --p: 0; width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--sage) calc(var(--p) * 1%), var(--stone2) 0); transition: background .6s; }
+  .ec :global(.ring b) { width: 50px; height: 50px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; font-size: .95rem; }
+  .ec :global(.actg) { display: grid; gap: 12px; }
+  @media (min-width: 760px) { .ec :global(.actg) { grid-template-columns: 1fr 1fr; } }
+  .ec :global(.ag) { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+  .ec :global(.agh) { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+  .ec :global(.agh b) { font-family: var(--display); font-size: 1.05rem; }
+  .ec :global(.agi) { width: 40px; height: 40px; border-radius: 13px; background: var(--sage-l); display: grid; place-items: center; font-size: 1.25rem; }
+  .ec :global(.ag .chk) { background: transparent; border: 0; padding: 6px 0; }
+  .ec :global(.chips) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ec :global(.chip) { background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: .9rem; }
+  .ec :global(.path2) { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; display: grid; gap: 12px; }
+  .ec :global(.path2::before) { content: ''; position: absolute; left: 9px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--line); }
+  .ec :global(.path2 li) { position: relative; }
+  .ec :global(.path2 li::before) { content: ''; position: absolute; left: -23px; top: 22px; width: 13px; height: 13px; border-radius: 50%; background: var(--white); border: 3px solid var(--line); }
+  .ec :global(.path2 li.ok::before) { background: var(--sage); border-color: var(--sage); }
+  .ec :global(.path2 li.cur::before) { border-color: var(--sage); animation: pulse 1.8s infinite; }
+  .ec :global(.pnode) { width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; font: inherit; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; }
+  .ec :global(button.pnode) { cursor: pointer; transition: border-color .3s, transform .3s var(--ease); }
+  .ec :global(button.pnode:hover) { border-color: var(--sage); transform: translateX(3px); }
+  .ec :global(.path2 li.ok .pnode) { border-color: var(--sage); background: #f4f8f2; }
+  .ec :global(.pk) { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--stone2); display: grid; place-items: center; font-weight: 700; }
+  .ec :global(.path2 li.ok .pk) { background: var(--sage); color: #fff; }
+  .ec :global(.path2 li.cur .pk) { background: var(--sage-l); color: var(--sage); }
+  .ec :global(.pnode b) { display: block; font-family: var(--display); }
+  .ec :global(.pnode small) { display: block; color: var(--sage); font-weight: 600; font-size: .8rem; margin: 2px 0 4px; }
+  .ec :global(.po) { display: block; line-height: 1.5; }
   .ec :global(.fhero) { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
   .ec :global(.fhero img) { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--white), 0 0 0 5.5px #e9c46a; animation: bob 3.2s ease-in-out infinite; }
   .ec :global(.fpara) { position: relative; max-width: 760px; background: linear-gradient(135deg, #fffaf0, #f4f8f2); border: 1px solid #ecdcb4; border-radius: 22px; padding: 22px 26px 20px 62px; font-family: var(--serif); font-size: 1.22rem; line-height: 1.6; color: var(--ink); }
@@ -613,7 +652,9 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       <div class="check">${items.map((x, i) => { const [t, v] = splitLab(x); return `<label class="chk rv"><input type="checkbox" data-plan="${esc(key + i)}" ${st[key + i] ? 'checked' : ''}><span class="bx"></span><span>${t ? `<b>${esc(t)} :</b> ` : ''}${esc(v)}</span></label>`; }).join('')}</div>`;
   };
   // ---------- « Mon analyse » : une fiche illustrée par problème, puis ce qui y contribue et ce qui va déjà bien, à part ----------
-  const phrases = (v: string) => (v.match(/[^.!?…]+(?:[.!?…]+["»”)]*\s*|$)/g) || [v]).map((x) => x.trim()).filter(Boolean);
+  const phrases = (v: string) => (v.match(/[^.!?…]+(?:[.!?…]+(?:\s*["»”)][.!?…]*)*\s*|$)/g) || [v]).map((x) => x.trim()).filter(Boolean)
+    // « dites « oui ! » et partez » : une suite en minuscule reste dans la même phrase
+    .reduce((a: string[], x) => { if (a.length && /^[a-zà-ÿ]/.test(x)) a[a.length - 1] += ' ' + x; else a.push(x); return a; }, []);
   const PB_ICO: [RegExp, string][] = [[/cohabit|foyer|entre (eux|les chiens)|tension/i, '🏠'], [/ressource|gamelle|os\b|objet|jouet/i, '🦴'], [/laisse|croise|congén|chiens?\b/i, '🐕'],
     [/aliment|nourriture|déchet|ramass|mange/i, '🍖'], [/rappel|revien/i, '📣'], [/seul|absence|départ|sépar/i, '🚪'], [/peur|inquiet|bruit|sursaut/i, '🌧️'], [/personne|inconnu|visite|enfant/i, '🧍'],
     [/excit|saute|calme|énerv/i, '⚡'], [/chasse|poursuit|chat|faune/i, '🐇'], [/attention|réclame|couine|aboie|aboiement/i, '💬'], [/propre|besoin/i, '🌿'], [/marche|tire/i, '🦮']];
@@ -662,10 +703,71 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
         <div class="fct">${contrib.flatMap(facteurs).map((x, i) => `<div class="fc" style="--d:${i * 70}ms">${esc(x)}</div>`).join('')}</div></div>` : ''}
       ${bien.length ? `<div class="fhero rv" style="margin-top:22px"><img src="${OSLO.fier}" alt=""><div class="fpara" style="font-size:1.08rem"><span class="star" aria-hidden="true">🌟</span><b style="display:block;font-family:var(--display);margin-bottom:4px">Ce que vous faites déjà bien</b>${bien.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : ''}`;
   }
+  // ---------- les autres parties du bilan, en visuel ----------
+  const labLine = (x: string) => { const m = x.replace(/^[-•*]\s*/, '').match(/^([^:]{2,60}?)\s*:\s+(.+)$/); return m ? [m[1], m[2]] : ['', x.replace(/^[-•*]\s*/, '')]; };
+  const icoOf = (t: string, L: [RegExp, string][], def: string) => (L.find(([re]) => re.test(t)) || [, def])[1];
+  const CTX_ICO: [RegExp, string][] = [[/demande/i, '🗣️'], [/histoire|origine|passé/i, '📖'], [/quotidien|vie|foyer/i, '🏡'], [/race|aptitude/i, '🧬'], [/santé|vétérin/i, '🩺']];
+  // une fiche à onglets (même principe que l'analyse) : une seule partie lue à la fois
+  function tabCard(id: string, items: Any[], head = '') {
+    return `<article class="pbc rv">${head}
+      ${items.length > 1 ? `<div class="pbt" role="tablist">${items.map((x, k) => `<button role="tab" data-pbf="${id}-${k}" aria-selected="${k === 0}">${x.ico} ${esc(x.lab)}</button>`).join('')}</div>` : ''}
+      ${items.map((x, k) => `<div class="pbf" id="${id}-${k}" ${k ? 'hidden' : ''}><span class="pbl">${x.ico} ${esc(x.lab)}</span>${x.html || phrases(x.txt).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`).join('')}</article>`;
+  }
+  function ctxHTML(txt: string, idx: number) {
+    const items = lines(txt).map((x) => { const [t, v] = labLine(x); return { ico: icoOf(t, CTX_ICO, '📌'), lab: t || 'En bref', txt: v }; });
+    return tabCard('cx' + idx, items);
+  }
+  // observations : une ligne par constat, avec une petite icône
+  const OBS_ICO: [RegExp, string][] = [[/\((?:[^)]*\b(queue|oreilles?|poils?|babines?|corps|regard)\b)|se fige|raidi|posture/i, '🐶'], [/chien|congén/i, '🐕'], [/personne|humain|moi\b|inconnu|vers moi/i, '🧍'],
+    [/calme|détend|apais|repos/i, '😌'], [/friandise|récompens|jouet|jeu/i, '🍖'], [/laisse|marche|balade/i, '🦮'], [/bruit|sursaut|peur|inquiet/i, '🌧️']];
+  function obsHTML(txt: string) {
+    const P = lines(txt).flatMap((x) => phrases(labLine(x)[1]));
+    return `<div class="obs">${P.map((p, i) => `<div class="ob rv" style="--d:${i * 60}ms"><span class="obi">${icoOf(p, OBS_ICO, '👀')}</span><p>${esc(p)}</p></div>`).join('')}</div>`;
+  }
+  // ce qui va déjà bien : une étoile par atout
+  function forcesHTML(txt: string) {
+    const P = lines(txt).flatMap((x) => phrases(labLine(x)[1]));
+    return `<div class="fhero rv"><img src="${OSLO.fier}" alt=""><div class="bubble"><b>Bravo à vous deux !</b> Avant de parler de ce que nous allons travailler, voici ce qui va déjà bien.</div></div>
+      <div class="stars">${P.map((p, i) => `<div class="stx rv" style="--d:${i * 80}ms"><span aria-hidden="true">🌟</span><p>${esc(p)}</p></div>`).join('')}</div>`;
+  }
+  // plan d'action : ce qu'il y a à mettre en place, rangé par thème, à cocher ; les habitudes de la thérapie en fiche à onglets
+  const ACT_ICO: [RegExp, string][] = [[/sécurité|sécu|urgence/i, '🛡️'], [/maison|logement|aménag/i, '🏠'], [/balade|sortie/i, '🦮'], [/matériel/i, '🎒'], [/règle|tous|famille/i, '🤝'],
+    [/éviter/i, '🚫'], [/repas/i, '🍽️'], [/récompense/i, '🍖'], [/aptitude/i, '🧬'], [/réaction/i, '💬'], [/parallèle/i, '🔗']];
+  function actionHTML(s: Any, idx: number) {
+    const [, t0] = (s.parts || [])[0] || ['', '']; const [, t1] = (s.parts || [])[1] || ['', ''];
+    const key = 'a' + idx; const st = store.get('plan'); const L = lines(t0);
+    // une ligne sans thème rejoint le thème précédent (« Si nécessaire, masquez la baie vitrée… » va avec « Maison »)
+    const G: Any[] = []; L.forEach((x, i) => { const [t, v] = labLine(x); if (t || !G.length) G.push({ t: t || 'À mettre en place', items: [] }); G[G.length - 1].items.push({ i, v }); });
+    const n = L.filter((_, i) => st[key + i]).length;
+    const chips = (v: string) => { const P = v.replace(/\.$/, '').split(/,\s+|\s+et\s+(?=(?:un|une|des|du|de la|le|la|les)\b)/).map((x) => x.trim()).filter(Boolean);
+      return P.length >= 2 && P.every((x) => x.length <= 70) ? `<span class="chips">${P.map((x) => `<span class="chip">${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span>`).join('')}</span>` : esc(v); };
+    const R = lines(t1).map((x) => { const [t, v] = labLine(x); return { t, v }; }).filter((x) => !/^exercices?$/i.test(x.t));
+    return `<div class="lab" style="margin:0 0 8px">À mettre en place dès maintenant</div>
+      <div class="acthead"><div class="ring" style="--p:${L.length ? (n / L.length) * 100 : 0}"><b>${n}/${L.length}</b></div><p class="small muted" style="margin:0">Cochez au fur et à mesure : je vois ce qui est déjà en place avant notre séance.</p></div>
+      <div class="actg">${G.map((g) => `<div class="ag rv"><div class="agh"><span class="agi">${icoOf(g.t, ACT_ICO, '✅')}</span><b>${esc(g.t)}</b></div>
+        ${g.items.map((it: Any) => `<label class="chk"><input type="checkbox" data-plan="${esc(key + it.i)}" ${st[key + it.i] ? 'checked' : ''}><span class="bx"></span><span>${/matériel/i.test(g.t) ? chips(it.v) : esc(it.v)}</span></label>`).join('')}</div>`).join('')}</div>
+      ${R.length ? `<div class="lab" style="margin:26px 0 8px">Pendant toute la thérapie</div>${tabCard('rt' + idx, R.map((x) => ({ ico: icoOf(x.t, ACT_ICO, '📌'), lab: x.t || 'Au quotidien', txt: x.v.charAt(0).toUpperCase() + x.v.slice(1) })))}` : ''}`;
+  }
+  // objectifs progressifs : un chemin, relié à l'avancée réelle des exercices
+  const nrm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[«»"’'()]/g, '').replace(/\s+/g, ' ').trim();
+  function critHTML(txt: string) {
+    const L = lines(txt); const steps: Any[] = [], notes: string[][] = [];
+    L.forEach((x) => { const m = x.match(/^[ée]tape\s*(\d+)\s*[—–-]+\s*(.+?)\s*:\s*(.+)$/i); if (m) steps.push({ n: m[1], nom: m[2], o: m[3] }); else notes.push(labLine(x)); });
+    const exoOf = (nom: string) => exos().find((x) => x.debloque && (nrm(x.titre).includes(nrm(nom)) || nrm(nom).includes(nrm(x.titre))));
+    return `<ol class="path2">${steps.map((p) => { const x = exoOf(p.nom); const N = x ? parseExo(x.txt || '').etapes.length : 0; const v = x ? Math.min(etapeV(x.id), N) : 0;
+        const stt = x && v >= N ? 'ok' : x && v > 0 ? 'cur' : '';
+        return `<li class="rv ${stt}">${x ? `<button class="pnode" data-train="${esc(x.id)}">` : '<div class="pnode">'}<span class="pk">${stt === 'ok' ? '✓' : esc(p.n)}</span><span><b>${esc(p.nom)}</b><small>${stt === 'ok' ? 'Acquis !' : stt === 'cur' ? `En cours : étape ${v + 1} sur ${N}` : 'Objectif à atteindre'}</small><span class="po">🎯 ${esc(p.o)}</span></span>${x ? '</button>' : '</div>'}</li>`; }).join('')}</ol>
+      ${notes.map(([t, v]) => `<div class="ci rv" style="margin-top:12px">${t ? `<b>📝 ${esc(t)}</b>` : ''}${esc(v.charAt(0).toUpperCase() + v.slice(1))}</div>`).join('')}`;
+  }
   function secHTML(s: Any, idx: number) {
     const L = lines(s.txt);
+    if (/^contexte/i.test(s.t)) return ctxHTML(s.txt, idx);
+    if (/^observations/i.test(s.t)) return obsHTML(s.txt);
+    if (/^objectifs progressifs/i.test(s.t) && /^\s*[ée]tape\s*\d/im.test(s.txt)) return critHTML(s.txt);
+    if (s.k === 'action') return actionHTML(s, idx);
     if (/^mon analyse/i.test(s.t)) return anaHTML(s.txt);
-    if (s.k === 'forces') return `<div class="fhero rv"><img src="${OSLO.fier}" alt=""><div class="bubble"><b>Bravo à vous deux !</b> Avant de parler de ce que nous allons travailler, voici ce qui va déjà bien.</div></div>
+    if (s.k === 'forces') return forcesHTML(s.txt);
+    if (s.k === 'forces-old') return `<div class="fhero rv"><img src="${OSLO.fier}" alt=""><div class="bubble"><b>Bravo à vous deux !</b> Avant de parler de ce que nous allons travailler, voici ce qui va déjà bien.</div></div>
       <div class="fpara rv"><span class="star" aria-hidden="true">🌟</span>${L.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
     if (s.k === 'ol') return `<div class="axes">${L.map((x) => { const [t, v] = splitLab(x); return `<div class="axe rv">${t ? `<b>${esc(t)}</b>${esc(v)}` : `<b>${esc(v)}</b>`}</div>`; }).join('')}</div>`;
     if (/^déroulé/i.test(s.t)) {
@@ -674,8 +776,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     }
     if (s.k === 'exolist' || s.k === 'exo') {
       const B = exos().filter((x) => x.source === 'bilan');
-      return `${s.k === 'exolist' && s.txt.trim() ? `<p>${esc(s.txt)}</p>` : ''}<div class="tags">${B.map((x) => `<button class="tagb" data-exo="${esc(x.id)}">${x.debloque ? '✅' : '🔒'} ${esc(x.titre)}</button>`).join('')}</div>
-        <p class="small muted">Chaque exercice se débloque dans « Exercices » une fois que nous l’avons vu ensemble, avec son mode pas à pas.</p>`;
+      return `${s.k === 'exolist' && s.txt.trim() ? `<p>${esc(s.txt)}</p>` : ''}<div class="tags">${B.map((x) => `<button class="tagb" data-exo="${esc(x.id)}">${x.debloque ? (() => { const N = parseExo(x.txt || '').etapes.length; const v = Math.min(etapeV(x.id), N); return v >= N ? '🏆' : N > 1 ? `🎯 ${v + 1}/${N}` : '✅'; })() : '🔒'} ${esc(x.titre)}</button>`).join('')}</div>
+        <p class="small muted">Touchez un exercice pour le faire étape par étape. Les exercices verrouillés se débloquent une fois vus ensemble.</p>`;
     }
     if (s.k === 'action') return (s.parts || []).map(([l, t]: string[], i: number) => `<div class="lab" style="margin:${i ? 22 : 0}px 0 8px">${esc(l)}</div>${i === 0 ? checklist('a' + idx, lines(t)) : `<div class="cards">${lines(t).map((x) => { const [a, b] = splitLab(x); return `<div class="ci rv">${a ? `<b>${esc(a)}</b>` : ''}${esc(b)}</div>`; }).join('')}</div>`}`).join('');
     if (/plan|maintenant|entre les/i.test(s.t)) return checklist('s' + idx, L);
@@ -872,8 +974,11 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     const c = (e.target as HTMLElement).closest<HTMLInputElement>('[data-plan]'); if (!c) return;
     const st = store.get('plan'); st[c.dataset.plan!] = c.checked; store.set('plan', st); pushSuivi();
     const sec = c.closest('.bsec')!; const all = $$('[data-plan]', sec).filter((x) => x.dataset.plan!.startsWith(c.dataset.plan!.replace(/\d+$/, '')));
-    const n = all.filter((x) => (x as HTMLInputElement).checked).length; const box = c.closest('.check')!.previousElementSibling as HTMLElement;
-    (box.firstElementChild as HTMLElement).style.width = (n / all.length) * 100 + '%'; (box.previousElementSibling as HTMLElement).textContent = `${n} / ${all.length} mis en place`;
+    const n = all.filter((x) => (x as HTMLInputElement).checked).length;
+    const ring = sec.querySelector<HTMLElement>('.ring');
+    if (ring) { ring.style.setProperty('--p', String((n / all.length) * 100)); ring.querySelector('b')!.textContent = `${n}/${all.length}`; }
+    else { const box = c.closest('.check')!.previousElementSibling as HTMLElement;
+      (box.firstElementChild as HTMLElement).style.width = (n / all.length) * 100 + '%'; (box.previousElementSibling as HTMLElement).textContent = `${n} / ${all.length} mis en place`; }
     if (c.checked && n === all.length) burst(c.closest('.chk') as HTMLElement);
   });
   $('#pane').addEventListener('click', async (e) => {

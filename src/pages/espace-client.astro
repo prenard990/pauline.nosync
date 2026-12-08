@@ -223,6 +223,27 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.chk input:focus-visible + .bx) { box-shadow: 0 0 0 3px var(--sage-l); }
   .ec :global(.bar) { height: 8px; border-radius: 99px; background: var(--stone2); overflow: hidden; margin: 6px 0 12px; }
   .ec :global(.bar i) { display: block; height: 100%; background: var(--sage); border-radius: 99px; transition: width .8s var(--ease); }
+  .ec :global(.pbs) { display: grid; gap: 16px; }
+  .ec :global(.pbc) { background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; transition: box-shadow .35s, transform .35s var(--ease); }
+  .ec :global(.pbc:hover) { box-shadow: var(--shadow); }
+  .ec :global(.pbc.sec) { background: #f7f5f0; border-style: dashed; }
+  .ec :global(.pbh) { display: flex; gap: 16px; align-items: center; }
+  .ec :global(.pbi) { width: 64px; height: 64px; flex: none; border-radius: 20px; display: grid; place-items: center; font-size: 2rem; background: radial-gradient(circle at 30% 25%, #fff, var(--sage-l)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .04); }
+  .ec :global(.pbc.in .pbi) { animation: pop .6s var(--ease) var(--d, 0ms) both; }
+  .ec :global(.pbn) { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); }
+  .ec :global(.pbh h4) { font-family: var(--display); font-size: 1.15rem; line-height: 1.25; margin: 2px 0 0; }
+  .ec :global(.pbt) { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 10px; }
+  .ec :global(.pbt button) { font: inherit; font-size: .85rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink2, inherit); border-radius: 99px; padding: 6px 12px; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+  .ec :global(.pbt button[aria-selected="true"]) { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .ec :global(.pbf) { animation: rise .4s var(--ease) both; }
+  .ec :global(.pbf p) { margin: 0; font-size: 1.05rem; line-height: 1.6; }
+  .ec :global(.pbl) { display: none; }
+  .ec :global(.anx) { margin-top: 26px; }
+  .ec :global(.fct) { display: grid; gap: 10px; }
+  @media (min-width: 760px) { .ec :global(.fct) { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+  .ec :global(.fc) { position: relative; background: var(--white); border: 1px solid var(--line); border-left: 4px solid #e9c46a; border-radius: 14px; padding: 12px 16px; line-height: 1.5; }
+  .ec :global(.anx.in .fc) { animation: rise .5s var(--ease) var(--d, 0ms) both; }
+  @media print { .ec :global(.pbt) { display: none; } .ec :global(.pbf[hidden]) { display: block !important; } .ec :global(.pbl) { display: block; font-weight: 700; margin-top: 8px; } }
   .ec :global(.fhero) { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
   .ec :global(.fhero img) { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--white), 0 0 0 5.5px #e9c46a; animation: bob 3.2s ease-in-out infinite; }
   .ec :global(.fpara) { position: relative; max-width: 760px; background: linear-gradient(135deg, #fffaf0, #f4f8f2); border: 1px solid #ecdcb4; border-radius: 22px; padding: 22px 26px 20px 62px; font-family: var(--serif); font-size: 1.22rem; line-height: 1.6; color: var(--ink); }
@@ -589,8 +610,57 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     return `<div class="small muted">${n} / ${items.length} mis en place</div><div class="bar"><i style="width:${items.length ? (n / items.length) * 100 : 0}%"></i></div>
       <div class="check">${items.map((x, i) => { const [t, v] = splitLab(x); return `<label class="chk rv"><input type="checkbox" data-plan="${esc(key + i)}" ${st[key + i] ? 'checked' : ''}><span class="bx"></span><span>${t ? `<b>${esc(t)} :</b> ` : ''}${esc(v)}</span></label>`; }).join('')}</div>`;
   };
+  // ---------- « Mon analyse » : une fiche illustrée par problème, puis ce qui y contribue et ce qui va déjà bien, à part ----------
+  const phrases = (v: string) => (v.match(/[^.!?…]+(?:[.!?…]+["»”)]*\s*|$)/g) || [v]).map((x) => x.trim()).filter(Boolean);
+  const PB_ICO: [RegExp, string][] = [[/cohabit|foyer|entre (eux|les chiens)|tension/i, '🏠'], [/ressource|gamelle|os\b|objet|jouet/i, '🦴'], [/laisse|croise|congén|chiens?\b/i, '🐕'],
+    [/aliment|nourriture|déchet|ramass|mange/i, '🍖'], [/rappel|revien/i, '📣'], [/seul|absence|départ|sépar/i, '🚪'], [/peur|inquiet|bruit|sursaut/i, '🌧️'], [/personne|inconnu|visite|enfant/i, '🧍'],
+    [/excit|saute|calme|énerv/i, '⚡'], [/chasse|poursuit|chat|faune/i, '🐇'], [/attention|réclame|couine|aboie|aboiement/i, '💬'], [/propre|besoin/i, '🌿'], [/marche|tire/i, '🦮']];
+  const pbIco = (t: string, v = '') => (PB_ICO.find(([re]) => re.test(t)) || PB_ICO.find(([re]) => re.test(v)) || [, '🐾'])[1];
+  // chaque phrase de l'explication rangée dans une facette : ce qui se passe, son corps, pourquoi, mon avis, pour le travail
+  const FACETS: [string, string, string, RegExp][] = [
+    ['corps', '🐶', 'Ce que montre son corps', /\((?:[^)]*\b(queue|oreilles?|poils?|babines?|corps|regard|yeux|museau|posture|truffe|dents?)\b[^)]*)\)|\b(se fige|se raidit|raidit|fixe |poils hérissés|oreilles)\b/i],
+    ['avis', '💡', 'Mon avis', /\b(selon moi|à mon avis|je pense|il me semble|pour moi,)/i],
+    ['travail', '🎯', 'Pour le travail', /\b(le travail|devra|il faudra|nous allons|on va |on travaillera|l’objectif|l'objectif|travailler|nous travaillerons)\b/i],
+    ['pourquoi', '🔍', 'Ce qui peut l’expliquer', /\b(expliqu|parce qu|vient sans doute|s’explique|s'explique|lié|liée|en cause|à cause|origine|depuis qu)/i],
+  ];
+  function facettes(v: string) {
+    const out: Record<string, string[]> = { passe: [], corps: [], pourquoi: [], avis: [], travail: [] };
+    phrases(v).forEach((p, i) => { const f = i === 0 ? null : FACETS.find(([, , , re]) => re.test(p)); out[f ? f[0] : 'passe'].push(p); });
+    return [['passe', '📍', 'Ce qui se passe'], ['corps', '🐶', 'Ce que montre son corps'], ['pourquoi', '🔍', 'Ce qui peut l’expliquer'], ['avis', '💡', 'Mon avis'], ['travail', '🎯', 'Pour le travail']]
+      .map(([k, ico, lab]) => ({ k, ico, lab, txt: out[k].join(' ') })).filter((x) => x.txt);
+  }
+  // une énumération (« Ses débuts difficiles (…), l’attaque subie… ») → ses éléments, à part
+  function facteurs(v: string) {
+    const P = phrases(v); if (P.length > 1) return P;
+    const parts: string[] = []; let depth = 0, cur = '';
+    for (const c of v) { if (c === '(') depth++; if (c === ')') depth--; if (c === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += c; }
+    parts.push(cur);
+    const L = parts.map((x) => x.trim().replace(/[.;]$/, '')).filter(Boolean);
+    return L.length >= 2 && L.every((x) => x.length >= 12) ? L.map((x) => x.charAt(0).toUpperCase() + x.slice(1)) : [v];
+  }
+  function anaHTML(txt: string) {
+    const pbs: Any[] = [], para: Any[] = [], contrib: string[] = [], bien: string[] = [], autres: string[] = [];
+    lines(txt).forEach((x) => { const [t, v] = splitLab(x);
+      if (/^ce qui (y )?contribu/i.test(t)) contrib.push(v);
+      else if (/^ce que vous faites (déjà )?bien/i.test(t)) bien.push(v);
+      else if (/^en parallèle/i.test(t)) para.push({ t: 'En parallèle', v });
+      else if (t) pbs.push({ t, v });
+      else autres.push(v); });
+    const card = (p: Any, i: number, sec = false) => { const F = facettes(p.v); const id = 'pb' + i;
+      return `<article class="pbc rv${sec ? ' sec' : ''}" style="--d:${i * 80}ms">
+        <div class="pbh"><span class="pbi" aria-hidden="true">${sec ? '🔗' : pbIco(p.t, p.v)}</span><div><span class="pbn">${sec ? 'En parallèle' : `Problème ${i + 1}`}</span><h4>${esc(sec ? 'Un point à travailler à côté' : p.t)}</h4></div></div>
+        ${F.length > 1 ? `<div class="pbt" role="tablist">${F.map((x, k) => `<button role="tab" data-pbf="${id}-${k}" aria-selected="${k === 0}">${x.ico} ${esc(x.lab)}</button>`).join('')}</div>` : ''}
+        ${F.map((x, k) => `<div class="pbf" id="${id}-${k}" ${k ? 'hidden' : ''}>${F.length < 2 ? '' : `<span class="pbl">${x.ico} ${esc(x.lab)}</span>`}<p>${esc(x.txt)}</p></div>`).join('')}
+      </article>`; };
+    return `${autres.map((v) => `<p class="txt">${esc(v)}</p>`).join('')}
+      <div class="pbs">${pbs.map((p, i) => card(p, i)).join('')}${para.map((p, i) => card(p, pbs.length + i, true)).join('')}</div>
+      ${contrib.length ? `<div class="anx rv"><div class="lab">🧩 Ce qui y contribue</div><p class="small muted" style="margin:0 0 10px">Des éléments de son histoire et de son quotidien, qui aident à comprendre : aucun n’est un reproche.</p>
+        <div class="fct">${contrib.flatMap(facteurs).map((x, i) => `<div class="fc" style="--d:${i * 70}ms">${esc(x)}</div>`).join('')}</div></div>` : ''}
+      ${bien.length ? `<div class="fhero rv" style="margin-top:22px"><img src="${OSLO.fier}" alt=""><div class="fpara" style="font-size:1.08rem"><span class="star" aria-hidden="true">🌟</span><b style="display:block;font-family:var(--display);margin-bottom:4px">Ce que vous faites déjà bien</b>${bien.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>` : ''}`;
+  }
   function secHTML(s: Any, idx: number) {
     const L = lines(s.txt);
+    if (/^mon analyse/i.test(s.t)) return anaHTML(s.txt);
     if (s.k === 'forces') return `<div class="fhero rv"><img src="${OSLO.fier}" alt=""><div class="bubble"><b>Bravo à vous deux !</b> Avant de parler de ce que nous allons travailler, voici ce qui va déjà bien.</div></div>
       <div class="fpara rv"><span class="star" aria-hidden="true">🌟</span>${L.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
     if (s.k === 'ol') return `<div class="axes">${L.map((x) => { const [t, v] = splitLab(x); return `<div class="axe rv">${t ? `<b>${esc(t)}</b>${esc(v)}` : `<b>${esc(v)}</b>`}</div>`; }).join('')}</div>`;
@@ -807,6 +877,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     const g = t.closest<HTMLElement>('[data-go]'); if (g) { go(g.dataset.go!); return; }
     const w = t.closest<HTMLElement>('[data-woof]'); if (w) { w.animate?.([{ transform: 'rotate(0)' }, { transform: 'rotate(-12deg) scale(1.08)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }], { duration: 600 }); return; }
     const gc = t.closest<HTMLElement>('[data-goch]'); if (gc) { go('bilan'); setTimeout(() => document.getElementById('ch' + gc.dataset.goch)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 80); return; }
+    const pf = t.closest<HTMLElement>('[data-pbf]');
+    if (pf) { const card = pf.closest('.pbc')!; $$('[data-pbf]', card).forEach((b) => b.setAttribute('aria-selected', String(b === pf))); $$('.pbf', card).forEach((d) => { d.hidden = d.id !== pf.dataset.pbf; }); return; }
     const ch = t.closest<HTMLElement>('[data-chap]'); if (ch) { document.getElementById('ch' + ch.dataset.chap)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
     const ic = t.closest<HTMLElement>('[data-ics]'); if (ic) { ics(ic.dataset.ics!); return; }
     const tr = t.closest<HTMLElement>('[data-train]'); if (tr) { openTrainer(tr.dataset.train!); return; }

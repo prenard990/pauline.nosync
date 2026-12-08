@@ -258,8 +258,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.stx p) { margin: 0; font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; }
   .ec :global(.stx.in span) { display: inline-block; animation: pop .6s var(--ease) var(--d, 0ms) both; }
   .ec :global(.acthead) { display: flex; gap: 16px; align-items: center; margin: 0 0 14px; }
-  .ec :global(.ring) { --p: 0; width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--sage) calc(var(--p) * 1%), var(--stone2) 0); transition: background .6s; }
-  .ec :global(.ring b) { width: 50px; height: 50px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; font-size: .95rem; }
+  .ec :global(.pring) { --p: 0; width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--sage) calc(var(--p) * 1%), var(--stone2) 0); transition: background .6s; }
+  .ec :global(.pring b) { width: 50px; height: 50px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; font-size: .95rem; }
   .ec :global(.actg) { display: grid; gap: 12px; }
   @media (min-width: 760px) { .ec :global(.actg) { grid-template-columns: 1fr 1fr; } }
   .ec :global(.ag) { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
@@ -743,7 +743,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       return P.length >= 2 && P.every((x) => x.length <= 70) ? `<span class="chips">${P.map((x) => `<span class="chip">${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span>`).join('')}</span>` : esc(v); };
     const R = lines(t1).map((x) => { const [t, v] = labLine(x); return { t, v }; }).filter((x) => !/^exercices?$/i.test(x.t));
     return `<div class="lab" style="margin:0 0 8px">À mettre en place dès maintenant</div>
-      <div class="acthead"><div class="ring" style="--p:${L.length ? (n / L.length) * 100 : 0}"><b>${n}/${L.length}</b></div><p class="small muted" style="margin:0">Cochez au fur et à mesure : je vois ce qui est déjà en place avant notre séance.</p></div>
+      <div class="acthead"><div class="pring" style="--p:${L.length ? (n / L.length) * 100 : 0}"><b>${n}/${L.length}</b></div><p class="small muted" style="margin:0">Cochez au fur et à mesure : je vois ce qui est déjà en place avant notre séance.</p></div>
       <div class="actg">${G.map((g) => `<div class="ag rv"><div class="agh"><span class="agi">${icoOf(g.t, ACT_ICO, '✅')}</span><b>${esc(g.t)}</b></div>
         ${g.items.map((it: Any) => `<label class="chk"><input type="checkbox" data-plan="${esc(key + it.i)}" ${st[key + it.i] ? 'checked' : ''}><span class="bx"></span><span>${/matériel/i.test(g.t) ? chips(it.v) : esc(it.v)}</span></label>`).join('')}</div>`).join('')}</div>
       ${R.length ? `<div class="lab" style="margin:26px 0 8px">Pendant toute la thérapie</div>${tabCard('rt' + idx, R.map((x) => ({ ico: icoOf(x.t, ACT_ICO, '📌'), lab: x.t || 'Au quotidien', txt: x.v.charAt(0).toUpperCase() + x.v.slice(1) })))}` : ''}`;
@@ -975,7 +975,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     const st = store.get('plan'); st[c.dataset.plan!] = c.checked; store.set('plan', st); pushSuivi();
     const sec = c.closest('.bsec')!; const all = $$('[data-plan]', sec).filter((x) => x.dataset.plan!.startsWith(c.dataset.plan!.replace(/\d+$/, '')));
     const n = all.filter((x) => (x as HTMLInputElement).checked).length;
-    const ring = sec.querySelector<HTMLElement>('.ring');
+    const ring = sec.querySelector<HTMLElement>('.pring');
     if (ring) { ring.style.setProperty('--p', String((n / all.length) * 100)); ring.querySelector('b')!.textContent = `${n}/${all.length}`; }
     else { const box = c.closest('.check')!.previousElementSibling as HTMLElement;
       (box.firstElementChild as HTMLElement).style.width = (n / all.length) * 100 + '%'; (box.previousElementSibling as HTMLElement).textContent = `${n} / ${all.length} mis en place`; }

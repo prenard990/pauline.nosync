@@ -13,7 +13,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const MODELE = 'claude-opus-5-5';
-const MAX_ENTREE = 180_000;
+const MAX_ENTREE = 300_000;
 
 const CHAMPS = {
   contexte: 'Contexte et motif de consultation',
@@ -103,7 +103,7 @@ Comment Pauline analyse :
 - Elle termine chaque problème par ce qui peut l'expliquer (passé, socialisation, frustration, habitude apprise) et rassemble dans « Ce qui y contribue » ce qui entretient les difficultés, dont les réactions des maîtres, expliquées sans reproche.
 - Elle relie les problèmes entre eux quand c'est utile (la marche en laisse, base du travail sur les croisements ; la frustration, qui joue sur la laisse et les rencontres).
 
-Parfois tu reçois aussi un bilan modèle (<exemple_de_pauline>) : les réponses d'un autre bilan et le plan que Pauline a entièrement relu et réécrit à partir d'elles. Compare les deux pour voir comment elle passe des réponses à la rédaction, et fais de même : imite son ton, la longueur de ses parties, sa façon d'interpréter, d'expliquer et de donner son avis, et les titres de ses lignes. N'en reprends jamais les faits : ce chien, sa famille et son histoire ne sont pas ceux du bilan à rédiger.`;
+Parfois tu reçois aussi un ou deux bilans modèles (<exemple_de_pauline>) : pour chacun, les réponses d'un autre bilan et le plan que Pauline a entièrement relu et réécrit à partir d'elles, y compris le choix des priorités et des exercices. Compare réponses et plan pour voir comment elle passe des réponses à la rédaction, et fais de même : imite son ton, la longueur de ses parties, sa façon d'interpréter, d'expliquer et de donner son avis, et les titres de ses lignes. N'en reprends jamais les faits ni les noms : ces chiens, leurs familles et leurs histoires ne sont pas ceux du bilan à rédiger.`;
 
 export async function rediger(request, env, json, CORS) {
   if (!env.ANTHROPIC_API_KEY) return json({ message: 'La rédaction par l’IA n’est pas encore activée : la clé Anthropic n’est pas enregistrée sur le serveur.' }, 503, CORS);
@@ -117,15 +117,16 @@ export async function rediger(request, env, json, CORS) {
   const proposition = body.proposition && typeof body.proposition === 'object'
     ? Object.keys(CHAMPS).filter((k) => typeof body.proposition[k] === 'string' && body.proposition[k].trim()).map((k) => `## ${CHAMPS[k]}\n${body.proposition[k].trim()}`).join('\n\n')
     : '';
-  // bilan modèle : ses réponses et le plan que Pauline a réécrit à partir d'elles
-  const ex = body.exemple && typeof body.exemple === 'object' ? body.exemple : {};
-  const exPlan = ex.plan && typeof ex.plan === 'object'
-    ? Object.keys(CHAMPS).filter((k) => typeof ex.plan[k] === 'string' && ex.plan[k].trim()).map((k) => `## ${CHAMPS[k]}\n${ex.plan[k].trim()}`).join('\n\n').slice(0, 40000)
-    : '';
-  const exDonnees = typeof ex.donnees === 'string' ? ex.donnees.trim().slice(0, 60000) : '';
-  const exemple = exPlan
-    ? (exDonnees ? `<reponses_du_bilan_modele>\n${exDonnees}\n</reponses_du_bilan_modele>\n\n` : '') + `<plan_redige_par_pauline>\n${exPlan}\n</plan_redige_par_pauline>`
-    : '';
+  // bilans modèles (un ou deux) : leurs réponses et le plan que Pauline a réécrit à partir d'elles
+  const exs = (Array.isArray(body.exemple) ? body.exemple : body.exemple && typeof body.exemple === 'object' ? [body.exemple] : []).slice(0, 2);
+  const exemple = exs.map((ex, i) => {
+    const exPlan = ex && ex.plan && typeof ex.plan === 'object'
+      ? Object.keys(CHAMPS).filter((k) => typeof ex.plan[k] === 'string' && ex.plan[k].trim()).map((k) => `## ${CHAMPS[k]}\n${ex.plan[k].trim()}`).join('\n\n').slice(0, 40000)
+      : '';
+    if (!exPlan) return '';
+    const exDonnees = typeof ex.donnees === 'string' ? ex.donnees.trim().slice(0, 50000) : '';
+    return `<bilan_modele numero="${i + 1}">\n` + (exDonnees ? `<reponses_du_bilan_modele>\n${exDonnees}\n</reponses_du_bilan_modele>\n\n` : '') + `<plan_redige_par_pauline>\n${exPlan}\n</plan_redige_par_pauline>\n</bilan_modele>`;
+  }).filter(Boolean).join('\n\n');
   const boite = typeof body.boite === 'string' ? body.boite.trim().slice(0, 50000) : '';
   const consignes = typeof body.consignes === 'string' ? body.consignes.trim().slice(0, 4000) : '';
 

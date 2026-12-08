@@ -474,7 +474,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     const o: Any = { but: '', steps: [] as string[], infos: [] as string[][], ok: '', notes: [] as string[], etapes: [] as Any[] };
     let et: Any = null;
     for (const l of lines(txt)) {
-      if (/^exercice\b/i.test(l)) continue;
+      if (/^(exercice|programme)\b/i.test(l)) continue;
       const me = l.match(/^[ée]tape\s*(\d+)\s*[—–:.-]*\s*(.*)$/i);
       if (me) { et = { t: me[2] || 'Étape ' + me[1], steps: [] as string[], o: '' }; o.etapes.push(et); continue; }
       if (/^\d+[.)]\s/.test(l)) { (et ? et.steps : o.steps).push(l.replace(/^\d+[.)]\s*/, '')); continue; }

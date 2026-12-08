@@ -222,7 +222,7 @@ async function lireEspace(env, s) {
     .map((r) => ({ id: r.id, start: r.slot.start, duree: r.slot.duree, lieu: r.slot.lieu, message: r.message, createdAt: r.createdAt }));
   const resa = espace.contenu.reservation !== false;
   const suivi = (await env.DEMANDES.get('t:' + s.key, 'json')) || { pratique: {}, plan: {} };
-  return { ...espace.contenu, publishedAt: espace.publishedAt, demandes, creneaux: resa ? await creneauxLibres(env) : [], suivi: { pratique: suivi.pratique, plan: suivi.plan } };
+  return { ...espace.contenu, publishedAt: espace.publishedAt, demandes, creneaux: resa ? await creneauxLibres(env) : [], suivi: { pratique: suivi.pratique, plan: suivi.plan, etapes: suivi.etapes || {} } };
 }
 async function reserver(request, env, s) {
   const body = await readJson(request, 3000);
@@ -242,17 +242,23 @@ async function reserver(request, env, s) {
   await setPris(env, (p) => { p[slot.id] = id; });
   return json({ success: true });
 }
-// entraînements à la maison : t:<cle> = { ref, pratique: { idExercice: [dates] }, plan: { case: true }, updatedAt }
+// entraînements à la maison : t:<cle> = { ref, pratique: { idExercice: [dates] }, plan: { case: true },
+//   etapes: { idExercice: { v: étapes validées, at: moment de la dernière validation, h: [jour de validation de chaque étape] } }, updatedAt }
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 async function saveSuivi(request, env, s) {
   const body = await readJson(request, 40_000);
   if (!body) return json({ message: 'Format invalide' }, 400);
-  const pratique = {}, plan = {};
+  const pratique = {}, plan = {}, etapes = {};
   for (const [k, v] of Object.entries(body.pratique || {}).slice(0, 60)) {
     if (/^[\w-]{1,60}$/.test(k) && Array.isArray(v)) { const d = [...new Set(v.filter(isDay))].sort().slice(-400); if (d.length) pratique[k] = d; }
   }
   for (const [k, v] of Object.entries(body.plan || {}).slice(0, 300)) if (/^[as]\d{1,4}$/.test(k) && v === true) plan[k] = true;
-  const rec = { ref: s.ref, pratique, plan, updatedAt: new Date().toISOString() };
+  for (const [k, v] of Object.entries(body.etapes || {}).slice(0, 60)) {
+    if (!/^[\w-]{1,60}$/.test(k) || !v || typeof v !== 'object') continue;
+    const n = Math.max(0, Math.min(40, Math.floor(+v.v || 0)));
+    etapes[k] = { v: n, at: typeof v.at === 'string' ? v.at.slice(0, 30) : '', h: Array.isArray(v.h) ? v.h.filter(isDay).slice(0, 40) : [] };
+  }
+  const rec = { ref: s.ref, pratique, plan, etapes, updatedAt: new Date().toISOString() };
   await env.DEMANDES.put('t:' + s.key, JSON.stringify(rec), { expirationTtl: ESPACE_SECONDS });
   return json({ success: true });
 }

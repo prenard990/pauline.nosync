@@ -276,6 +276,24 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.done-btn) { position: relative; }
   .ec :global(.fly) { position: fixed; z-index: 300; pointer-events: none; font-size: 1.4rem; animation: fly 1.2s var(--ease) forwards; }
   .ec :global(.cheer) { display: flex; gap: 14px; align-items: center; background: var(--sage-l); border-radius: 16px; padding: 12px 16px; margin-top: 14px; animation: pop .5s var(--ease) both; }
+  .ec :global(.cheer.big) { font-size: 1.1rem; padding: 18px 20px; }
+  .ec :global(.tip) { background: #fff7e6; border: 1px solid #f0dfb8; border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .ec :global(.trbtns) { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .ec :global(.path) { display: grid; gap: 8px; margin: 6px 0 16px; }
+  .ec :global(.pst) { display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; cursor: pointer; transition: border-color .3s, transform .3s var(--ease); }
+  .ec :global(.pst:hover:not(:disabled)) { border-color: var(--sage); transform: translateX(3px); }
+  .ec :global(.pst small) { display: block; color: var(--ink3); font-size: .8rem; }
+  .ec :global(.pst .pn) { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 700; background: var(--stone2); }
+  .ec :global(.pst.ok .pn) { background: var(--sage); color: #fff; }
+  .ec :global(.pst.cur) { border-color: var(--sage); box-shadow: 0 0 0 3px var(--sage-l); }
+  .ec :global(.pst.cur .pn) { background: var(--sage-l); color: var(--sage); animation: pulse 1.8s infinite; }
+  .ec :global(.pst.lock) { opacity: .55; cursor: default; }
+  .ec :global(.pst.sel) { outline: 2px dashed var(--sage); outline-offset: 2px; }
+  .ec :global(.etbar) { display: flex; gap: 4px; }
+  .ec :global(.etbar i) { flex: 1; height: 6px; border-radius: 99px; background: var(--stone2); }
+  .ec :global(.etbar i.on) { background: var(--sage); }
+  .ec :global(.etbar i.cur) { background: var(--sage-l); box-shadow: inset 0 0 0 1px var(--sage); }
+  .ec :global(.exc.acquis) { border-color: var(--sage); }
   .ec :global(.cheer img) { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 
   /* séances */
@@ -358,11 +376,18 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   const practice = () => store.get('pratique') as Record<string, string[]>;
   const practiced = (id: string) => (practice()[id] || []).length;
   const practiceDays = () => new Set(Object.values(practice()).flat());
+  // étapes validées par exercice : { v: nombre d'étapes validées, at: moment de la dernière validation, h: [jour de chaque validation] }
+  // un retour en arrière décidé par Pauline (E.etapesReset) l'emporte s'il est plus récent que la dernière validation
+  const etapesAll = () => { const L = store.get('etapes') as Record<string, Any>; let ch = false;
+    for (const [k, R] of Object.entries((E && E.etapesReset) || {}) as [string, Any][]) { const v = L[k] || { v: 0, at: '', h: [] };
+      if (R && R.at && R.at > (v.at || '')) { L[k] = { v: Math.max(0, R.n - 1), at: R.at, h: (v.h || []).slice(0, Math.max(0, R.n - 1)) }; ch = true; } }
+    if (ch) { store.set('etapes', L); pushSuivi(); } return L; };
+  const etapeV = (id: string) => (etapesAll()[id] || { v: 0 }).v || 0;
   // partage avec Pauline : envoyé au site (sans bloquer la page), et récupéré d'un appareil à l'autre
   let pushT: Any = 0;
   const pushSuivi = () => { clearTimeout(pushT); pushT = setTimeout(() => {
     const plan = Object.fromEntries(Object.entries(store.get('plan')).filter(([, v]) => v === true));
-    api('/suivi', { method: 'POST', body: JSON.stringify({ pratique: practice(), plan }) }).catch(() => {});
+    api('/suivi', { method: 'POST', body: JSON.stringify({ pratique: practice(), plan, etapes: store.get('etapes') }) }).catch(() => {});
   }, 800); };
   function mergeSuivi() {
     const srv = E.suivi || { pratique: {}, plan: {} };
@@ -370,27 +395,43 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     for (const [k, d] of Object.entries(srv.pratique || {}) as [string, string[]][]) { const u = [...new Set([...(P[k] || []), ...d])].sort(); if (u.length !== (P[k] || []).length) changed = true; P[k] = u; }
     const local = store.get('plan'); const plan = { ...(srv.plan || {}), ...local }; // une case décochée ici l'emporte
     store.set('pratique', P); store.set('plan', plan);
+    // étapes : la progression la plus récente l'emporte (d'un appareil à l'autre)
+    const LE = store.get('etapes'); let chE = false;
+    for (const [k, v] of Object.entries(srv.etapes || {}) as [string, Any][]) { const l = LE[k]; if (!l || (v.at || '') > (l.at || '')) { LE[k] = v; chE = true; } else if ((l.at || '') > (v.at || '')) chE = true; }
+    if (Object.keys(LE).some((k) => !(srv.etapes || {})[k])) chE = true;
+    store.set('etapes', LE); if (chE) changed = true;
     const srvN = Object.values(srv.pratique || {}).flat().length + Object.keys(srv.plan || {}).length;
     const locN = Object.values(P).flat().length + Object.values(plan).filter((v) => v === true).length;
     if (locN !== srvN || changed) pushSuivi();
   }
 
   // ---------- exercices : texte → structure ----------
+  // « Étape 1 — Titre / 1. … / Objectif : … » : chaque étape a ses consignes et un objectif à atteindre pour passer à la suivante.
+  // Un exercice écrit sans étapes devient une seule étape (son objectif : « On passe à la suite quand »).
   const parseExo = (txt: string) => {
-    const o: Any = { but: '', steps: [] as string[], infos: [] as string[][], ok: '', notes: [] as string[] };
+    const o: Any = { but: '', steps: [] as string[], infos: [] as string[][], ok: '', notes: [] as string[], etapes: [] as Any[] };
+    let et: Any = null;
     for (const l of lines(txt)) {
       if (/^exercice\b/i.test(l)) continue;
-      if (/^\d+[.)]\s/.test(l)) { o.steps.push(l.replace(/^\d+[.)]\s*/, '')); continue; }
-      const m = l.match(/^(But|Comment faire|Combien|On passe à la suite quand|À savoir|Ses aptitudes|Principe|À la maison[^:]*)\s*:?\s*(.*)$/i);
+      const me = l.match(/^[ée]tape\s*(\d+)\s*[—–:.-]*\s*(.*)$/i);
+      if (me) { et = { t: me[2] || 'Étape ' + me[1], steps: [] as string[], o: '' }; o.etapes.push(et); continue; }
+      if (/^\d+[.)]\s/.test(l)) { (et ? et.steps : o.steps).push(l.replace(/^\d+[.)]\s*/, '')); continue; }
+      const m = l.match(/^(But|Comment faire|Combien|On passe à la suite quand|Objectif|À savoir|Ses aptitudes|Principe|À la maison[^:]*)\s*:?\s*(.*)$/i);
       if (m) {
         const k = m[1].toLowerCase();
         if (k === 'but') o.but = m[2];
+        else if (k === 'objectif') { if (et) et.o = m[2]; else o.ok = m[2]; }
         else if (k.startsWith('on passe')) o.ok = m[2];
-        else if (k === 'comment faire') { if (m[2]) o.steps.push(m[2]); }
-        else if (m[2]) o.infos.push([m[1], m[2]]);
-      } else o.notes.push(l.replace(/^[-•*]\s*/, ''));
+        else if (k === 'comment faire') { if (m[2]) (et ? et.steps : o.steps).push(m[2]); }
+        else { if (m[2]) o.infos.push([m[1], m[2]]); et = null; }
+      } else if (et && !et.o) et.steps.push(l.replace(/^[-•*]\s*/, ''));
+      else o.notes.push(l.replace(/^[-•*]\s*/, ''));
     }
-    if (!o.steps.length) { o.steps = o.notes; o.notes = []; }
+    if (!o.etapes.length) {
+      if (!o.steps.length) { o.steps = o.notes; o.notes = []; }
+      o.etapes = [{ t: '', steps: o.steps, o: o.ok }];
+    }
+    o.etapes.forEach((e: Any) => { if (!e.steps.length && e.o) e.steps = []; });
     return o;
   };
   const exoIcon = (t: string) => { const s = t.toLowerCase();
@@ -618,48 +659,75 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   function vExercices() {
     const L = exos(); if (!L.length) return '<p class="empty">Vos exercices apparaîtront ici au fil des séances.</p>';
     const on = L.filter((x) => x.debloque), off = L.filter((x) => !x.debloque);
-    return `<p class="muted rv" style="margin-top:0">Touchez un exercice pour le faire <b>pas à pas</b>. Les exercices verrouillés se débloquent une fois vus ensemble en séance.</p>
-      <div class="exg">${on.map((x) => { const p = parseExo(x.txt || ''); const n = practiced(x.id); return `<button class="exc rv" data-train="${esc(x.id)}">
-        ${n ? `<span class="pill ok cnt">🐾 ${n}×</span>` : ''}<span class="ex-ico">${exoIcon(x.titre)}</span><h3>${esc(x.titre)}</h3>${p.but ? `<span class="small muted">${esc(p.but.slice(0, 110))}${p.but.length > 110 ? '…' : ''}</span>` : ''}
-        <span class="go">${p.steps.length ? p.steps.length + ' étapes · ' : ''}Commencer →</span></button>`; }).join('')}
+    return `<p class="muted rv" style="margin-top:0">Touchez un exercice pour le faire <b>étape par étape</b> : refaites l’étape en cours aussi souvent qu’il le faut, et validez-la quand son objectif est atteint pour ouvrir la suivante. Finissez toujours sur une réussite. Les exercices verrouillés se débloquent une fois vus ensemble en séance.</p>
+      <div class="exg">${on.map((x) => { const p = parseExo(x.txt || ''); const n = practiced(x.id); const N = p.etapes.length; const v = Math.min(etapeV(x.id), N); const fini = v >= N;
+        return `<button class="exc rv${fini ? ' acquis' : ''}" data-train="${esc(x.id)}">
+        ${n ? `<span class="pill ok cnt">🐾 ${n}×</span>` : ''}<span class="ex-ico">${fini ? '🏆' : exoIcon(x.titre)}</span><h3>${esc(x.titre)}</h3>${p.but ? `<span class="small muted">${esc(p.but.slice(0, 110))}${p.but.length > 110 ? '…' : ''}</span>` : ''}
+        ${N > 1 ? `<span class="etbar" aria-label="${v} étape${v > 1 ? 's' : ''} validée${v > 1 ? 's' : ''} sur ${N}">${p.etapes.map((_: Any, k: number) => `<i class="${k < v ? 'on' : k === v ? 'cur' : ''}"></i>`).join('')}</span>` : ''}
+        <span class="go">${fini ? 'Acquis · revoir →' : N > 1 ? `Étape ${v + 1} sur ${N} · ${v ? 'Continuer' : 'Commencer'} →` : 'Commencer →'}</span></button>`; }).join('')}
       ${off.map((x) => `<div class="exc lock rv" data-locked="${esc(x.prevuSeance || '')}"><span class="ex-ico">🔒</span><h3>${esc(x.titre)}</h3><span class="go" style="color:var(--ink3)">Se débloque ${x.prevuSeance ? 'après la séance ' + esc(x.prevuSeance) : 'quand nous le verrons ensemble'}</span></div>`).join('')}</div>`;
   }
   // mode entraînement
   let TR: Any = null;
+  // slides d'une étape : présentation (avec le chemin des étapes), chaque consigne, puis l'objectif
+  const trSlides = (p: Any, e: number) => [{ k: 'intro' }, ...p.etapes[e].steps.map((s: string, i: number) => ({ k: 'step', i, s })), { k: 'goal' }];
   function openTrainer(id: string) {
     const x = exoById(id); if (!x || !x.debloque) return;
-    const p = parseExo(x.txt || '');
-    const slides: Any[] = [{ k: 'intro' }, ...p.steps.map((s: string, i: number) => ({ k: 'step', i, s })), { k: 'end' }];
-    TR = { x, p, slides, i: 0, dir: 1, last: document.activeElement };
+    const p = parseExo(x.txt || ''); const N = p.etapes.length;
+    const e = Math.min(etapeV(x.id), N - 1);
+    TR = { x, p, e, slides: trSlides(p, e), i: 0, dir: 1, last: document.activeElement, valide: false };
     drawTrainer(); $('#trainer').hidden = false; document.documentElement.style.overflow = 'hidden'; (window as Any).lenis?.stop();
     ($('#trainer .x') as HTMLElement)?.focus();
   }
+  function trEtape(e: number) { TR.e = e; TR.slides = trSlides(TR.p, e); TR.i = 1; TR.dir = 1; TR.valide = false; drawTrainer(); }
   function closeTrainer() { $('#trainer').hidden = true; document.documentElement.style.overflow = ''; (window as Any).lenis?.start(); TR?.last?.focus?.(); TR = null; if (tab === 'exercices' || tab === 'accueil') render(); }
   function drawTrainer() {
-    const { x, p, slides, i, dir } = TR; const sl = slides[i];
+    const { x, p, slides, i, dir, e } = TR; const sl = slides[i]; const N = p.etapes.length; const ET = p.etapes[e];
+    const v = Math.min(etapeV(x.id), N); const cur = e === v; const fini = v >= N;
     const doneToday = (practice()[x.id] || []).includes(todayISO());
+    const lab = (k: number) => N > 1 ? `Étape ${k + 1}${p.etapes[k].t ? ' — ' + p.etapes[k].t : ''}` : (p.etapes[k].t || x.titre);
     let body = '';
-    if (sl.k === 'intro') body = `<p class="kicker">Objectif</p>${p.but ? `<p class="goal">${esc(p.but)}</p>` : `<p class="goal">${esc(x.titre)}</p>`}
-      ${p.infos.map(([k, v]: string[]) => `<div class="info"><b>${esc(k)}</b>${esc(v)}</div>`).join('')}
-      ${p.notes.map((n: string) => `<p>${esc(n)}</p>`).join('')}
-      <p class="small muted">${p.steps.length} étape${p.steps.length > 1 ? 's' : ''} · touchez « Suivant » ou faites glisser.</p>`;
-    else if (sl.k === 'step') body = `<span class="sn">${sl.i + 1}</span><p class="st">${esc(sl.s)}</p>`;
-    else body = `${p.ok ? `<p class="kicker">On passe à la suite quand…</p><p class="goal">${esc(p.ok)}</p>` : '<p class="goal">Bravo, c’est terminé !</p>'}
+    if (sl.k === 'intro') body = `${p.but ? `<p class="kicker">But de l’exercice</p><p class="goal">${esc(p.but)}</p>` : ''}
+      ${N > 1 ? `<p class="kicker">Les étapes</p><div class="path">${p.etapes.map((t: Any, k: number) => { const st = k < v ? 'ok' : k === v ? 'cur' : 'lock';
+        return `<button class="pst ${st}${k === e ? ' sel' : ''}" data-et="${k}" ${st === 'lock' ? 'disabled' : ''}><span class="pn">${st === 'ok' ? '✓' : st === 'lock' ? '🔒' : k + 1}</span><span><b>${esc(t.t || 'Étape ' + (k + 1))}</b>${st === 'cur' ? '<small>À travailler maintenant</small>' : st === 'ok' ? '<small>Validée · revoir</small>' : '<small>S’ouvre quand la précédente est validée</small>'}</span></button>`; }).join('')}</div>` : ''}
+      ${p.infos.map(([k, val]: string[]) => `<div class="info"><b>${esc(k)}</b>${esc(val)}</div>`).join('')}
+      ${p.notes.map((n: string) => `<p>${esc(n)}</p>`).join('')}`;
+    else if (sl.k === 'step') body = `${N > 1 ? `<p class="kicker">${esc(lab(e))}</p>` : ''}<span class="sn">${sl.i + 1}</span><p class="st">${esc(sl.s)}</p>`;
+    else if (TR.valide) body = `<div class="cheer big"><img src="${OSLO.bravo}" alt=""><span><b>${fini ? 'Bravo, exercice acquis !' : `Bravo, étape ${e + 1} validée !`}</b><br>${fini ? 'Continuez de le faire de temps en temps pour l’entretenir.' : `L’étape ${e + 2} est ouverte : on reste sur une réussite, et on la commence à la prochaine séance d’entraînement.`}</span></div>`;
+    else body = `<p class="kicker">${N > 1 ? `Objectif de l’étape ${e + 1}` : 'Objectif'}</p><p class="goal">${esc(ET.o || 'Bravo, c’est terminé !')}</p>
+      ${cur ? `<p class="small muted">Refaites cette étape autant de fois qu’il le faut. Quand l’objectif est atteint, validez-la pour ouvrir ${e + 1 < N ? 'la suivante' : 'la fin de l’exercice'}.</p>` : `<p class="small muted">${e < v ? 'Étape déjà validée : vous pouvez la refaire quand vous voulez.' : ''}</p>`}
+      <p class="tip">🌟 Finissez toujours sur une réussite : si c’est difficile, revenez à quelque chose de plus facile qu’il réussit, récompensez, puis arrêtez.</p>
       <p class="small muted">Déjà fait ${practiced(x.id)} fois${practiced(x.id) ? ` · dernière fois le ${esc(fDate((practice()[x.id] || []).slice(-1)[0], { day: 'numeric', month: 'long' }))}` : ''}.</p>
       ${doneToday ? `<div class="cheer"><img src="${OSLO.bravo}" alt=""><span><b>Noté pour aujourd’hui !</b><br>Chaque petite séance compte. À demain ?</span></div>` : ''}`;
+    const goal = sl.k === 'goal';
     $('#trainer').innerHTML = `<div class="tr">
       <div class="tr-h"><div class="row"><h2 id="trTitle">${exoIcon(x.titre)} ${esc(x.titre)}</h2><button class="x" data-tr="close" aria-label="Fermer">×</button></div>
+        ${N > 1 ? `<div class="small muted">${fini ? '🏆 Exercice acquis' : `Étape ${v + 1} sur ${N}`}${e !== v && !fini && !TR.valide ? ` · vous revoyez l’étape ${e + 1}` : ''}</div>` : ''}
         <div class="prog">${slides.map((_: Any, k: number) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div></div>
       <div class="tr-b"><div class="slide ${dir < 0 ? 'back' : ''}">${body}</div></div>
       <div class="tr-f"><button class="btn ghost sm" data-tr="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← Précédent</button>
-        ${sl.k === 'end' ? `<button class="btn sage sm done-btn" data-tr="done" ${doneToday ? 'disabled' : ''}>${doneToday ? '✓ Fait aujourd’hui' : '🐾 Je l’ai fait aujourd’hui'}</button>` : `<button class="btn sage sm" data-tr="next">${i === 0 ? 'Commencer' : 'Suivant'} →</button>`}
+        ${goal && TR.valide ? (fini ? '<button class="btn sage sm" data-tr="close">Terminer</button>' : `<button class="btn sage sm" data-tr="nextet">Voir l’étape ${e + 2} →</button>`)
+          : goal ? `<span class="trbtns"><button class="btn ghost sm done-btn" data-tr="done" ${doneToday ? 'disabled' : ''}>${doneToday ? '✓ Fait aujourd’hui' : '🐾 Fait aujourd’hui'}</button>
+            ${cur && !fini ? `<button class="btn sage sm" data-tr="valid">✅ Objectif atteint</button>` : ''}</span>`
+          : `<button class="btn sage sm" data-tr="next">${i === 0 ? (N > 1 ? `Faire l’étape ${e + 1}` : 'Commencer') : 'Suivant'} →</button>`}
       </div></div>`;
   }
   function trStep(d: number) { if (!TR) return; const n = TR.i + d; if (n < 0 || n >= TR.slides.length) return; TR.i = n; TR.dir = d; drawTrainer(); }
   $('#trainer').addEventListener('click', (e) => {
     const t = e.target as HTMLElement; if (t.id === 'trainer') return closeTrainer();
     const a = t.closest<HTMLElement>('[data-tr]')?.dataset.tr;
-    if (a === 'close') closeTrainer(); if (a === 'next') trStep(1); if (a === 'prev') trStep(-1);
+    if (a === 'close') return closeTrainer(); if (a === 'next') trStep(1); if (a === 'prev') { if (TR?.valide) { TR.valide = false; drawTrainer(); } else trStep(-1); }
+    const et = t.closest<HTMLElement>('[data-et]'); if (et && TR) return trEtape(+et.dataset.et!);
+    if (a === 'nextet' && TR) return trEtape(Math.min(TR.e + 1, TR.p.etapes.length - 1));
+    if (a === 'valid' && TR) {
+      const b = t.closest('button')!;
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sûr ? Oui, valider l’étape'; return; }
+      const L = store.get('etapes'); const v = L[TR.x.id] || { v: 0, at: '', h: [] };
+      if (v.v === TR.e) { v.v = TR.e + 1; v.at = new Date().toISOString(); v.h = [...(v.h || []).slice(0, TR.e), todayISO()]; L[TR.x.id] = v; store.set('etapes', L); pushSuivi(); }
+      // valider, c'est aussi s'être entraîné aujourd'hui
+      const P = practice(); const D = P[TR.x.id] || []; if (!D.includes(todayISO())) { D.push(todayISO()); P[TR.x.id] = D.slice(-200); store.set('pratique', P); pushSuivi(); }
+      TR.valide = true; burst(b); drawTrainer(); return;
+    }
     if (a === 'done' && TR) {
       const P = practice(); const L = P[TR.x.id] || []; if (!L.includes(todayISO())) L.push(todayISO()); P[TR.x.id] = L.slice(-200); store.set('pratique', P); pushSuivi();
       burst(t.closest('button')!); drawTrainer();

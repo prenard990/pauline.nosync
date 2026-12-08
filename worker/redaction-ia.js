@@ -79,21 +79,24 @@ Format de chaque partie (l'application met en forme les lignes « Titre : texte 
 - forces_cr : un seul paragraphe sans titre, 3 à 5 phrases, sur les atouts du chien puis la relation et l'implication du propriétaire, pour encourager.
 - analyse_cr : une ligne par problème retenu, avec un titre qui décrit sans juger (« Une marche en laisse à construire : … », « Des réactions envers certains chiens : … », « Un rappel parfois peu fiable : … »). Chaque explication fait 5 à 10 phrases : ce que fait le chien et quand, ce que montre sa posture (entre parenthèses : queue, oreilles, poils, babines), ce qui déclenche ou fait basculer la situation, mon avis (« Selon moi, … »), ce que cela implique pour le travail (« Le travail devra donc se faire à une distance où… »), puis ce qui peut l'expliquer. Ensuite, si utile : « En parallèle : … » pour un point secondaire (frustration, patience) et son lien avec le reste ; « Ce qui y contribue : … » (passé du chien, mode de vie, réactions des maîtres présentées sans reproche, dites une seule fois) ; « Ce que vous faites déjà bien : … ».
 - objectifs : 4 lignes au plus, « Titre court : une phrase concrète », par ordre de priorité.
-- therapie : une première ligne « Principe : … » (la règle commune à tous les exercices), puis les exercices, chacun sous cette forme exacte, séparés par une ligne vide :
+- therapie : une première ligne « Principe : … » (la règle commune à tous les exercices), qui rappelle toujours aussi qu'on avance étape par étape (on passe à l'étape suivante seulement quand l'objectif de la précédente est atteint) et qu'on finit toujours un exercice, une séance ou une sortie sur une réussite, quitte à revenir à quelque chose de plus facile pour terminer. Puis les exercices, chacun sous cette forme exacte, séparés par une ligne vide :
   Exercice 1 — Nom de l'exercice
   But : …
-  Comment faire :
+  Étape 1 — Titre court de l'étape
   1. …
   2. …
+  Objectif : ce qu'on doit observer pour valider cette étape et passer à la suivante
+  Étape 2 — Titre court
+  1. …
+  Objectif : …
   Combien : …
-  On passe à la suite quand …
   À savoir : … (facultatif : une précaution importante)
-  Les étapes de « Comment faire » sont concrètes (distance, mot à dire, moment exact où récompenser) et reprennent ce que le propriétaire a décrit (« Vous l'avez décrit : avant de réagir, elle fixe l'autre chien. »).
+  Chaque exercice est découpé en 1 à 4 étapes progressives (de la plus facile à la plus difficile : à la maison puis dehors, de loin puis plus près, quelques secondes puis plus longtemps). Le client refait l'étape en cours aussi souvent qu'il le faut et la valide lui-même dans son espace quand l'objectif est atteint : l'objectif est donc concret et observable par le propriétaire (« il se tourne vers vous juste après avoir vu l'autre chien, 5 fois de suite »), jamais vague. L'objectif de la dernière étape correspond à l'exercice acquis. Un exercice qui ne se découpe pas (une routine, une précaution) n'a qu'une étape. Les consignes sont concrètes (distance, mot à dire, moment exact où récompenser) et reprennent ce que le propriétaire a décrit (« Vous l'avez décrit : avant de réagir, elle fixe l'autre chien. »).
 - semaine : ce qu'il faut faire dès réception du bilan, avant la première séance, en lignes « Balades : … », « Maison : … », « À éviter : … », « Matériel : … », « Mêmes règles pour tous : … » (seulement celles qui servent).
 - routine : ce qu'il faut faire à partir de la première séance et pendant toute la thérapie, en lignes « Après une réaction : … », « Exercices : … », « En parallèle : … », « Votre réaction : … » (seulement celles qui servent).
 - plan_seances : une ligne par séance, « Séance 1 : … », très courte (le nom des exercices abordés, « + reprise du premier exercice »), en reprenant le nombre de séances de la proposition ; la dernière peut être « Bilan et suite ».
-- criteres : seulement si le bilan est en version « bis » : une ligne par exercice, « Étape 1 — Nom de l'exercice : ce qu'on doit observer pour passer à la suite », puis une dernière ligne « Au quotidien : … » sur les progrès à noter entre les séances. Sinon, chaîne vide.
-- alternatives : les exercices de rechange, sous la même forme que dans « therapie » mais avec « Exercice — Nom de l'exercice » (sans numéro), puis une ligne « Pour : le problème ou l'axe qu'il travaille », puis But, Comment faire, Combien, On passe à la suite quand ; séparés par une ligne vide.
+- criteres : seulement si le bilan est en version « bis » : une ligne par exercice, « Étape 1 — Nom de l'exercice : ce qu'on doit observer quand l'exercice est acquis (l'objectif de sa dernière étape) », puis une dernière ligne « Au quotidien : … » sur les progrès à noter entre les séances. Sinon, chaîne vide.
+- alternatives : les exercices de rechange, sous la même forme que dans « therapie » mais avec « Exercice — Nom de l'exercice » (sans numéro), puis une ligne « Pour : le problème ou l'axe qu'il travaille », puis But, les étapes avec leur objectif, Combien ; séparés par une ligne vide.
 
 Comment Pauline analyse :
 - « Ma conclusion » est le fil de l'analyse : chacune de ses idées se retrouve, reformulée en « vous » et étayée par les réponses du bilan (posture, distance, déclencheurs, ce qui se passe bien, ce que font les maîtres).

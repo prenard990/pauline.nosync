@@ -55,7 +55,7 @@ Comment choisir les exercices et les solutions :
 - Ne fais jamais d'un aménagement une condition obligatoire (barrière, caisse, parc) : propose-le avec une solution de rechange si la place manque (porte entrouverte et bloquée, harnais et laisse tenue en main ou attachée près de son tapis sous surveillance, une personne par chien).
 - Entre 4 et 7 exercices en tout, pas plus : le propriétaire a peu de temps chaque jour.
 - Un exercice ne reprend jamais ce qu'un autre fait déjà. Si deux exercices reposent sur le même principe (par exemple associer à du bon l'attention donnée à l'autre chien), réunis-les en un seul, avec leurs étapes à la suite, plutôt que d'en faire deux. Vérifie-le avant de rendre le plan, exercices de rechange compris.
-- Propose en plus, dans « alternatives », 3 à 5 exercices de rechange que Pauline pourra ajouter au plan ou mettre à la place d'un autre : d'autres façons de travailler les mêmes priorités, ou un problème secondaire. Ils ne répètent pas les exercices du plan.
+- Propose en plus, dans « alternatives », 3 exercices de rechange, pas plus, que Pauline pourra ajouter au plan ou mettre à la place d'un autre : d'autres façons de travailler les mêmes priorités, ou un problème secondaire. Ils ne répètent pas les exercices du plan.
 - parfois des consignes personnelles de Pauline : suis-les.
 
 Comment écrire :

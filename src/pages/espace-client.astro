@@ -229,6 +229,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.pbc.sec) { background: #f7f5f0; border-style: dashed; }
   .ec :global(.pbh) { display: flex; gap: 16px; align-items: center; }
   .ec :global(.pbi) { width: 64px; height: 64px; flex: none; border-radius: 20px; display: grid; place-items: center; font-size: 2rem; background: radial-gradient(circle at 30% 25%, #fff, var(--sage-l)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .04); }
+  .ec :global(.pbi) { position: relative; }
+  .ec :global(.pbk) { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--sage); color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--white); }
   .ec :global(.pbc.in .pbi) { animation: pop .6s var(--ease) var(--d, 0ms) both; }
   .ec :global(.pbn) { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); }
   .ec :global(.pbh h4) { font-family: var(--display); font-size: 1.15rem; line-height: 1.25; margin: 2px 0 0; }
@@ -625,7 +627,9 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   ];
   function facettes(v: string) {
     const out: Record<string, string[]> = { passe: [], corps: [], pourquoi: [], avis: [], travail: [] };
-    phrases(v).forEach((p, i) => { const f = i === 0 ? null : FACETS.find(([, , , re]) => re.test(p)); out[f ? f[0] : 'passe'].push(p); });
+    let prev = 'passe';
+    phrases(v).forEach((p, i) => { const f = i === 0 ? null : FACETS.find(([, , , re]) => re.test(p));
+      const k = f ? f[0] : ['pourquoi', 'avis', 'travail'].includes(prev) ? prev : 'passe'; out[k].push(p); prev = k; });
     return [['passe', '📍', 'Ce qui se passe'], ['corps', '🐶', 'Ce que montre son corps'], ['pourquoi', '🔍', 'Ce qui peut l’expliquer'], ['avis', '💡', 'Mon avis'], ['travail', '🎯', 'Pour le travail']]
       .map(([k, ico, lab]) => ({ k, ico, lab, txt: out[k].join(' ') })).filter((x) => x.txt);
   }
@@ -640,15 +644,15 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   }
   function anaHTML(txt: string) {
     const pbs: Any[] = [], para: Any[] = [], contrib: string[] = [], bien: string[] = [], autres: string[] = [];
-    lines(txt).forEach((x) => { const [t, v] = splitLab(x);
+    lines(txt).forEach((x) => { const m = x.replace(/^[-•*]\s*/, '').match(/^([^:]{2,170}?)\s*:\s+(.+)$/); const [t, v] = m ? [m[1], m[2]] : ['', x.replace(/^[-•*]\s*/, '')];
       if (/^ce qui (y )?contribu/i.test(t)) contrib.push(v);
       else if (/^ce que vous faites (déjà )?bien/i.test(t)) bien.push(v);
       else if (/^en parallèle/i.test(t)) para.push({ t: 'En parallèle', v });
       else if (t) pbs.push({ t, v });
-      else autres.push(v); });
+      else pbs.push({ t: '', v }); });
     const card = (p: Any, i: number, sec = false) => { const F = facettes(p.v); const id = 'pb' + i;
       return `<article class="pbc rv${sec ? ' sec' : ''}" style="--d:${i * 80}ms">
-        <div class="pbh"><span class="pbi" aria-hidden="true">${sec ? '🔗' : pbIco(p.t, p.v)}</span><div><span class="pbn">${sec ? 'En parallèle' : `Problème ${i + 1}`}</span><h4>${esc(sec ? 'Un point à travailler à côté' : p.t)}</h4></div></div>
+        <div class="pbh"><span class="pbi" aria-hidden="true">${sec ? '🔗' : pbIco(p.t, p.v)}${sec ? '' : `<span class="pbk">${i + 1}</span>`}</span><div>${sec ? '<span class="pbn">En parallèle</span>' : ''}${sec ? '<h4>Un point à travailler à côté</h4>' : p.t ? `<h4>${esc(p.t)}</h4>` : ''}</div></div>
         ${F.length > 1 ? `<div class="pbt" role="tablist">${F.map((x, k) => `<button role="tab" data-pbf="${id}-${k}" aria-selected="${k === 0}">${x.ico} ${esc(x.lab)}</button>`).join('')}</div>` : ''}
         ${F.map((x, k) => `<div class="pbf" id="${id}-${k}" ${k ? 'hidden' : ''}>${F.length < 2 ? '' : `<span class="pbl">${x.ico} ${esc(x.lab)}</span>`}<p>${esc(x.txt)}</p></div>`).join('')}
       </article>`; };

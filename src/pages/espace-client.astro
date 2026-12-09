@@ -144,12 +144,31 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
 
   /* accueil */
   .ec :global(.hero) { display: grid; gap: 20px; align-items: center; background: linear-gradient(135deg, var(--sage-l), #f3f1e8 70%); border: 1px solid #d5e0d5; border-radius: var(--r-lg); padding: clamp(20px, 4vw, 34px); margin-bottom: 18px; position: relative; overflow: hidden; }
-  @media (min-width: 760px) { .ec :global(.hero) { grid-template-columns: auto 1fr auto; } }
+  .ec :global(.hero) { grid-template-columns: auto 1fr; gap: 14px; }
+  .ec :global(.hero .count) { grid-column: 1 / -1; }
+  @media (max-width: 759px) { .ec :global(.hero .hero-oslo) { width: 76px; height: 76px; align-self: start; } }
+  @media (min-width: 760px) { .ec :global(.hero) { grid-template-columns: auto 1fr auto; gap: 20px; } .ec :global(.hero .count) { grid-column: auto; } }
   .ec :global(.hero-oslo) { width: 108px; height: 108px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--white); animation: bob 3.4s ease-in-out infinite; cursor: pointer; }
   .ec :global(.bubble) { background: var(--white); border-radius: 18px 18px 18px 4px; padding: 14px 18px; box-shadow: var(--shadow); max-width: 520px; position: relative; animation: pop .6s var(--ease) .2s both; }
   .ec :global(.bubble b) { font-family: var(--display); }
   .ec :global(.count) { text-align: center; }
   .ec :global(.count .n) { font-family: var(--display); font-size: clamp(2.6rem, 7vw, 3.6rem); line-height: 1; color: var(--sage-d); display: block; }
+  .ec :global(.jour) { background: linear-gradient(160deg, #fff8ec, var(--white) 70%); border: 1px solid #ecdcb8; border-radius: var(--r-lg); padding: clamp(18px, 4vw, 28px); box-shadow: var(--shadow); }
+  .ec :global(.jour .kicker) { color: var(--clay); }
+  .ec :global(.today-in) { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 14px; }
+  .ec :global(.today-in h3) { margin: 0; font-family: var(--display); font-size: 1.3rem; line-height: 1.2; }
+  .ec :global(.today-ico) { flex: none; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 1.8rem; background: var(--sage-l); animation: bob 3.4s ease-in-out infinite; }
+  .ec :global(.today-ok) { margin: 0 0 12px; color: var(--sage-d); font-weight: 600; }
+  .ec :global(.jour .btn) { width: 100%; justify-content: center; }
+  @media (min-width: 760px) { .ec :global(.jour .btn) { width: auto; } }
+  .ec :global(.tiles) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+  @media (min-width: 760px) { .ec :global(.tiles) { grid-template-columns: repeat(4, 1fr); } }
+  .ec :global(.tile) { display: grid; gap: 4px; justify-items: start; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; font: inherit; color: inherit; cursor: pointer; }
+  @media (max-width: 759px) { .ec :global(.tile:last-child:nth-child(odd)) { grid-column: 1 / -1; } }
+  .ec :global(.tile-i) { font-size: 1.6rem; margin-bottom: 4px; }
+  .ec :global(.tile b) { font-family: var(--display); font-size: 1.05rem; }
+  .ec :global(.tile small) { color: var(--ink3); }
+  .ec :global(.contact) { background: linear-gradient(160deg, var(--sage-l), var(--white) 75%); }
   .ec :global(.ring) { display: flex; gap: 16px; align-items: center; }
   .ec :global(.ring svg) { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
   .ec :global(.ring circle) { fill: none; stroke-width: 9; }
@@ -516,7 +535,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     if (!session()) return showLogin();
     try { E = await api(''); } catch (e: Any) { if (e.message !== 'session') $('#wait').textContent = 'Impossible de charger votre espace pour le moment : vérifiez votre connexion et rechargez la page.'; return; }
     $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = false;
-    $('#hello').innerHTML = `Bonjour${E.prenom ? ' ' + esc(E.prenom) : ''}, <em>et ${esc(E.chien || 'votre chien')}</em>`;
+    $('#hello').innerHTML = `${new Date().getHours() >= 18 || new Date().getHours() < 5 ? 'Bonsoir' : 'Bonjour'}${E.prenom ? ' ' + esc(E.prenom) : ''}, <em>et ${esc(E.chien || 'votre chien')}</em>`;
     mergeSuivi();
     const t = location.hash.slice(1); if (['accueil', 'bilan', 'seances', 'exercices', 'reserver'].includes(t)) tab = t;
     render();
@@ -592,49 +611,58 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   }
   function vAccueil() {
     const next = prochaines()[0]; const last = faites().find((s) => s.partage);
-    const X = exos(); const unlocked = X.filter((x) => x.debloque).length;
+    const X = exos(); const on = X.filter((x) => x.debloque);
     const S = seances().filter((s) => s.statut !== 'annulee'); const done = S.filter((s) => s.statut === 'faite').length;
     const pend = E.demandes || [];
     const [mood, say] = osloSays();
     const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return isoDay(d); });
-    const P = practiceDays(); const week = days.filter((d) => P.has(d)).length;
+    const P = practiceDays(); const week = days.filter((d) => P.has(d)).length; const todayDone = P.has(todayISO());
+    const pro = esc(E.pro?.nom?.split(' ')[0] || 'Pauline');
     const steps = [{ l: 'Bilan', s: E.bilan ? fDate(E.bilan.date, { day: 'numeric', month: 'short' }) : '', st: 'done', go: E.bilan ? 'bilan' : 'seances' },
       ...sorted().filter((s) => s.statut !== 'annulee').map((s) => ({ n: s.n, l: `Séance ${s.n}`, s: s.date ? fDate(s.date, { day: 'numeric', month: 'short' }) : 'date à venir', st: s.statut === 'faite' ? 'done' : s === next ? 'cur' : '', go: 'seances' }))];
+    // l'exercice du jour : le premier débloqué qui n'est pas encore acquis (sinon le premier débloqué, à revoir)
+    const etat = (x: Any) => { const p = parseExo(x.txt || ''); const N = p.etapes.length; const v = Math.min(etapeV(x.id), N); return { x, p, N, v, fini: N > 0 && v >= N }; };
+    const L = on.map(etat); const jour = L.find((e) => !e.fini) || L[0];
+    const acquis = L.filter((e) => e.fini).length;
+    const et = jour && jour.N && !jour.fini ? jour.p.etapes[jour.v] : null;
+    const jourHTML = jour ? `<div class="jour rv">
+        <p class="kicker">🐾 Aujourd’hui avec ${esc(E.chien)}</p>
+        <div class="today-in"><span class="today-ico">${jour.fini ? '🏆' : exoIcon(jour.x.titre)}</span><div>
+          <h3>${esc(jour.x.titre)}</h3>
+          ${et ? `<p class="small" style="margin:2px 0 0"><b>Étape ${jour.v + 1} sur ${jour.N}</b> · ${esc(et.t)}</p>${et.o ? `<p class="small muted" style="margin:4px 0 0">🎯 ${esc(et.o)}</p>` : ''}` : `<p class="small muted" style="margin:2px 0 0">Acquis ! Un petit rappel de temps en temps pour l’entretenir.</p>`}
+        </div></div>
+        ${todayDone ? '<p class="today-ok">✓ Entraînement fait aujourd’hui : bravo à vous deux !</p>' : ''}
+        <button class="btn" data-train="${esc(jour.x.id)}">${todayDone ? 'Refaire une petite séance' : 'Commencer (5 minutes)'} →</button>
+      </div>` : `<div class="jour rv"><p class="kicker">🐾 Bientôt</p><p style="margin:0">Votre premier exercice apparaîtra ici après notre première séance ensemble. En attendant, prenez le temps de lire votre bilan.</p>${E.bilan ? '<button class="btn" data-go="bilan" style="margin-top:14px">Lire mon bilan →</button>' : ''}</div>`;
+    const tiles = [
+      E.bilan && { go: 'bilan', i: '📋', t: 'Mon bilan', s: 'Ce que j’ai observé et le plan' },
+      X.length && { go: 'exercices', i: '🐾', t: 'Mes exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
+      { go: 'seances', i: '📅', t: 'Mes séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
+      E.reservation && { go: 'reserver', i: '🗓️', t: 'Réserver', s: 'Choisir un créneau' },
+    ].filter(Boolean) as Any[];
     return `<div class="hero rv">
         <img class="hero-oslo" src="${OSLO[mood] || OSLO.heureux}" alt="Oslo" data-woof>
         <div class="bubble">${say}</div>
         ${next ? `<div class="count"><span class="n" data-count="${daysTo(next.date)}">${daysTo(next.date)}</span><span class="small muted">${daysTo(next.date) === 0 ? 'c’est aujourd’hui !' : daysTo(next.date) === 1 ? 'jour avant la séance' : 'jours avant la séance'}</span></div>` : ''}
       </div>
-      <div class="grid g3">
-        <div class="box lift rv"><p class="kicker">Prochaine séance</p>
-          ${next ? `<p class="big">${esc(fDate(next.date))}</p><p class="muted" style="margin:0 0 10px">${lieuTxt(next)}</p>${next.objet ? `<p style="margin:0 0 10px">${esc(next.objet)}</p>` : ''}<button class="link" data-ics="${esc(next.n)}">Ajouter à mon agenda</button>`
-          : `<p class="empty">Aucune séance prévue.</p>${E.reservation ? `<p style="margin:10px 0 0"><button class="link" data-go="reserver">Réserver une séance</button></p>` : ''}`}
-          ${pend.length ? `<p class="small" style="margin:12px 0 0"><span class="pill wait">En attente</span> ${pend.map((r: Any) => esc(fDate(r.start, { day: 'numeric', month: 'long' }) + ' à ' + fTime(r.start))).join(', ')}</p>` : ''}
-        </div>
-        <div class="box lift rv"><p class="kicker">Exercices débloqués</p>
-          <div class="ring">${ring(unlocked, X.length)}<div><span class="ring-n"><span data-count="${unlocked}">${unlocked}</span> / ${X.length}</span><p class="small muted" style="margin:4px 0 8px">débloqués au fil des séances</p>${X.length ? '<button class="link" data-go="exercices">M’entraîner</button>' : ''}</div></div>
-        </div>
-        <div class="box lift rv"><p class="kicker">Séances</p>
-          <div class="ring">${ring(done, S.length, 'clay')}<div><span class="ring-n"><span data-count="${done}">${done}</span> / ${S.length}</span><p class="small muted" style="margin:4px 0 8px">séance${done > 1 ? 's' : ''} faite${done > 1 ? 's' : ''}</p>${S.length ? '<button class="link" data-go="seances">Voir le détail</button>' : ''}</div></div>
-        </div>
-      </div>
-      ${(() => { const fi = (E.bilan?.sections || []).findIndex((s: Any) => s.k === 'forces'); if (fi < 0) return '';
-        const txt = lines(E.bilan.sections[fi].txt).join(' ');
-        const extrait = txt.length > 230 ? txt.slice(0, txt.lastIndexOf(' ', 220)) + '…' : txt;
-        return `<div class="box rv fbox" style="margin-top:18px"><p class="kicker">🌟 Ce qui va déjà bien</p><p class="fquote">${esc(extrait)}</p>
-          <p style="margin:12px 0 0"><button class="link" data-goch="${fi}">Lire la suite</button></p></div>`; })()}
+      ${jourHTML}
+      <div class="tiles">${tiles.map((t) => `<button class="tile lift rv" data-go="${t.go}"><span class="tile-i">${t.i}</span><b>${t.t}</b><small>${esc(t.s)}</small></button>`).join('')}</div>
+      ${next || pend.length ? `<div class="box lift rv" style="margin-top:18px"><p class="kicker">Prochaine séance</p>
+          ${next ? `<p class="big">${esc(fDate(next.date))}</p><p class="muted" style="margin:0 0 10px">${lieuTxt(next)}</p>${next.objet ? `<p style="margin:0 0 10px">${esc(next.objet)}</p>` : ''}<button class="link" data-ics="${esc(next.n)}">Ajouter à mon agenda</button>` : ''}
+          ${pend.length ? `<p class="small" style="margin:${next ? 12 : 0}px 0 0"><span class="pill wait">En attente</span> ${pend.map((r: Any) => esc(fDate(r.start, { day: 'numeric', month: 'long' }) + ' à ' + fTime(r.start))).join(', ')}</p>` : ''}
+        </div>` : ''}
       ${steps.length > 1 ? `<div class="box rv" style="margin-top:18px"><p class="kicker">Notre parcours</p><div class="trail">${steps.map((s, i) => `<button class="step ${s.st}" data-go="${s.go}"><span class="dot">${s.st === 'done' ? '✓' : i === 0 ? '★' : esc(s.n)}</span><span>${esc(s.l)}<br><small>${esc(s.s)}</small></span></button>`).join('')}</div></div>` : ''}
       <div class="grid g2" style="margin-top:18px">
-        <div class="box rv"><p class="kicker">Mes entraînements cette semaine</p>
+        ${on.length ? `<div class="box rv"><p class="kicker">Mes entraînements cette semaine</p>
           <p class="big"><span data-count="${week}">${week}</span> jour${week > 1 ? 's' : ''} sur 7</p>
           <div class="week">${days.map((d) => `<span class="${d === todayISO() ? 'today' : ''}"><i class="${P.has(d) ? 'on' : ''}"></i>${dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>`).join('')}</div>
-          <p class="small muted" style="margin:6px 0 0">Ouvrez un exercice et appuyez sur « Je l’ai fait aujourd’hui » : la journée se colore. ${esc(E.pro?.nom?.split(' ')[0] || 'Votre éducatrice')} voit vos entraînements pour adapter les séances.</p>
-        </div>
+          <p class="small muted" style="margin:6px 0 0">Chaque « Je l’ai fait aujourd’hui » colore la journée. ${pro} voit vos entraînements pour adapter les séances.</p>
+        </div>` : ''}
         ${last ? `<div class="box rv"><p class="kicker">Dernier compte rendu</p>
           <p class="big">Séance ${esc(last.n)} · ${esc(fDate(last.date, { day: 'numeric', month: 'long' }))}</p><p class="txt muted">${esc(String(last.compteRendu || '').slice(0, 220))}${String(last.compteRendu || '').length > 220 ? '…' : ''}</p><button class="link" data-go="seances">Lire la suite</button>
         </div>` : ''}
-        <div class="box rv"><p class="kicker">Contactez-moi</p>
-          <p class="txt" style="margin:0 0 14px">Une question, un doute ou une petite victoire à partager ? Réservez un appel de suivi avec moi.</p>
+        <div class="box rv contact"><p class="kicker">Je reste à vos côtés</p>
+          <p class="txt" style="margin:0 0 14px">Une question, un doute ou une petite victoire à partager ? Je suis là, n’hésitez pas.</p>
           ${SUIVI ? `<a class="btn" href="${esc(SUIVI)}" target="_blank" rel="noopener">📞 Réserver un appel de suivi</a>` : ''}
           <p class="small muted" style="margin:14px 0 0">${E.pro?.email ? `✉ <a href="mailto:${esc(E.pro.email)}">${esc(E.pro.email)}</a>` : ''}${E.pro?.tel ? ` · ☎ <a href="tel:${esc(String(E.pro.tel).replace(/\s/g, ''))}">${esc(E.pro.tel)}</a>` : ''}</p>
         </div>

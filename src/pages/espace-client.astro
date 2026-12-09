@@ -767,7 +767,20 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     // une ligne sans thème rejoint le thème précédent (« Si nécessaire, masquez la baie vitrée… » va avec « Maison »)
     const G: Any[] = []; L.forEach((x, i) => { const [t, v] = labLine(x); if (t || !G.length) G.push({ t: t || 'À mettre en place', items: [] }); G[G.length - 1].items.push({ i, v }); });
     const n = L.filter((_, i) => st[key + i]).length;
-    const chips = (v: string) => { const P = v.replace(/\.$/, '').split(/,\s+|\s+et\s+(?=(?:un|une|des|du|de la|le|la|les)\b)/).map((x) => x.trim()).filter(Boolean);
+    // matériel en étiquettes : jamais de coupure dans une parenthèse (« fromage, saucisse »),
+    // et « … et si vous le souhaitez, un sifflet » devient « Un sifflet (si vous le souhaitez) »
+    const OPT = /\s*(?:\bet\s+)?,?\s*\b(si vous le souhaitez|si besoin|si possible|si vous voulez|éventuellement)\s*,?\s*$/i;
+    const coupe = (v: string) => { const out: string[] = []; let cur = '', dep = 0;
+      for (let i = 0; i < v.length; i++) { const c = v[i]; if (c === '(') dep++; if (c === ')') dep = Math.max(0, dep - 1);
+        if (!dep && c === ',') { out.push(cur); cur = ''; continue; }
+        const m = dep ? null : /^\s+et\s+(?=(?:un|une|des|du|de la|le|la|les)\b)/i.exec(v.slice(i)); if (m) { out.push(cur); cur = ''; i += m[0].length - 1; continue; }
+        cur += c; }
+      out.push(cur); const P: string[] = []; let opt = '';
+      for (let x of out.map((y) => y.trim()).filter(Boolean)) { const m = x.match(OPT); if (m) { x = x.replace(OPT, '').trim(); opt = m[1]; if (x) P.push(x); continue; }
+        const d = x.match(/^(si vous le souhaitez|si besoin|si possible|si vous voulez|éventuellement)\s*,?\s+(.+)$/i); if (d) { x = d[2]; opt = d[1]; }
+        P.push(opt ? `${x} (${opt.toLowerCase()})` : x); opt = ''; }
+      return P; };
+    const chips = (v: string) => { const P = coupe(v.replace(/\.$/, ''));
       return P.length >= 2 && P.every((x) => x.length <= 70) ? `<span class="chips">${P.map((x) => `<span class="chip">${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span>`).join('')}</span>` : esc(v); };
     const R = lines(t1).map((x) => { const [t, v] = labLine(x); return { t, v }; }).filter((x) => !/^exercices?$/i.test(x.t));
     return `<div class="lab" style="margin:0 0 8px">À mettre en place dès maintenant</div>

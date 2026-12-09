@@ -26,7 +26,6 @@ const CHAMPS = {
   routine: 'Plan d’action à partir de la première séance',
   plan_seances: 'Déroulé des séances',
   criteres: 'Objectifs progressifs et critères de suivi',
-  alternatives: 'Exercices de rechange, au choix de Pauline (pas dans le plan)',
 };
 
 const SCHEMA = {
@@ -54,8 +53,7 @@ Comment choisir les exercices et les solutions :
 - Quand le conflit est ciblé, le contre-conditionnement passe avant la distance : l'autre chien, son approche des ressources ou des personnes, l'attention qu'il reçoit doivent annoncer quelque chose de bon pour le chien (une friandise donnée à ce moment-là, par une personne pendant qu'une autre s'occupe de l'autre chien). La distance n'est qu'un réglage pour que le chien reste assez calme pour prendre la friandise.
 - Ne fais jamais d'un aménagement une condition obligatoire (barrière, caisse, parc) : propose-le avec une solution de rechange si la place manque (porte entrouverte et bloquée, harnais et laisse tenue en main ou attachée près de son tapis sous surveillance, une personne par chien).
 - Entre 4 et 7 exercices en tout, pas plus : le propriétaire a peu de temps chaque jour.
-- Un exercice ne reprend jamais ce qu'un autre fait déjà. Si deux exercices reposent sur le même principe (par exemple associer à du bon l'attention donnée à l'autre chien), réunis-les en un seul, avec leurs étapes à la suite, plutôt que d'en faire deux. Vérifie-le avant de rendre le plan, exercices de rechange compris.
-- Propose en plus, dans « alternatives », 3 exercices de rechange, pas plus, que Pauline pourra ajouter au plan ou mettre à la place d'un autre : d'autres façons de travailler les mêmes priorités, ou un problème secondaire. Ils ne répètent pas les exercices du plan.
+- Un exercice ne reprend jamais ce qu'un autre fait déjà. Si deux exercices reposent sur le même principe (par exemple associer à du bon l'attention donnée à l'autre chien), réunis-les en un seul, avec leurs étapes à la suite, plutôt que d'en faire deux. Vérifie-le avant de rendre le plan.
 - parfois des consignes personnelles de Pauline : suis-les.
 
 Comment écrire :
@@ -97,7 +95,6 @@ Format de chaque partie (l'application met en forme les lignes « Titre : texte 
 - routine : les habitudes à garder à partir de la première séance et pendant toute la thérapie, qui ne sont pas des exercices, en lignes courtes « Après une réaction : … », « Votre réaction : … », « En parallèle : … » (seulement celles qui servent, 1 à 2 phrases chacune). Pas de ligne « Exercices » : les exercices ont déjà leur partie, ne les rappelle pas ici.
 - plan_seances : une ligne par séance, « Séance 1 : … », très courte (le nom des exercices abordés, « + reprise du premier exercice »), en reprenant le nombre de séances de la proposition ; la dernière peut être « Bilan et suite ».
 - criteres : seulement si le bilan est en version « bis » : une ligne par exercice, « Étape 1 — Nom de l'exercice : ce qu'on doit observer quand l'exercice est acquis (l'objectif de sa dernière étape) », puis une dernière ligne « Au quotidien : … » sur les progrès à noter entre les séances. Sinon, chaîne vide.
-- alternatives : les exercices de rechange, sous la même forme que dans « therapie » mais avec « Exercice — Nom de l'exercice » (sans numéro), puis une ligne « Pour : le problème ou l'axe qu'il travaille », puis But, les étapes avec leur objectif, Combien ; séparés par une ligne vide.
 
 Comment Pauline analyse :
 - « Ma conclusion » est le fil de l'analyse : chacune de ses idées se retrouve, reformulée en « vous » et étayée par les réponses du bilan (posture, distance, déclencheurs, ce qui se passe bien, ce que font les maîtres).

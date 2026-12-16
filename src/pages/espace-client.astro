@@ -592,7 +592,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     $$('.tabs button').forEach((b) => {
       b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       if (b.dataset.tab === 'bilan') b.hidden = !E.bilan;
-      if (b.dataset.tab === 'plan') b.hidden = !(E.bilan?.sections || []).some((x: Any) => PLAN_RE.test(x.t));
+      if (b.dataset.tab === 'plan') b.hidden = !parties(true).length;
       if (b.dataset.tab === 'reserver') b.hidden = !E.reservation;
     });
     const on = $(`.tabs [data-tab="${tab}"]`), ink = $('.tabs .ink');
@@ -639,7 +639,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       </div>` : `<div class="jour rv"><p class="kicker">🐾 Bientôt</p><p style="margin:0">Votre premier exercice apparaîtra ici après notre première séance ensemble. En attendant, prenez le temps de lire votre bilan.</p>${E.bilan ? '<button class="btn" data-go="bilan" style="margin-top:14px">Lire mon bilan →</button>' : ''}</div>`;
     const tiles = [
       E.bilan && { go: 'bilan', i: '📋', t: 'Mon bilan', s: 'Ce que j’ai observé et compris' },
-      E.bilan && (E.bilan.sections || []).some((x: Any) => PLAN_RE.test(x.t)) && { go: 'plan', i: '🗺️', t: 'Mon plan', s: 'Le déroulé et quoi mettre en place' },
+      E.bilan && parties(true).length && { go: 'plan', i: '🗺️', t: 'Mon plan', s: 'Le déroulé et quoi mettre en place' },
       X.length && { go: 'exercices', i: '🐾', t: 'Mes exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
       { go: 'seances', i: '📅', t: 'Mes séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
       E.reservation && { go: 'reserver', i: '🗓️', t: 'Réserver', s: 'Choisir un créneau' },
@@ -841,9 +841,11 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     return rest.length < 40 ? [v, ''] : [lead.trim(), rest];
   }
   // les parties du plan (déroulé, exercices, plan d'action, objectifs, et celles des anciens plans) ont leur onglet « Mon plan »
-  const PLAN_RE = /^(déroulé|la thérapie|plan d|objectifs progressifs|en résumé|dès maintenant|entre les|à éviter|matériel)/i;
+  const PLAN_RE = /^(déroulé|la thérapie|plan d|en résumé|dès maintenant|entre les|à éviter|matériel)/i;
+  // les objectifs progressifs et critères de suivi vont avec les exercices (onglet « Exercices »)
+  const CRIT_RE = /^objectifs progressifs/i;
   // chaque partie garde son numéro d'origine : les cases cochées par le client y restent attachées
-  const parties = (plan: boolean) => (E.bilan?.sections || []).map((s: Any, i: number) => ({ s, i })).filter(({ s }: Any) => PLAN_RE.test(s.t) === plan);
+  const parties = (plan: boolean) => (E.bilan?.sections || []).map((s: Any, i: number) => ({ s, i })).filter(({ s }: Any) => !CRIT_RE.test(s.t) && PLAN_RE.test(s.t) === plan);
   const chapitres = (L: Any[], label: string) => `<nav class="chap" aria-label="${label}">${L.map(({ s, i }: Any) => `<button data-chap="${i}">${icoFor(s.t)} ${esc(shortT(s.t))}</button>`).join('')}</nav>
       ${L.map(({ s, i }: Any) => `<section class="bsec" id="ch${i}"><h3 class="rv"><span class="ico">${icoFor(s.t)}</span>${esc(shortT(s.t))}</h3>${secHTML(s, i)}</section>`).join('')}`;
   function vBilan() {
@@ -891,6 +893,11 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
 
   // ---------- Exercices ----------
   function vExercices() {
+    const C = (E.bilan?.sections || []).map((s: Any, i: number) => ({ s, i })).find(({ s }: Any) => CRIT_RE.test(s.t));
+    const crit = C ? `<section class="bsec" id="ch${C.i}" style="margin-top:34px"><h3 class="rv"><span class="ico">🎯</span>Objectifs progressifs et critères de suivi</h3>${secHTML(C.s, C.i)}</section>` : '';
+    return vExos() + crit;
+  }
+  function vExos() {
     const L = exos(); if (!L.length) return '<p class="empty">Vos exercices apparaîtront ici au fil des séances.</p>';
     const on = L.filter((x) => x.debloque), off = L.filter((x) => !x.debloque);
     return `<p class="muted rv" style="margin-top:0">Touchez un exercice pour le faire <b>étape par étape</b> : refaites l’étape en cours aussi souvent qu’il le faut, et validez-la quand son objectif est atteint pour ouvrir la suivante. Finissez toujours sur une réussite. Les exercices verrouillés se débloquent une fois vus ensemble en séance.</p>

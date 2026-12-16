@@ -14,7 +14,7 @@ export const REGLES = {
   pas: 30,                      // un départ proposé toutes les 30 minutes
   route: 30,                    // trajet avant chaque service et chaque séance
   retard: 30,                   // retard possible à la fin d'un service
-  pause: 30,                    // pause après chaque rendez-vous
+  pause: 30,                    // pause après chaque séance (un service a déjà son retard possible)
   semaines: 4,                  // jusqu'où l'on peut réserver
   delai: 48,                    // au plus tard … heures avant
 };
@@ -72,12 +72,12 @@ export async function creneauxAuto(env, cfg, demandes = [], frais = false) {
     occupationGoogle(cfg, frais),
     env.DEMANDES.get('cfg:occupe', 'json'), env.DEMANDES.get('cfg:confirmes', 'json'),
   ]);
-  // chaque rendez-vous bloque [début − route, fin + retard + pause]
+  // service : [début − route, fin + retard] · séance : [début − route, fin + pause] · appel ou autre : sa durée
   const blocs = [];
   const jours = new Set();
   for (const e of ev) {
     if (e.j) { for (let d = enMin(e.d.slice(0, 10) + 'T00:00'); d < enMin(e.f); d += 1440) jours.add(deMin(d).slice(0, 10)); continue; }
-    const route = e.t === 's' ? R.route : 0, apres = (e.t === 's' ? R.retard : 0) + R.pause;
+    const route = e.t === 's' ? R.route : 0, apres = e.t === 's' ? R.retard : 0;
     blocs.push([enMin(e.d) - route, enMin(e.f) + apres]);
   }
   const seance = (start, duree) => { if (LOCAL.test(start)) blocs.push([enMin(start) - R.route, enMin(start) + (+duree || 60) + R.pause]); };

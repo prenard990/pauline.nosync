@@ -60,6 +60,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
           <button role="tab" data-tab="plan">Mon plan</button>
           <button role="tab" data-tab="seances">Séances</button>
           <button role="tab" data-tab="exercices">Exercices</button>
+          <button role="tab" data-tab="journal">Journal</button>
           <button role="tab" data-tab="reserver">Réserver</button>
           <span class="ink" aria-hidden="true"></span>
         </nav>
@@ -170,6 +171,49 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.tile b) { font-family: var(--display); font-size: 1.05rem; }
   .ec :global(.tile small) { color: var(--ink3); }
   .ec :global(.nextplan) { margin-top: 26px; background: linear-gradient(160deg, var(--sage-l), var(--white) 75%); }
+  /* journal de bord */
+  .ec :global(.jhero) { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+  .ec :global(.jhero img) { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 4px var(--white); animation: bob 3.4s ease-in-out infinite; }
+  .ec :global(.jhero h2) { margin: 0; }
+  .ec :global(.jc) { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(16px, 4vw, 24px); box-shadow: var(--shadow); }
+  .ec :global(.jc.mini) { margin-top: 14px; box-shadow: none; text-align: left; }
+  .ec :global(.moods) { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .ec :global(.mood) { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--white); font: inherit; font-size: .92rem; cursor: pointer; transition: transform .2s var(--ease), background .2s; }
+  .ec :global(.mood span) { font-size: 1.15rem; }
+  .ec :global(.mood:hover) { transform: translateY(-2px); }
+  .ec :global(.mood[aria-pressed=true]) { transform: scale(1.04); }
+  .ec :global(.mood.top[aria-pressed=true]) { background: #fff4d6; border-color: #e9c46a; }
+  .ec :global(.mood.ok[aria-pressed=true]) { background: var(--sage-l); border-color: var(--sage); }
+  .ec :global(.mood.dur[aria-pressed=true]) { background: #eef1f6; border-color: #9aa7bd; }
+  .ec :global(.jt) { width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; font: inherit; resize: vertical; background: #fcfbf8; }
+  .ec :global(.jt:focus), .ec :global(.jwho:focus) { outline: none; border-color: var(--sage); background: var(--white); }
+  .ec :global(.jrow) { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .ec :global(.jwho) { flex: 1 1 140px; min-width: 0; border: 1.5px solid var(--line); border-radius: 999px; padding: 9px 14px; font: inherit; font-size: .9rem; }
+  .ec :global(.jph) { display: inline-flex; align-items: center; gap: 4px; padding: 9px 14px; border-radius: 999px; border: 1.5px dashed var(--line); cursor: pointer; font-size: .9rem; }
+  .ec :global(.jph:hover) { border-color: var(--sage); }
+  .ec :global(.jthumbs) { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ec :global(.jthumbs:not(:empty)) { margin-top: 10px; }
+  .ec :global(.jth) { position: relative; }
+  .ec :global(.jth img) { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; display: block; animation: pop .4s var(--ease) both; }
+  .ec :global(.jth button) { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; cursor: pointer; line-height: 1; }
+  .ec :global(.jmsg) { margin: 8px 0 0; color: var(--clay); }
+  .ec :global(.jmsg:empty) { display: none; }
+  .ec :global(.jstats) { margin: 22px 0 4px; color: var(--ink2, var(--ink3)); }
+  .ec :global(.jdate) { margin: 22px 0 8px; font-family: var(--display); font-size: 1.05rem; text-transform: capitalize; }
+  .ec :global(.je) { display: flex; gap: 12px; align-items: flex-start; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--sage); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; position: relative; }
+  .ec :global(.je.top) { border-left-color: #e9c46a; background: linear-gradient(90deg, #fffaf0, var(--white) 40%); }
+  .ec :global(.je.dur) { border-left-color: #9aa7bd; }
+  .ec :global(.jm) { font-size: 1.5rem; line-height: 1; }
+  .ec :global(.jb) { flex: 1; min-width: 0; }
+  .ec :global(.jmeta) { font-size: .82rem; color: var(--ink3); }
+  .ec :global(.jmeta b) { color: var(--ink); }
+  .ec :global(.je p) { margin: 6px 0 0; white-space: pre-wrap; }
+  .ec :global(.jpics) { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ec :global(.jpic img) { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; cursor: zoom-in; background: var(--stone); display: block; }
+  .ec :global(.jdel) { border: 0; background: none; color: var(--ink3); cursor: pointer; font: inherit; font-size: 1.1rem; padding: 0 2px; }
+  .ec :global(.jdel.sure) { font-size: .8rem; color: var(--clay); font-weight: 600; }
+  :global(.jlb) { position: fixed; inset: 0; z-index: 200; background: rgba(20, 20, 18, .88); display: grid; place-items: center; padding: 20px; cursor: zoom-out; animation: pop .3s ease both; }
+  :global(.jlb img) { max-width: 100%; max-height: 100%; border-radius: 12px; }
   .ec :global(.contact) { background: linear-gradient(160deg, var(--sage-l), var(--white) 75%); }
   .ec :global(.ring) { display: flex; gap: 16px; align-items: center; }
   .ec :global(.ring svg) { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
@@ -539,7 +583,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = false;
     $('#hello').innerHTML = `${new Date().getHours() >= 18 || new Date().getHours() < 5 ? 'Bonsoir' : 'Bonjour'}${E.prenom ? ' ' + esc(E.prenom) : ''}, <em>et ${esc(E.chien || 'votre chien')}</em>`;
     mergeSuivi();
-    const t = location.hash.slice(1); if (['accueil', 'bilan', 'plan', 'seances', 'exercices', 'reserver'].includes(t)) tab = t;
+    const t = location.hash.slice(1); if (['accueil', 'bilan', 'plan', 'seances', 'exercices', 'journal', 'reserver'].includes(t)) tab = t;
     render();
   }
 
@@ -642,6 +686,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       E.bilan && parties(true).length && { go: 'plan', i: '🗺️', t: 'Mon plan', s: 'Le déroulé et quoi mettre en place' },
       X.length && { go: 'exercices', i: '🐾', t: 'Mes exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
       { go: 'seances', i: '📅', t: 'Mes séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
+      { go: 'journal', i: '📓', t: 'Mon journal', s: (E.journal || []).length ? `Dernière note : ${fDate((E.journal[0] || {}).day, { day: 'numeric', month: 'long' })}` : 'Réussites, jours difficiles' },
       E.reservation && { go: 'reserver', i: '🗓️', t: 'Réserver', s: 'Choisir un créneau' },
     ].filter(Boolean) as Any[];
     return `<div class="hero rv">
@@ -934,12 +979,12 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       ${p.infos.map(([k, val]: string[]) => `<div class="info"><b>${esc(k)}</b>${esc(val)}</div>`).join('')}
       ${p.notes.map((n: string) => `<p>${esc(n)}</p>`).join('')}`;
     else if (sl.k === 'step') body = `${N > 1 ? `<p class="kicker">${esc(lab(e))}</p>` : ''}<span class="sn">${sl.i + 1}</span><p class="st">${esc(sl.s)}</p>`;
-    else if (TR.valide) body = `<div class="cheer big"><img src="${OSLO.bravo}" alt=""><span><b>${fini ? 'Bravo, exercice acquis !' : `Bravo, étape ${e + 1} validée !`}</b><br>${fini ? 'Continuez de le faire de temps en temps pour l’entretenir.' : `L’étape ${e + 2} est ouverte : on reste sur une réussite, et on la commence à la prochaine séance d’entraînement.`}</span></div>`;
+    else if (TR.valide) body = `<div class="cheer big"><img src="${OSLO.bravo}" alt=""><span><b>${fini ? 'Bravo, exercice acquis !' : `Bravo, étape ${e + 1} validée !`}</b><br>${fini ? 'Continuez de le faire de temps en temps pour l’entretenir.' : `L’étape ${e + 2} est ouverte : on reste sur une réussite, et on la commence à la prochaine séance d’entraînement.`}</span></div>${noteApres(x)}`;
     else body = `<p class="kicker">${N > 1 ? `Objectif de l’étape ${e + 1}` : 'Objectif'}</p><p class="goal">${esc(ET.o || 'Bravo, c’est terminé !')}</p>
       ${cur ? `<p class="small muted">Refaites cette étape autant de fois qu’il le faut. Quand l’objectif est atteint, validez-la pour ouvrir ${e + 1 < N ? 'la suivante' : 'la fin de l’exercice'}.</p>` : `<p class="small muted">${e < v ? 'Étape déjà validée : vous pouvez la refaire quand vous voulez.' : ''}</p>`}
       <p class="tip">🌟 Finissez toujours sur une réussite : si c’est difficile, revenez à quelque chose de plus facile qu’il réussit, récompensez, puis arrêtez.</p>
       <p class="small muted">Déjà fait ${practiced(x.id)} fois${practiced(x.id) ? ` · dernière fois le ${esc(fDate((practice()[x.id] || []).slice(-1)[0], { day: 'numeric', month: 'long' }))}` : ''}.</p>
-      ${doneToday ? `<div class="cheer"><img src="${OSLO.bravo}" alt=""><span><b>Noté pour aujourd’hui !</b><br>Chaque petite séance compte. À demain ?</span></div>` : ''}`;
+      ${doneToday ? `<div class="cheer"><img src="${OSLO.bravo}" alt=""><span><b>Noté pour aujourd’hui !</b><br>Chaque petite séance compte. À demain ?</span></div>${noteApres(x)}` : ''}`;
     const goal = sl.k === 'goal';
     $('#trainer').innerHTML = `<div class="tr">
       <div class="tr-h"><div class="row"><h2 id="trTitle">${exoIcon(x.titre)} ${esc(x.titre)}</h2><button class="x" data-tr="close" aria-label="Fermer">×</button></div>
@@ -979,6 +1024,99 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   $('#trainer').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) trStep(dx < 0 ? 1 : -1); });
   addEventListener('keydown', (e) => { if (!TR) return; if (e.key === 'Escape') closeTrainer(); if (e.key === 'ArrowRight') trStep(1); if (e.key === 'ArrowLeft') trStep(-1); });
 
+  // ---------- Journal de bord ----------
+  // le foyer note les réussites, les jours plus compliqués, ce qui s'est passé (avec des photos s'il le veut) ;
+  // tous ceux qui ont le code le voient (garde alternée), et Pauline aussi pour préparer les séances
+  const MOODS: string[][] = [['top', '🌟', 'Une réussite'], ['ok', '🙂', 'Une journée ordinaire'], ['dur', '🌧️', 'Un moment difficile']];
+  const PH: Record<string, string> = { top: 'Ce qui a bien marché, ce qui vous a fait plaisir…', ok: 'Comment s’est passée la journée…', dur: 'Ce qui s’est passé : où, avec qui ou quoi, comment il a réagi, ce que vous avez fait…', '': 'Quelques mots, si vous voulez…' };
+  const quiEcrit = () => { try { return localStorage.getItem('ec-qui') || ''; } catch { return ''; } };
+  const PEND = new WeakMap<Element, string[]>();
+  function composer(x?: Any) {
+    return `<div class="jc${x ? ' mini' : ''} rv"${x ? ` data-jexo="${esc(x.id)}" data-jexot="${esc(x.titre)}"` : ''}>
+      <p class="kicker">${x ? '📝 Un mot sur cette séance ?' : '✍️ Comment ça s’est passé ?'}</p>
+      <div class="moods">${MOODS.map(([k, ico, l]) => `<button type="button" class="mood ${k}" data-mood="${k}" aria-pressed="false"><span>${ico}</span>${l}</button>`).join('')}</div>
+      <textarea class="jt" rows="${x ? 2 : 3}" maxlength="2000" placeholder="${PH['']}" aria-label="Votre note"></textarea>
+      <div class="jthumbs"></div>
+      <div class="jrow"><label class="jph">📷 Photo<input type="file" accept="image/*" multiple hidden></label><input class="jwho" maxlength="40" placeholder="Votre prénom (facultatif)" value="${esc(quiEcrit())}" aria-label="Votre prénom">
+        <button type="button" class="btn sm" data-jsave>${x ? 'Noter' : 'Ajouter au journal'}</button></div>
+      <p class="jmsg small" aria-live="polite"></p></div>`;
+  }
+  function noteApres(x: Any) {
+    const deja = (E.journal || []).some((j: Any) => j.exo === x.id && j.day === todayISO());
+    return deja ? '<p class="small muted" style="margin:10px 0 0">📓 Noté dans le journal aujourd’hui.</p>' : composer(x);
+  }
+  // photo réduite sur le téléphone avant l'envoi (1280 px au plus, JPEG)
+  const reduire = (f: File) => new Promise<string>((ok, ko) => { const img = new Image(); const u = URL.createObjectURL(f);
+    img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.78)); };
+    img.onerror = () => { URL.revokeObjectURL(u); ko(new Error('photo')); }; img.src = u; });
+  async function journalPhotos(t: HTMLElement) {
+    const inp = t as HTMLInputElement; if (inp.type !== 'file' || !inp.closest('.jc')) return;
+    const c = inp.closest('.jc')!; const L = PEND.get(c) || []; const msg = c.querySelector('.jmsg')!;
+    for (const f of [...(inp.files || [])]) { if (L.length >= 3) { msg.textContent = '3 photos au plus par note.'; break; } try { L.push(await reduire(f)); } catch { msg.textContent = 'Cette photo n’a pas pu être lue.'; } }
+    PEND.set(c, L); inp.value = '';
+    c.querySelector('.jthumbs')!.innerHTML = L.map((u, i) => `<span class="jth"><img src="${u}" alt=""><button type="button" data-jrm="${i}" aria-label="Retirer la photo">×</button></span>`).join('');
+  }
+  async function journalClick(t: HTMLElement): Promise<boolean> {
+    const c = t.closest<HTMLElement>('.jc');
+    const md = t.closest<HTMLElement>('[data-mood]');
+    if (md && c) { const on = md.getAttribute('aria-pressed') !== 'true'; c.querySelectorAll('[data-mood]').forEach((b) => b.setAttribute('aria-pressed', 'false')); md.setAttribute('aria-pressed', String(on));
+      (c.querySelector('.jt') as HTMLTextAreaElement).placeholder = PH[on ? md.dataset.mood! : '']; return true; }
+    const rm = t.closest<HTMLElement>('[data-jrm]');
+    if (rm && c) { const L = PEND.get(c) || []; L.splice(+rm.dataset.jrm!, 1); PEND.set(c, L); rm.parentElement!.remove(); c.querySelectorAll('[data-jrm]').forEach((b, i) => ((b as HTMLElement).dataset.jrm = String(i))); return true; }
+    if (t.closest('[data-jsave]') && c) {
+      const btn = t.closest('button')!; const msg = c.querySelector('.jmsg')!;
+      const mood = c.querySelector<HTMLElement>('[data-mood][aria-pressed=true]')?.dataset.mood || '';
+      const text = (c.querySelector('.jt') as HTMLTextAreaElement).value.trim(); const who = (c.querySelector('.jwho') as HTMLInputElement).value.trim();
+      const photos = PEND.get(c) || [];
+      if (!mood && !text && !photos.length) { msg.textContent = 'Choisissez comment ça s’est passé, écrivez quelques mots ou ajoutez une photo.'; return true; }
+      btn.disabled = true; btn.textContent = 'Envoi…'; msg.textContent = '';
+      try {
+        const r = await api('/journal', { method: 'POST', body: JSON.stringify({ mood, text, who, photos, day: todayISO(), exo: c.dataset.jexo || '', exoT: c.dataset.jexot || '' }) });
+        E.journal = r.journal; try { localStorage.setItem('ec-qui', who); } catch {}
+        burst(btn);
+        if (c.closest('#trainer')) c.outerHTML = `<div class="cheer"><img src="${OSLO.fier}" alt=""><span><b>Noté dans le journal !</b><br>${esc(E.pro?.nom?.split(' ')[0] || 'Pauline')} le lira avant la prochaine séance.</span></div>`;
+        else setTimeout(render, 350);
+      } catch (e: Any) { btn.disabled = false; btn.textContent = 'Réessayer'; msg.textContent = e.message === 'session' ? '' : e.message || 'Envoi impossible : vérifiez votre connexion.'; }
+      return true;
+    }
+    const del = t.closest<HTMLElement>('[data-jdel]');
+    if (del) {
+      if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Supprimer ?'; del.classList.add('sure'); return true; }
+      try { const r = await api('/journal/' + encodeURIComponent(del.dataset.jdel!), { method: 'DELETE' }); E.journal = r.journal; render(); } catch {}
+      return true;
+    }
+    const ph = t.closest<HTMLImageElement>('img[data-ph]');
+    if (ph && ph.src) { const lb = document.createElement('div'); lb.className = 'jlb'; lb.innerHTML = `<img src="${ph.src}" alt="">`; lb.onclick = () => lb.remove(); document.body.append(lb); return true; }
+    return false;
+  }
+  // photos du journal : chargées avec la session (elles ne sont pas publiques)
+  const PHC = new Map<string, string>();
+  async function photosVisibles() {
+    for (const img of $$('img[data-ph]', $('#pane')) as HTMLImageElement[]) {
+      const id = img.dataset.ph!; if (PHC.has(id)) { img.src = PHC.get(id)!; continue; }
+      try { const r = await fetch('/api/espace/photo/' + id, { headers: { Authorization: 'Bearer ' + session() } }); if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()); PHC.set(id, u); img.src = u; } catch { img.closest('.jpic')?.remove(); }
+    }
+  }
+  function vJournal() {
+    const J = (E.journal || []) as Any[];
+    const d7 = (() => { const d = new Date(); d.setDate(d.getDate() - 6); return isoDay(d); })();
+    const sem = J.filter((e) => e.day >= d7); const nTop = sem.filter((e) => e.mood === 'top').length;
+    const jours = new Map<string, Any[]>(); J.forEach((e) => jours.set(e.day, [...(jours.get(e.day) || []), e]));
+    const carte = (e: Any) => { const m = MOODS.find((x) => x[0] === e.mood);
+      return `<div class="je ${e.mood || 'ok'} rv"><span class="jm" aria-hidden="true">${m ? m[1] : '📝'}</span><div class="jb">
+        <div class="jmeta">${m ? `<b>${m[2]}</b>` : '<b>Note</b>'}${e.exoT ? ` · après « ${esc(e.exoT)} »` : ''}${e.who ? ` · ${esc(e.who)}` : ''} · ${esc(new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))}</div>
+        ${e.text ? `<p>${esc(e.text)}</p>` : ''}
+        ${(e.photos || []).length ? `<div class="jpics">${e.photos.map((p: string) => `<span class="jpic"><img data-ph="${esc(p)}" alt="Photo du journal"></span>`).join('')}</div>` : ''}
+      </div><button type="button" class="jdel" data-jdel="${esc(e.id)}" aria-label="Supprimer cette note">×</button></div>`; };
+    return `<div class="jhero rv"><img src="${OSLO.heureux}" alt=""><div><h2>Le journal de bord de <em>${esc(E.chien)}</em></h2>
+        <p class="muted" style="margin:6px 0 0">Notez les réussites, les jours plus compliqués, ce qui s’est passé, avec une photo si vous voulez. Tous ceux qui ont votre code le voient, et ${esc(E.pro?.nom?.split(' ')[0] || 'Pauline')} aussi : c’est précieux pour préparer les séances.</p></div></div>
+      ${composer()}
+      ${J.length ? `<p class="jstats rv">${sem.length ? `Cette semaine : <b>${sem.length} note${sem.length > 1 ? 's' : ''}</b>${nTop ? ` dont <b>🌟 ${nTop} réussite${nTop > 1 ? 's' : ''}</b>` : ''}` : 'Rien de noté cette semaine pour l’instant.'}</p>` : ''}
+      ${J.length ? [...jours.entries()].map(([d, L]) => `<div class="jday"><p class="jdate rv">${d === todayISO() ? 'Aujourd’hui' : esc(fDate(d, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>${L.map(carte).join('')}</div>`).join('')
+        : `<p class="empty rv">Rien d’écrit pour l’instant. Une première réussite à noter ?</p>`}`;
+  }
+
   // ---------- Réserver ----------
   function vReserver() {
     const C = (E.creneaux || []) as Any[]; const pend = (E.demandes || []) as Any[];
@@ -1011,9 +1149,9 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
 
   function render() {
     renderTabs();
-    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, plan: vPlan, seances: vSeances, exercices: vExercices, reserver: vReserver };
+    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, plan: vPlan, seances: vSeances, exercices: vExercices, journal: vJournal, reserver: vReserver };
     $('#pane').innerHTML = `<div>${(V[tab] || vAccueil)()}</div>`;
-    animate(); if (tab === 'bilan' || tab === 'plan') spyChapters();
+    animate(); if (tab === 'bilan' || tab === 'plan') spyChapters(); if (tab === 'journal') photosVisibles();
   }
 
   // ---------- événements ----------
@@ -1046,8 +1184,12 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       (box.firstElementChild as HTMLElement).style.width = (n / all.length) * 100 + '%'; (box.previousElementSibling as HTMLElement).textContent = `${n} / ${all.length} mis en place`; }
     if (c.checked && n === all.length) burst(c.closest('.chk') as HTMLElement);
   });
+  $('#trainer').addEventListener('click', (e) => { journalClick(e.target as HTMLElement); });
+  $('#trainer').addEventListener('change', (e) => { journalPhotos(e.target as HTMLElement); });
+  $('#pane').addEventListener('change', (e) => { journalPhotos(e.target as HTMLElement); });
   $('#pane').addEventListener('click', async (e) => {
     const t = e.target as HTMLElement;
+    if (await journalClick(t)) return;
     const g = t.closest<HTMLElement>('[data-go]'); if (g) { go(g.dataset.go!); return; }
     const w = t.closest<HTMLElement>('[data-woof]'); if (w) { w.animate?.([{ transform: 'rotate(0)' }, { transform: 'rotate(-12deg) scale(1.08)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }], { duration: 600 }); return; }
     const gc = t.closest<HTMLElement>('[data-goch]'); if (gc) { go('bilan'); setTimeout(() => document.getElementById('ch' + gc.dataset.goch)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 80); return; }

@@ -18,6 +18,9 @@
 //   POST   /api/espace/reservation  ← le client demande un créneau ; DELETE /api/espace/reservation/:id l'annule
 //   POST   /api/espace/suivi        ← entraînements faits et actions du plan cochées par le client
 //   GET    /api/suivis              → l'application relève ces entraînements (clé secrète)
+//   POST   /api/espace/journal      ← le foyer ajoute une note au journal de bord de son chien
+//   DELETE /api/espace/journal/:id  ← le foyer retire une note
+//   GET    /api/journaux            → l'application relève les journaux de bord (clé secrète)
 //
 // Rédaction par l'IA (voir redaction-ia.js) :
 //   POST   /api/redaction           → l'application fait rédiger le plan d'un bilan par Claude (clé secrète)
@@ -223,7 +226,8 @@ async function lireEspace(env, s) {
     .map((r) => ({ id: r.id, start: r.slot.start, duree: r.slot.duree, lieu: r.slot.lieu, message: r.message, createdAt: r.createdAt }));
   const resa = espace.contenu.reservation !== false;
   const suivi = (await env.DEMANDES.get('t:' + s.key, 'json')) || { pratique: {}, plan: {} };
-  return { ...espace.contenu, publishedAt: espace.publishedAt, demandes, creneaux: resa ? await creneauxLibres(env) : [], suivi: { pratique: suivi.pratique, plan: suivi.plan, etapes: suivi.etapes || {} } };
+  const journal = (await journalDe(env, s.key)).entries || [];
+  return { ...espace.contenu, publishedAt: espace.publishedAt, demandes, creneaux: resa ? await creneauxLibres(env) : [], suivi: { pratique: suivi.pratique, plan: suivi.plan, etapes: suivi.etapes || {} }, journal };
 }
 async function reserver(request, env, s) {
   const body = await readJson(request, 3000);
@@ -263,6 +267,49 @@ async function saveSuivi(request, env, s) {
   await env.DEMANDES.put('t:' + s.key, JSON.stringify(rec), { expirationTtl: ESPACE_SECONDS });
   return json({ success: true });
 }
+// journal de bord du foyer : j:<cle> = { ref, entries: [{ id, at, day, mood, text, exo, exoT, who }], updatedAt }
+// partagé par tous ceux qui ont le code (garde alternée), lu par Pauline dans l'application
+const MOODS = ['top', 'ok', 'dur'];
+const journalDe = async (env, key) => (await env.DEMANDES.get('j:' + key, 'json')) || { entries: [] };
+const PH_MAX = 800_000, PH_ID = /^[a-f0-9]{16}$/;
+const photoKey = (key, id) => `jp:${key}:${id}`;
+async function noterJournal(request, env, s) {
+  const body = await readJson(request, 3_500_000);
+  if (!body) return json({ message: 'Note trop lourde ou illisible : essayez avec moins de photos.' }, 400);
+  const mood = MOODS.includes(body.mood) ? body.mood : '';
+  const text = typeof body.text === 'string' ? body.text.trim().slice(0, 2000) : '';
+  const imgs = (Array.isArray(body.photos) ? body.photos : []).slice(0, 3).map((p) => typeof p === 'string' && p.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/)).filter(Boolean);
+  if (!mood && !text && !imgs.length) return json({ message: 'Choisissez comment ça s’est passé, écrivez quelques mots ou ajoutez une photo.' }, 400);
+  const avant = await journalDe(env, s.key);
+  if (imgs.length && (avant.entries || []).reduce((n, e) => n + (e.photos || []).length, 0) + imgs.length > 120) return json({ message: 'Le journal a atteint le nombre maximum de photos : supprimez d’anciennes notes avec photos pour en ajouter.' }, 400);
+  const photos = [];
+  for (const m of imgs) {
+    const bin = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0));
+    if (bin.length > PH_MAX) continue;
+    const pid = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    await env.DEMANDES.put(photoKey(s.key, pid), bin, { expirationTtl: ESPACE_SECONDS }); photos.push(pid);
+  }
+  const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const now = new Date();
+  const e = { id: now.getTime().toString(36) + crypto.randomUUID().slice(0, 6), at: now.toISOString(), day: isDay(body.day) ? body.day : now.toISOString().slice(0, 10),
+    mood, text, exo: /^[\w-]{1,60}$/.test(body.exo || '') ? body.exo : '', exoT: str(body.exoT, 120), who: str(body.who, 40), photos };
+  const entries = [e, ...(avant.entries || [])].slice(0, 400);
+  await env.DEMANDES.put('j:' + s.key, JSON.stringify({ ref: s.ref, entries, updatedAt: now.toISOString() }), { expirationTtl: ESPACE_SECONDS });
+  return json({ success: true, journal: entries });
+}
+async function retirerJournal(env, s, id) {
+  const j = await journalDe(env, s.key);
+  const entries = (j.entries || []).filter((e) => e.id !== id);
+  for (const e of (j.entries || []).filter((x) => x.id === id)) for (const p of e.photos || []) await env.DEMANDES.delete(photoKey(s.key, p));
+  await env.DEMANDES.put('j:' + s.key, JSON.stringify({ ref: s.ref, entries, updatedAt: new Date().toISOString() }), { expirationTtl: ESPACE_SECONDS });
+  return json({ success: true, journal: entries });
+}
+async function lirePhoto(env, key, id, h = {}) {
+  if (!PH_ID.test(id || '')) return json({ message: 'Photo introuvable' }, 404, h);
+  const v = await env.DEMANDES.get(photoKey(key, id), 'arrayBuffer');
+  if (!v) return json({ message: 'Photo introuvable' }, 404, h);
+  return new Response(v, { headers: { ...h, 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' } });
+}
 async function annulerDemande(env, s, id) {
   const r = id.startsWith('r:') && await env.DEMANDES.get(id, 'json');
   if (!r || r.key !== s.key) return json({ message: 'Demande introuvable' }, 404);
@@ -274,7 +321,7 @@ async function annulerDemande(env, s, id) {
 async function handleEspace(request, env, path) {
   const m = request.method;
   // application (clé secrète)
-  const owner = path.match(/^\/api\/(espaces|creneaux|reservations|suivis)(\/.*)?$/);
+  const owner = path.match(/^\/api\/(espaces|creneaux|reservations|suivis|journaux)(\/.*)?$/);
   if (owner) {
     const [, area, rest] = owner;
     if (m === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' } });
@@ -285,6 +332,8 @@ async function handleEspace(request, env, path) {
       if (!validKey(k)) return json({ message: 'Clé invalide' }, 400, CORS);
       await env.DEMANDES.delete('p:' + k);
       await env.DEMANDES.delete('t:' + k);
+      await env.DEMANDES.delete('j:' + k);
+      for (let c, p; (p = await env.DEMANDES.list({ prefix: 'jp:' + k + ':', cursor: c })); c = p.cursor) { await Promise.all(p.keys.map((x) => env.DEMANDES.delete(x.name))); if (p.list_complete) break; }
       return json({ success: true }, 200, CORS);
     }
     if (area === 'creneaux' && m === 'PUT' && !rest) return putCreneaux(request, env);
@@ -294,6 +343,9 @@ async function handleEspace(request, env, path) {
     }
     if (area === 'reservations' && m === 'GET' && !rest) return json({ reservations: await listValues(env, 'r:') }, 200, CORS);
     if (area === 'suivis' && m === 'GET' && !rest) return json({ suivis: await listValues(env, 't:') }, 200, CORS);
+    if (area === 'journaux' && m === 'GET' && !rest) return json({ journaux: await listValues(env, 'j:') }, 200, CORS);
+    const ph = area === 'journaux' && m === 'GET' && (rest || '').match(/^\/photo\/([^/]+)\/([^/]+)$/);
+    if (ph) { const k = decodeURIComponent(ph[1]); if (!validKey(k)) return json({ message: 'Clé invalide' }, 400, CORS); return lirePhoto(env, k, ph[2], CORS); }
     if (area === 'reservations' && m === 'DELETE' && rest) {
       const id = decodeURIComponent(rest.slice(1));
       if (!id.startsWith('r:')) return json({ message: 'Identifiant invalide' }, 400, CORS);
@@ -316,6 +368,9 @@ async function handleEspace(request, env, path) {
   if (path === '/api/espace/deconnexion' && m === 'POST') { await env.DEMANDES.delete('s:' + s.token); return json({ success: true }); }
   if (path === '/api/espace/reservation' && m === 'POST') return reserver(request, env, s);
   if (path === '/api/espace/suivi' && m === 'POST') return saveSuivi(request, env, s);
+  if (path === '/api/espace/journal' && m === 'POST') return noterJournal(request, env, s);
+  if (path.startsWith('/api/espace/photo/') && m === 'GET') return lirePhoto(env, s.key, path.slice('/api/espace/photo/'.length));
+  if (path.startsWith('/api/espace/journal/') && m === 'DELETE') return retirerJournal(env, s, decodeURIComponent(path.slice('/api/espace/journal/'.length)));
   if (path.startsWith('/api/espace/reservation/') && m === 'DELETE') return annulerDemande(env, s, decodeURIComponent(path.slice('/api/espace/reservation/'.length)));
   return json({ message: 'Introuvable' }, 404);
 }
@@ -368,7 +423,7 @@ export default {
       if (request.method === 'GET') return recuperer(new URL(request.url).searchParams.get('id'), env, json, CORS);
     }
 
-    if (/^\/api\/(espaces|creneaux|reservations|suivis|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);
+    if (/^\/api\/(espaces|creneaux|reservations|suivis|journaux|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);
 
     if (path.startsWith('/api/')) return json({ message: 'Introuvable' }, 404);
     const res = await env.ASSETS.fetch(request);

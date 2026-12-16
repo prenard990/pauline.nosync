@@ -61,7 +61,6 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
           <button role="tab" data-tab="seances">Vos séances</button>
           <button role="tab" data-tab="exercices">Vos exercices</button>
           <button role="tab" data-tab="journal">Votre journal</button>
-          <button role="tab" data-tab="reserver">Réserver</button>
           <span class="ink" aria-hidden="true"></span>
         </nav>
         <div id="pane" class="pane" role="tabpanel" tabindex="-1"></div>
@@ -586,7 +585,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = false;
     $('#hello').innerHTML = `${new Date().getHours() >= 18 || new Date().getHours() < 5 ? 'Bonsoir' : 'Bonjour'}${E.prenom ? ' ' + esc(E.prenom) : ''}, <em>et ${esc(E.chien || 'votre chien')}</em>`;
     mergeSuivi();
-    const t = location.hash.slice(1); if (['accueil', 'bilan', 'plan', 'seances', 'exercices', 'journal', 'reserver'].includes(t)) tab = t;
+    const t = location.hash.slice(1) === 'reserver' ? 'seances' : location.hash.slice(1); if (['accueil', 'bilan', 'plan', 'seances', 'exercices', 'journal'].includes(t)) tab = t;
     render();
   }
 
@@ -640,7 +639,6 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       if (b.dataset.tab === 'bilan') b.hidden = !E.bilan;
       if (b.dataset.tab === 'plan') b.hidden = !parties(true).length;
-      if (b.dataset.tab === 'reserver') b.hidden = !E.reservation;
     });
     const on = $(`.tabs [data-tab="${tab}"]`), ink = $('.tabs .ink');
     if (on && ink) { ink.style.width = on.offsetWidth + 'px'; ink.style.transform = `translateX(${on.offsetLeft}px)`; }
@@ -689,9 +687,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       E.bilan && { go: 'bilan', i: '📋', t: 'Votre bilan', s: 'Ce que nous avons vu ensemble' },
       E.bilan && parties(true).length && { go: 'plan', i: TRACE, t: 'Votre plan', s: 'Les étapes à franchir ensemble' },
       X.length && { go: 'exercices', i: '🐾', t: 'Vos exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
-      { go: 'seances', i: '📅', t: 'Vos séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
+      { go: 'seances', i: '📅', t: 'Vos séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : E.reservation ? 'Réserver une séance' : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
       { go: 'journal', i: '📓', t: 'Votre journal', s: (E.journal || []).length ? `Dernière note : ${fDate((E.journal[0] || {}).day, { day: 'numeric', month: 'long' })}` : 'Réussites, jours difficiles' },
-      E.reservation && { go: 'reserver', i: '🗓️', t: 'Réserver', s: 'Choisir un créneau' },
     ].filter(Boolean) as Any[];
     return `<div class="hero rv">
         <img class="hero-oslo" src="${OSLO[mood] || OSLO.heureux}" alt="Oslo" data-woof>
@@ -921,8 +918,10 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   }
 
   // ---------- Séances ----------
-  function vSeances() {
-    const L = sorted(); if (!L.length) return '<p class="empty">Aucune séance pour le moment.</p>';
+  // la réservation se fait en haut de « Vos séances »
+  function vSeances() { return (E.reservation ? vReserver() : '') + vListe(); }
+  function vListe() {
+    const L = sorted(); if (!L.length) return E.reservation ? '' : '<p class="empty">Aucune séance pour le moment.</p>';
     const next = prochaines()[0]; const doneN = L.filter((s) => s.statut === 'faite').length;
     return `<div class="tl"><span class="fill" data-h="${L.length ? Math.round((doneN / L.length) * 100) : 0}%"></span>${L.map((s) => {
       const st = s.statut === 'faite' ? '<span class="pill ok">Faite</span>' : s.statut === 'annulee' ? '<span class="pill">Annulée</span>' : s === next ? `<span class="pill wait">${quand(daysTo(s.date))}</span>` : '<span class="pill">À venir</span>';
@@ -1128,7 +1127,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     if (!days.has(day)) day = [...days.keys()][0] || '';
     const sel = C.find((c) => c.id === chosen);
     return `${pend.length ? `<div class="box rv" style="margin-bottom:18px"><h2>Vos demandes en attente</h2>${pend.map((r) => `<div class="req"><span><b>${esc(fDate(r.start))} à ${esc(fTime(r.start))}</b> <span class="muted small">${esc(fDur(r.duree))}${r.lieu ? ' · ' + esc(r.lieu) : ''}</span><br><span class="small muted">⏳ En attente de confirmation</span></span><button class="btn ghost sm" data-cancel="${esc(r.id)}">Annuler</button></div>`).join('')}</div>` : ''}
-      <div class="box rv"><h2>Choisir une date</h2>
+      <div class="box rv" style="margin-bottom:26px"><h2>Réserver une séance</h2>
       ${C.length ? `<div class="dstrip">${[...days.keys()].map((d) => `<button class="dchip" data-day="${d}" aria-pressed="${d === day}"><small>${esc(dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''))}</small><b>${dt(d).getDate()}</b><small>${esc(dt(d).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''))}</small></button>`).join('')}</div>
         <p class="kicker" style="margin-top:6px">${esc(fDate(day))}</p>
         <div class="slots">${(days.get(day) || []).map((c, i) => `<button class="slot" style="animation-delay:${i * 50}ms" data-slot="${esc(c.id)}" aria-pressed="${c.id === chosen}"><b>${esc(fTime(c.start))}</b><small>${esc(fDur(c.duree))}${c.lieu ? ' · ' + esc(c.lieu) : ''}</small></button>`).join('')}</div>
@@ -1153,7 +1152,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
 
   function render() {
     renderTabs();
-    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, plan: vPlan, seances: vSeances, exercices: vExercices, journal: vJournal, reserver: vReserver };
+    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, plan: vPlan, seances: vSeances, exercices: vExercices, journal: vJournal };
     $('#pane').innerHTML = `<div>${(V[tab] || vAccueil)()}</div>`;
     animate(); if (tab === 'bilan' || tab === 'plan') spyChapters(); if (tab === 'journal') photosVisibles();
   }

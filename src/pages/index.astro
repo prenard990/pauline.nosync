@@ -12,12 +12,14 @@ import heroPhoto from '../assets/photos/pauline-oslo-prairie.jpg';
 import apercuAccueil from '../assets/espace-client/apercu-accueil.png';
 import apercuBilan from '../assets/espace-client/apercu-bilan.png';
 import apercuExercice from '../assets/espace-client/apercu-exercice.png';
-import apercuSeances from '../assets/espace-client/apercu-seances.png';
+import apercuPlan from '../assets/espace-client/apercu-plan.png';
+import apercuJournal from '../assets/espace-client/apercu-journal.png';
 const apercus = [
-  { src: apercuAccueil, label: 'Votre suivi', alt: 'Accueil de l’espace client : prochaine séance et message d’Oslo' },
-  { src: apercuBilan, label: 'Votre bilan', alt: 'Le bilan en ligne : ce qui va déjà bien' },
-  { src: apercuExercice, label: 'Exercices pas à pas', alt: 'Un exercice expliqué étape par étape' },
-  { src: apercuSeances, label: 'Comptes rendus', alt: 'Le compte rendu d’une séance' },
+  { src: apercuAccueil, label: 'Votre suivi', alt: 'Accueil de l’espace client : prochaine séance et exercice du jour' },
+  { src: apercuBilan, label: 'Votre bilan', alt: 'Le bilan en ligne, chapitre par chapitre' },
+  { src: apercuPlan, label: 'Votre plan', alt: 'Le plan : le déroulé des séances et les exercices' },
+  { src: apercuExercice, label: 'Exercices pas à pas', alt: 'Un exercice découpé en étapes à franchir' },
+  { src: apercuJournal, label: 'Journal de bord', alt: 'Le journal de bord : réussites et moments difficiles notés par la famille' },
 ];
 
 const situations = [
@@ -146,12 +148,12 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
         <span class="icon-c"><LIcon name="key" /></span>
         <div class="private-txt">
           <h3>En plus : votre accès privé</h3>
-          <p>Un espace personnel en ligne pour retrouver votre bilan, le suivi de votre chien et vos exercices entre les séances.</p>
-          <p class="private-foot"><a class="link private-link" href="/espace-client/">Accéder à mon espace <Icon name="arrow" size={15} /></a><span class="shots-note">Aperçu : exemple fictif</span></p>
+          <p>Un espace personnel en ligne pour retrouver votre bilan, votre plan, vos exercices pas à pas et le journal de bord de votre chien entre les séances.</p>
+          <p class="private-foot"><a class="link private-link" href="/espace-client/">Accéder à votre espace <Icon name="arrow" size={15} /></a><span class="shots-note">Aperçu : exemple fictif</span></p>
         </div>
         <ul class="fan" aria-label="Aperçu de l’espace client (exemple fictif)">
           {apercus.map((a, i) => (
-            <li tabindex="0" style={`--r:${[-12, -4, 4, 12][i] ?? 0}deg;--y:${[10, 2, 2, 10][i] ?? 0}px;--z:${i + 1}`}>
+            <li tabindex="0" style={`--r:${[-14, -7, 0, 7, 14][i] ?? 0}deg;--y:${[12, 4, 0, 4, 12][i] ?? 0}px;--z:${i + 1}`}>
               <Image src={a.src} alt={a.alt} width={240} format="webp" loading="lazy" />
               <span>{a.label}</span>
             </li>

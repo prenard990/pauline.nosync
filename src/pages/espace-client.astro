@@ -58,9 +58,9 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
           <button role="tab" data-tab="accueil">Accueil</button>
           <button role="tab" data-tab="bilan">Votre bilan</button>
           <button role="tab" data-tab="plan">Votre plan</button>
-          <button role="tab" data-tab="seances">Séances</button>
-          <button role="tab" data-tab="exercices">Exercices</button>
-          <button role="tab" data-tab="journal">Journal</button>
+          <button role="tab" data-tab="seances">Vos séances</button>
+          <button role="tab" data-tab="exercices">Vos exercices</button>
+          <button role="tab" data-tab="journal">Votre journal</button>
           <button role="tab" data-tab="reserver">Réserver</button>
           <span class="ink" aria-hidden="true"></span>
         </nav>
@@ -181,6 +181,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.moods) { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
   .ec :global(.mood) { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--white); font: inherit; font-size: .92rem; cursor: pointer; transition: transform .2s var(--ease), background .2s; }
   .ec :global(.mood span) { font-size: 1.15rem; }
+  @media (max-width: 560px) { .ec :global(.moods) { gap: 6px; } .ec :global(.mood) { padding: 7px 11px; font-size: .85rem; gap: 4px; } .ec :global(.mood span) { font-size: 1rem; } }
   .ec :global(.mood:hover) { transform: translateY(-2px); }
   .ec :global(.mood[aria-pressed=true]) { transform: scale(1.04); }
   .ec :global(.mood.top[aria-pressed=true]) { background: #fff4d6; border-color: #e9c46a; }
@@ -200,7 +201,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.jmsg) { margin: 8px 0 0; color: var(--clay); }
   .ec :global(.jmsg:empty) { display: none; }
   .ec :global(.jstats) { margin: 22px 0 4px; color: var(--ink2, var(--ink3)); }
-  .ec :global(.jdate) { margin: 22px 0 8px; font-family: var(--display); font-size: 1.05rem; text-transform: capitalize; }
+  .ec :global(.jdate) { margin: 22px 0 8px; font-family: var(--display); font-size: 1.05rem; }
+  .ec :global(.jdate::first-letter) { text-transform: uppercase; }
   .ec :global(.je) { display: flex; gap: 12px; align-items: flex-start; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--sage); border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px; position: relative; }
   .ec :global(.je.top) { border-left-color: #e9c46a; background: linear-gradient(90deg, #fffaf0, var(--white) 40%); }
   .ec :global(.je.dur) { border-left-color: #9aa7bd; }
@@ -721,7 +723,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   }
 
   // ---------- Mon bilan ----------
-  const ICONS: [RegExp, string][] = [[/va (déjà )?bien/i, '🌟'], [/contexte/i, '🏡'], [/observ/i, '👀'], [/analyse/i, '💡'], [/axes/i, '🎯'], [/déroulé/i, '🗺️'], [/thérapie|exercice/i, '🐾'], [/plan|maintenant|entre les/i, '✅'], [/éviter/i, '🚫'], [/matériel/i, '🎒'], [/résumé/i, '📝']];
+  const ICONS: [RegExp, string][] = [[/va (déjà )?bien/i, '🌟'], [/contexte/i, '🏡'], [/observ/i, '👀'], [/analyse/i, '💡'], [/axes/i, '🎯'], [/déroulé/i, '🚩'], [/thérapie|exercice/i, '🐾'], [/plan|maintenant|entre les/i, '✅'], [/éviter/i, '🚫'], [/matériel/i, '🎒'], [/résumé/i, '📝']];
   const icoFor = (t: string) => (ICONS.find(([r]) => r.test(t)) || [, '📌'])[1];
   const shortT = (t: string) => { const s = shortT0(t); return s.charAt(0).toUpperCase() + s.slice(1); };
   const shortT0 = (t: string) => t.replace(/ lors du bilan| et motif de consultation|La thérapie proposée : /gi, '').replace(/^Axes de travail prioritaires$/, 'Axes de travail').replace(/ d’ici la prochaine séance/, '');
@@ -1029,7 +1031,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   // ---------- Journal de bord ----------
   // le foyer note les réussites, les jours plus compliqués, ce qui s'est passé (avec des photos s'il le veut) ;
   // tous ceux qui ont le code le voient (garde alternée), et Pauline aussi pour préparer les séances
-  const MOODS: string[][] = [['top', '🌟', 'Une réussite'], ['ok', '🙂', 'Une journée ordinaire'], ['dur', '🌧️', 'Un moment difficile']];
+  const MOODS: string[][] = [['top', '🌟', 'Une réussite'], ['ok', '🙂', 'Journée ordinaire'], ['dur', '🌧️', 'Moment difficile']];
   const PH: Record<string, string> = { top: 'Ce qui a bien marché, ce qui vous a fait plaisir…', ok: 'Comment s’est passée la journée…', dur: 'Ce qui s’est passé : où, avec qui ou quoi, comment il a réagi, ce que vous avez fait…', '': 'Quelques mots, si vous voulez…' };
   const quiEcrit = () => { try { return localStorage.getItem('ec-qui') || ''; } catch { return ''; } };
   const PEND = new WeakMap<Element, string[]>();

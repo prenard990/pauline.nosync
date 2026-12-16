@@ -180,6 +180,17 @@ async function publishEspace(request, env) {
     await env.DEMANDES.delete('p:' + body.remplace);
     const t = await env.DEMANDES.get('t:' + body.remplace);     // les entraînements suivent le nouveau code
     if (t) { await env.DEMANDES.put('t:' + key, t, { expirationTtl: ESPACE_SECONDS }); await env.DEMANDES.delete('t:' + body.remplace); }
+    // le journal de bord et ses photos aussi
+    const j = await env.DEMANDES.get('j:' + body.remplace);
+    if (j) { await env.DEMANDES.put('j:' + key, j, { expirationTtl: ESPACE_SECONDS }); await env.DEMANDES.delete('j:' + body.remplace); }
+    for (let c, p; (p = await env.DEMANDES.list({ prefix: 'jp:' + body.remplace + ':', cursor: c })); c = p.cursor) {
+      for (const x of p.keys) {
+        const v = await env.DEMANDES.get(x.name, 'arrayBuffer');
+        if (v) await env.DEMANDES.put('jp:' + key + x.name.slice(('jp:' + body.remplace).length), v, { expirationTtl: ESPACE_SECONDS });
+        await env.DEMANDES.delete(x.name);
+      }
+      if (p.list_complete) break;
+    }
   }
   return json({ success: true, cle: key }, 200, CORS);
 }

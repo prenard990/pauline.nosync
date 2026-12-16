@@ -57,6 +57,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
         <nav class="tabs" role="tablist" aria-label="Rubriques de mon espace">
           <button role="tab" data-tab="accueil">Accueil</button>
           <button role="tab" data-tab="bilan">Mon bilan</button>
+          <button role="tab" data-tab="plan">Mon plan</button>
           <button role="tab" data-tab="seances">Séances</button>
           <button role="tab" data-tab="exercices">Exercices</button>
           <button role="tab" data-tab="reserver">Réserver</button>
@@ -168,6 +169,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.tile-i) { font-size: 1.6rem; margin-bottom: 4px; }
   .ec :global(.tile b) { font-family: var(--display); font-size: 1.05rem; }
   .ec :global(.tile small) { color: var(--ink3); }
+  .ec :global(.nextplan) { margin-top: 26px; background: linear-gradient(160deg, var(--sage-l), var(--white) 75%); }
   .ec :global(.contact) { background: linear-gradient(160deg, var(--sage-l), var(--white) 75%); }
   .ec :global(.ring) { display: flex; gap: 16px; align-items: center; }
   .ec :global(.ring svg) { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
@@ -537,7 +539,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = false;
     $('#hello').innerHTML = `${new Date().getHours() >= 18 || new Date().getHours() < 5 ? 'Bonsoir' : 'Bonjour'}${E.prenom ? ' ' + esc(E.prenom) : ''}, <em>et ${esc(E.chien || 'votre chien')}</em>`;
     mergeSuivi();
-    const t = location.hash.slice(1); if (['accueil', 'bilan', 'seances', 'exercices', 'reserver'].includes(t)) tab = t;
+    const t = location.hash.slice(1); if (['accueil', 'bilan', 'plan', 'seances', 'exercices', 'reserver'].includes(t)) tab = t;
     render();
   }
 
@@ -590,6 +592,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     $$('.tabs button').forEach((b) => {
       b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       if (b.dataset.tab === 'bilan') b.hidden = !E.bilan;
+      if (b.dataset.tab === 'plan') b.hidden = !(E.bilan?.sections || []).some((x: Any) => PLAN_RE.test(x.t));
       if (b.dataset.tab === 'reserver') b.hidden = !E.reservation;
     });
     const on = $(`.tabs [data-tab="${tab}"]`), ink = $('.tabs .ink');
@@ -635,7 +638,8 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
         <button class="btn" data-train="${esc(jour.x.id)}">${todayDone ? 'Refaire une petite séance' : 'Commencer (5 minutes)'} →</button>
       </div>` : `<div class="jour rv"><p class="kicker">🐾 Bientôt</p><p style="margin:0">Votre premier exercice apparaîtra ici après notre première séance ensemble. En attendant, prenez le temps de lire votre bilan.</p>${E.bilan ? '<button class="btn" data-go="bilan" style="margin-top:14px">Lire mon bilan →</button>' : ''}</div>`;
     const tiles = [
-      E.bilan && { go: 'bilan', i: '📋', t: 'Mon bilan', s: 'Ce que j’ai observé et le plan' },
+      E.bilan && { go: 'bilan', i: '📋', t: 'Mon bilan', s: 'Ce que j’ai observé et compris' },
+      E.bilan && (E.bilan.sections || []).some((x: Any) => PLAN_RE.test(x.t)) && { go: 'plan', i: '🗺️', t: 'Mon plan', s: 'Le déroulé et quoi mettre en place' },
       X.length && { go: 'exercices', i: '🐾', t: 'Mes exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
       { go: 'seances', i: '📅', t: 'Mes séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
       E.reservation && { go: 'reserver', i: '🗓️', t: 'Réserver', s: 'Choisir un créneau' },
@@ -836,14 +840,27 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     const rest = ph.slice(i).join('').trim();
     return rest.length < 40 ? [v, ''] : [lead.trim(), rest];
   }
+  // les parties du plan (déroulé, exercices, plan d'action, objectifs, et celles des anciens plans) ont leur onglet « Mon plan »
+  const PLAN_RE = /^(déroulé|la thérapie|plan d|objectifs progressifs|en résumé|dès maintenant|entre les|à éviter|matériel)/i;
+  // chaque partie garde son numéro d'origine : les cases cochées par le client y restent attachées
+  const parties = (plan: boolean) => (E.bilan?.sections || []).map((s: Any, i: number) => ({ s, i })).filter(({ s }: Any) => PLAN_RE.test(s.t) === plan);
+  const chapitres = (L: Any[], label: string) => `<nav class="chap" aria-label="${label}">${L.map(({ s, i }: Any) => `<button data-chap="${i}">${icoFor(s.t)} ${esc(shortT(s.t))}</button>`).join('')}</nav>
+      ${L.map(({ s, i }: Any) => `<section class="bsec" id="ch${i}"><h3 class="rv"><span class="ico">${icoFor(s.t)}</span>${esc(shortT(s.t))}</h3>${secHTML(s, i)}</section>`).join('')}`;
   function vBilan() {
     const B = E.bilan; if (!B) return '<p class="empty">Votre bilan n’est pas encore disponible.</p>';
-    const S = B.sections || [];
+    const L = parties(false), P = parties(true);
     return `<div class="bhero rv"><div><p class="kicker">Bilan du ${esc(fDate(B.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</p><h2>Le bilan de <em>${esc(E.chien)}</em></h2></div></div>
       ${B.message ? `<div class="quote rv"><img src="${OSLO.heureux}" alt="">${esc(B.message)}</div>` : ''}
       ${(B.alertes || []).length ? `<div class="vigil rv">${B.alertes.map((a: string[]) => `<div><b>⚠ ${esc(a[0])}</b> — ${esc(a[1])}</div>`).join('')}</div>` : ''}
-      <nav class="chap" aria-label="Chapitres du bilan">${S.map((s: Any, i: number) => `<button data-chap="${i}">${icoFor(s.t)} ${esc(shortT(s.t))}</button>`).join('')}</nav>
-      ${S.map((s: Any, i: number) => `<section class="bsec" id="ch${i}"><h3 class="rv"><span class="ico">${icoFor(s.t)}</span>${esc(shortT(s.t))}</h3>${secHTML(s, i)}</section>`).join('')}
+      ${chapitres(L, 'Chapitres du bilan')}
+      ${P.length ? `<div class="box rv nextplan"><p class="kicker">🗺️ Et maintenant ?</p><p style="margin:0 0 14px">Le déroulé prévu, les exercices et tout ce qu’il y a à mettre en place sont dans votre plan.</p><button class="btn" data-go="plan">Voir mon plan →</button></div>` : ''}
+      <p class="muted">${esc(E.pro?.nom || '')}</p>`;
+  }
+  function vPlan() {
+    const B = E.bilan; const P = B ? parties(true) : [];
+    if (!P.length) return '<p class="empty">Votre plan n’est pas encore disponible.</p>';
+    return `<div class="bhero rv"><div><p class="kicker">Suite au bilan du ${esc(fDate(B.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</p><h2>Le plan de <em>${esc(E.chien)}</em></h2></div></div>
+      ${chapitres(P, 'Parties du plan')}
       <p class="muted">${esc(E.pro?.nom || '')}</p>`;
   }
   function spyChapters() {
@@ -987,9 +1004,9 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
 
   function render() {
     renderTabs();
-    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, seances: vSeances, exercices: vExercices, reserver: vReserver };
+    const V: Record<string, () => string> = { accueil: vAccueil, bilan: vBilan, plan: vPlan, seances: vSeances, exercices: vExercices, reserver: vReserver };
     $('#pane').innerHTML = `<div>${(V[tab] || vAccueil)()}</div>`;
-    animate(); if (tab === 'bilan') spyChapters();
+    animate(); if (tab === 'bilan' || tab === 'plan') spyChapters();
   }
 
   // ---------- événements ----------

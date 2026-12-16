@@ -21,6 +21,8 @@
 //   POST   /api/espace/journal      ← le foyer ajoute une note au journal de bord de son chien
 //   DELETE /api/espace/journal/:id  ← le foyer retire une note
 //   GET    /api/journaux            → l'application relève les journaux de bord (clé secrète)
+//   GET/PUT /api/agenda             → réservation automatique d'après l'agenda Google : réglages et aperçu (clé secrète, voir agenda.js)
+//   PUT    /api/agenda/occupe       → l'application envoie ses séances prévues (date et durée), comptées comme occupées
 //
 // Rédaction par l'IA (voir redaction-ia.js) :
 //   POST   /api/redaction           → l'application fait rédiger le plan d'un bilan par Claude (clé secrète)
@@ -28,6 +30,7 @@
 // Les demandes sont gardées au plus 90 jours, puis effacées automatiquement.
 
 import { rediger, recuperer } from './redaction-ia.js';
+import { lireConfig, agendaActif, creneauxAuto, putAgenda, getAgenda, putOccupe, noterConfirme } from './agenda.js';
 import { estSpam } from '../src/lib/spam.js';
 
 const KEEP_SECONDS = 60 * 60 * 24 * 90;
@@ -156,7 +159,11 @@ async function listValues(env, prefix) {
   return (await Promise.all(keys.map((k) => env.DEMANDES.get(k, 'json')))).filter(Boolean);
 }
 const nowLocal = () => new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16); // marge d'une heure (heure de Paris approchée)
-async function creneauxLibres(env) {
+// créneau calculé depuis l'agenda Google (identifiant « a » + date et heure)
+const estAuto = (id) => /^a\d{12}$/.test(id || '');
+async function creneauxLibres(env, frais = false) {
+  const cfg = await lireConfig(env);
+  if (agendaActif(cfg)) { try { return await creneauxAuto(env, cfg, await listValues(env, 'r:'), frais); } catch (err) { console.error('agenda', err.message); return []; } }
   const [list, pris] = await Promise.all([env.DEMANDES.get('cfg:creneaux', 'json'), env.DEMANDES.get('cfg:pris', 'json')]);
   const now = nowLocal();
   return (list || []).filter((c) => c.start > now && !(pris || {})[c.id]).sort((a, b) => a.start.localeCompare(b.start));
@@ -248,14 +255,14 @@ async function reserver(request, env, s) {
   if (espace.contenu.reservation === false) return json({ message: 'La réservation en ligne n’est pas ouverte pour vous : contactez-moi directement.' }, 403);
   const mine = (await listValues(env, 'r:')).filter((r) => r.key === s.key);
   if (mine.length >= 3) return json({ message: 'Vous avez déjà 3 demandes en attente : je reviens vers vous très vite.' }, 429);
-  const slot = (await creneauxLibres(env)).find((c) => c.id === body.creneau);
+  const slot = (await creneauxLibres(env, true)).find((c) => c.id === body.creneau);
   if (!slot) return json({ message: 'Ce créneau vient d’être pris ou n’est plus disponible. Choisissez-en un autre.' }, 409);
   const c = espace.contenu;
   const now = new Date();
   const id = `r:${now.getTime().toString().padStart(15, '0')}:${crypto.randomUUID().slice(0, 8)}`;
   const message = typeof body.message === 'string' ? body.message.trim().slice(0, 1000) : '';
   await env.DEMANDES.put(id, JSON.stringify({ id, key: s.key, ref: s.ref, slot, message, chien: c.chien || '', client: c.client || '', createdAt: now.toISOString() }), { expirationTtl: KEEP_SECONDS });
-  await setPris(env, (p) => { p[slot.id] = id; });
+  if (!estAuto(slot.id)) await setPris(env, (p) => { p[slot.id] = id; });
   return json({ success: true });
 }
 // entraînements à la maison : t:<cle> = { ref, pratique: { idExercice: [dates] }, plan: { case: true },
@@ -332,7 +339,7 @@ async function annulerDemande(env, s, id) {
 async function handleEspace(request, env, path) {
   const m = request.method;
   // application (clé secrète)
-  const owner = path.match(/^\/api\/(espaces|creneaux|reservations|suivis|journaux)(\/.*)?$/);
+  const owner = path.match(/^\/api\/(espaces|creneaux|reservations|suivis|journaux|agenda)(\/.*)?$/);
   if (owner) {
     const [, area, rest] = owner;
     if (m === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' } });
@@ -348,6 +355,9 @@ async function handleEspace(request, env, path) {
       return json({ success: true }, 200, CORS);
     }
     if (area === 'creneaux' && m === 'PUT' && !rest) return putCreneaux(request, env);
+    if (area === 'agenda' && m === 'GET' && !rest) return getAgenda(env, await listValues(env, 'r:'), json, CORS);
+    if (area === 'agenda' && m === 'PUT' && !rest) return putAgenda(request, env, readJson, json, CORS);
+    if (area === 'agenda' && m === 'PUT' && rest === '/occupe') return putOccupe(request, env, readJson, json, CORS);
     if (area === 'creneaux' && m === 'GET' && !rest) {
       const [list, pris] = await Promise.all([env.DEMANDES.get('cfg:creneaux', 'json'), env.DEMANDES.get('cfg:pris', 'json')]);
       return json({ creneaux: list || [], pris: pris || {} }, 200, CORS);
@@ -362,6 +372,8 @@ async function handleEspace(request, env, path) {
       if (!id.startsWith('r:')) return json({ message: 'Identifiant invalide' }, 400, CORS);
       const r = await env.DEMANDES.get(id, 'json');
       await env.DEMANDES.delete(id);
+      const liberer = new URL(request.url).searchParams.get('liberer') === '1';
+      if (r && estAuto(r.slot.id)) { if (!liberer) await noterConfirme(env, r.slot); return json({ success: true }, 200, CORS); }
       if (r) await setPris(env, (p) => { if (p[r.slot.id] === id) { if (new URL(request.url).searchParams.get('liberer') === '1') delete p[r.slot.id]; else p[r.slot.id] = 'confirme'; } });
       return json({ success: true }, 200, CORS);
     }
@@ -434,7 +446,7 @@ export default {
       if (request.method === 'GET') return recuperer(new URL(request.url).searchParams.get('id'), env, json, CORS);
     }
 
-    if (/^\/api\/(espaces|creneaux|reservations|suivis|journaux|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);
+    if (/^\/api\/(espaces|creneaux|reservations|suivis|journaux|agenda|espace)(\/|$)/.test(path)) return handleEspace(request, env, path);
 
     if (path.startsWith('/api/')) return json({ message: 'Introuvable' }, 404);
     const res = await env.ASSETS.fetch(request);

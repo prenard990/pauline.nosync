@@ -20,14 +20,14 @@ const moods = { heureux, joyeux, 'clin-oeil': clinOeil, bravo, curieux, fier };
 const oslo: Record<string, string> = {};
 for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, width: 200, format: 'webp' })).src;
 ---
-<Layout title="Mon espace" description="Mon espace : votre bilan, vos séances et vos exercices avec Pauline Renard." footerCta={false} noindex>
+<Layout title="Votre espace" description="Votre espace : votre bilan, vos séances et vos exercices avec Pauline Renard." footerCta={false} noindex>
   <section class="ec" data-oslo={JSON.stringify(oslo)} data-suivi={site.followUpUrl}>
     <div class="w">
       <div id="login" class="login" hidden>
         <div class="login-hero">
           <img class="login-oslo" src={oslo.heureux} alt="" width="110" height="110" />
           <div>
-            <p class="label">Mon espace</p>
+            <p class="label">Votre espace</p>
             <h1 class="h">Votre suivi, <em>au même endroit</em></h1>
           </div>
         </div>
@@ -38,7 +38,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
             <label>Le nom de votre chien<input name="chien" required autocomplete="off" /></label>
           </div>
           <label>Code personnel<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. : K7M-Q2P" maxlength="12" class="code" /></label>
-          <button class="btn sage" type="submit"><span class="lbl">Accéder à mon espace</span> <Icon name="arrow" size={17} /></button>
+          <button class="btn sage" type="submit"><span class="lbl">Accéder à votre espace</span> <Icon name="arrow" size={17} /></button>
           <p class="msg" id="lmsg" role="status" aria-live="polite"></p>
           <p class="privacy">Code perdu ? Écrivez-moi à <a href={`mailto:${site.email}`}>{site.email}</a> et je vous en renvoie un. Sur un ordinateur partagé, pensez à vous déconnecter.</p>
         </form>
@@ -49,15 +49,15 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       <div id="app" hidden>
         <div class="top">
           <div>
-            <p class="label">Mon espace</p>
+            <p class="label">Votre espace</p>
             <h1 class="h" id="hello"></h1>
           </div>
           <button class="btn ghost" id="logout" type="button">Se déconnecter</button>
         </div>
-        <nav class="tabs" role="tablist" aria-label="Rubriques de mon espace">
+        <nav class="tabs" role="tablist" aria-label="Rubriques de votre espace">
           <button role="tab" data-tab="accueil">Accueil</button>
-          <button role="tab" data-tab="bilan">Mon bilan</button>
-          <button role="tab" data-tab="plan">Mon plan</button>
+          <button role="tab" data-tab="bilan">Votre bilan</button>
+          <button role="tab" data-tab="plan">Votre plan</button>
           <button role="tab" data-tab="seances">Séances</button>
           <button role="tab" data-tab="exercices">Exercices</button>
           <button role="tab" data-tab="journal">Journal</button>
@@ -168,6 +168,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
   .ec :global(.tile) { display: grid; gap: 4px; justify-items: start; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; font: inherit; color: inherit; cursor: pointer; }
   @media (max-width: 759px) { .ec :global(.tile:last-child:nth-child(odd)) { grid-column: 1 / -1; } }
   .ec :global(.tile-i) { font-size: 1.6rem; margin-bottom: 4px; }
+  .ec :global(svg.trace) { vertical-align: -0.15em; display: inline-block; }
   .ec :global(.tile b) { font-family: var(--display); font-size: 1.05rem; }
   .ec :global(.tile small) { color: var(--ink3); }
   .ec :global(.nextplan) { margin-top: 26px; background: linear-gradient(160deg, var(--sage-l), var(--white) 75%); }
@@ -654,8 +655,9 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     if (next && daysTo(next.date) <= 1) return ['joyeux', `On se voit <b>${quand(daysTo(next.date))}</b>${next.heure ? ' à ' + fH(next.heure) : ''} ! ${esc(E.chien)} est prêt${E.femelle ? 'e' : ''} ?`];
     if (todayDone) return ['fier', `Entraînement fait aujourd’hui, bravo ! Je suis fier de vous deux.`];
     if (exos().some((x) => x.debloque)) return ['clin-oeil', `Cinq minutes d’exercice aujourd’hui avec ${esc(E.chien)} ? C’est la régularité qui fait la différence.`];
-    return ['heureux', `Bienvenue dans votre espace ! Vous retrouverez ici tout votre suivi avec ${esc(E.pro?.nom?.split(' ')[0] || 'moi')}.`];
+    return ['heureux', `Bienvenue dans votre espace ! Vous retrouverez ici tout notre travail ensemble.`];
   }
+  const TRACE = `<svg class="trace" viewBox="0 0 32 32" width="1.05em" height="1.05em" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="var(--sage-l)"/><path d="M8 25c6 0 5-7 10-7s6-4 4-7" fill="none" stroke="var(--sage)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3.2 3.6"/><circle cx="8" cy="25" r="3.2" fill="var(--ink)"/><path d="M21.5 13V4" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M22.3 4.2 28.8 6.9 22.3 9.6Z" fill="var(--clay)"/></svg>`;
   function vAccueil() {
     const next = prochaines()[0]; const last = faites().find((s) => s.partage);
     const X = exos(); const on = X.filter((x) => x.debloque);
@@ -680,13 +682,13 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
         </div></div>
         ${todayDone ? '<p class="today-ok">✓ Entraînement fait aujourd’hui : bravo à vous deux !</p>' : ''}
         <button class="btn" data-train="${esc(jour.x.id)}">${todayDone ? 'Refaire une petite séance' : 'Commencer (5 minutes)'} →</button>
-      </div>` : `<div class="jour rv"><p class="kicker">🐾 Bientôt</p><p style="margin:0">Votre premier exercice apparaîtra ici après notre première séance ensemble. En attendant, prenez le temps de lire votre bilan.</p>${E.bilan ? '<button class="btn" data-go="bilan" style="margin-top:14px">Lire mon bilan →</button>' : ''}</div>`;
+      </div>` : `<div class="jour rv"><p class="kicker">🐾 Bientôt</p><p style="margin:0">Votre premier exercice apparaîtra ici après notre première séance ensemble. En attendant, prenez le temps de lire votre bilan.</p>${E.bilan ? '<button class="btn" data-go="bilan" style="margin-top:14px">Lire votre bilan →</button>' : ''}</div>`;
     const tiles = [
-      E.bilan && { go: 'bilan', i: '📋', t: 'Mon bilan', s: 'Ce que j’ai observé et compris' },
-      E.bilan && parties(true).length && { go: 'plan', i: '🗺️', t: 'Mon plan', s: 'Le déroulé et quoi mettre en place' },
-      X.length && { go: 'exercices', i: '🐾', t: 'Mes exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
-      { go: 'seances', i: '📅', t: 'Mes séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
-      { go: 'journal', i: '📓', t: 'Mon journal', s: (E.journal || []).length ? `Dernière note : ${fDate((E.journal[0] || {}).day, { day: 'numeric', month: 'long' })}` : 'Réussites, jours difficiles' },
+      E.bilan && { go: 'bilan', i: '📋', t: 'Votre bilan', s: 'Ce que nous avons vu ensemble' },
+      E.bilan && parties(true).length && { go: 'plan', i: TRACE, t: 'Votre plan', s: 'Les étapes à franchir ensemble' },
+      X.length && { go: 'exercices', i: '🐾', t: 'Vos exercices', s: acquis ? `${acquis} acquis sur ${on.length}` : `${on.length} à travailler` },
+      { go: 'seances', i: '📅', t: 'Vos séances', s: next ? fDate(next.date, { day: 'numeric', month: 'long' }) : done ? `${done} faite${done > 1 ? 's' : ''}` : 'Le déroulé' },
+      { go: 'journal', i: '📓', t: 'Votre journal', s: (E.journal || []).length ? `Dernière note : ${fDate((E.journal[0] || {}).day, { day: 'numeric', month: 'long' })}` : 'Réussites, jours difficiles' },
       E.reservation && { go: 'reserver', i: '🗓️', t: 'Réserver', s: 'Choisir un créneau' },
     ].filter(Boolean) as Any[];
     return `<div class="hero rv">
@@ -697,15 +699,15 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       ${jourHTML}
       <div class="tiles">${tiles.map((t) => `<button class="tile lift rv" data-go="${t.go}"><span class="tile-i">${t.i}</span><b>${t.t}</b><small>${esc(t.s)}</small></button>`).join('')}</div>
       ${next || pend.length ? `<div class="box lift rv" style="margin-top:18px"><p class="kicker">Prochaine séance</p>
-          ${next ? `<p class="big">${esc(fDate(next.date))}</p><p class="muted" style="margin:0 0 10px">${lieuTxt(next)}</p>${next.objet ? `<p style="margin:0 0 10px">${esc(next.objet)}</p>` : ''}<button class="link" data-ics="${esc(next.n)}">Ajouter à mon agenda</button>` : ''}
+          ${next ? `<p class="big">${esc(fDate(next.date))}</p><p class="muted" style="margin:0 0 10px">${lieuTxt(next)}</p>${next.objet ? `<p style="margin:0 0 10px">${esc(next.objet)}</p>` : ''}<button class="link" data-ics="${esc(next.n)}">Ajouter à votre agenda</button>` : ''}
           ${pend.length ? `<p class="small" style="margin:${next ? 12 : 0}px 0 0"><span class="pill wait">En attente</span> ${pend.map((r: Any) => esc(fDate(r.start, { day: 'numeric', month: 'long' }) + ' à ' + fTime(r.start))).join(', ')}</p>` : ''}
         </div>` : ''}
       ${steps.length > 1 ? `<div class="box rv" style="margin-top:18px"><p class="kicker">Notre parcours</p><div class="trail">${steps.map((s, i) => `<button class="step ${s.st}" data-go="${s.go}"><span class="dot">${s.st === 'done' ? '✓' : i === 0 ? '★' : esc(s.n)}</span><span>${esc(s.l)}<br><small>${esc(s.s)}</small></span></button>`).join('')}</div></div>` : ''}
       <div class="grid g2" style="margin-top:18px">
-        ${on.length ? `<div class="box rv"><p class="kicker">Mes entraînements cette semaine</p>
+        ${on.length ? `<div class="box rv"><p class="kicker">Vos entraînements cette semaine</p>
           <p class="big"><span data-count="${week}">${week}</span> jour${week > 1 ? 's' : ''} sur 7</p>
           <div class="week">${days.map((d) => `<span class="${d === todayISO() ? 'today' : ''}"><i class="${P.has(d) ? 'on' : ''}"></i>${dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>`).join('')}</div>
-          <p class="small muted" style="margin:6px 0 0">Chaque « Je l’ai fait aujourd’hui » colore la journée. ${pro} voit vos entraînements pour adapter les séances.</p>
+          <p class="small muted" style="margin:6px 0 0">Chaque « Je l’ai fait aujourd’hui » colore la journée. Je vois vos entraînements : ça m’aide à adapter nos séances.</p>
         </div>` : ''}
         ${last ? `<div class="box rv"><p class="kicker">Dernier compte rendu</p>
           <p class="big">Séance ${esc(last.n)} · ${esc(fDate(last.date, { day: 'numeric', month: 'long' }))}</p><p class="txt muted">${esc(String(last.compteRendu || '').slice(0, 220))}${String(last.compteRendu || '').length > 220 ? '…' : ''}</p><button class="link" data-go="seances">Lire la suite</button>
@@ -900,7 +902,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       ${B.message ? `<div class="quote rv"><img src="${OSLO.heureux}" alt="">${esc(B.message)}</div>` : ''}
       ${(B.alertes || []).length ? `<div class="vigil rv">${B.alertes.map((a: string[]) => `<div><b>⚠ ${esc(a[0])}</b> — ${esc(a[1])}</div>`).join('')}</div>` : ''}
       ${chapitres(L, 'Chapitres du bilan')}
-      ${P.length ? `<div class="box rv nextplan"><p class="kicker">🗺️ Et maintenant ?</p><p style="margin:0 0 14px">Le déroulé prévu, les exercices et tout ce qu’il y a à mettre en place sont dans votre plan.</p><button class="btn" data-go="plan">Voir mon plan →</button></div>` : ''}
+      ${P.length ? `<div class="box rv nextplan"><p class="kicker">${TRACE} Et maintenant ?</p><p style="margin:0 0 14px">Le déroulé prévu, les exercices et tout ce qu’il y a à mettre en place sont dans votre plan.</p><button class="btn" data-go="plan">Voir votre plan →</button></div>` : ''}
       <p class="muted">${esc(E.pro?.nom || '')}</p>`;
   }
   function vPlan() {
@@ -926,7 +928,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
       return `<div class="sc rv ${s.statut === 'faite' ? 'done' : ''} ${s === next ? 'next' : ''} ${s.statut === 'annulee' ? 'off' : ''}">
         <div class="sc-h"><b>Séance ${esc(s.n)}${s.objet ? ' — ' + esc(s.objet) : ''}</b>${st}</div>
         <p class="muted" style="margin:4px 0 0">${s.date ? `${esc(fDate(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} ${lieuTxt(s)}` : 'Date à venir'}</p>
-        ${s.statut === 'prevue' ? `${ex.length ? `<div class="tags">${ex.map((x: Any) => `<button class="tagb" data-exo="${esc(x.id)}">${x.debloque ? '✅' : '🔒'} ${esc(x.titre)}</button>`).join('')}</div>` : ''}${s.date ? `<p style="margin:12px 0 0"><button class="link" data-ics="${esc(s.n)}">Ajouter à mon agenda</button></p>` : ''}` : ''}
+        ${s.statut === 'prevue' ? `${ex.length ? `<div class="tags">${ex.map((x: Any) => `<button class="tagb" data-exo="${esc(x.id)}">${x.debloque ? '✅' : '🔒'} ${esc(x.titre)}</button>`).join('')}</div>` : ''}${s.date ? `<p style="margin:12px 0 0"><button class="link" data-ics="${esc(s.n)}">Ajouter à votre agenda</button></p>` : ''}` : ''}
         ${s.statut === 'faite' ? (s.partage ? `<details ${s === faites()[0] ? 'open' : ''}><summary>Compte rendu de la séance</summary><div>
           ${s.compteRendu ? `<p class="txt">${esc(s.compteRendu)}</p>` : ''}
           ${lines(s.aFaire).length ? `<div class="lab">🎯 D’ici la prochaine séance</div><ul>${lines(s.aFaire).map((x) => `<li>${esc(x.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul>` : ''}
@@ -1075,7 +1077,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
         const r = await api('/journal', { method: 'POST', body: JSON.stringify({ mood, text, who, photos, day: todayISO(), exo: c.dataset.jexo || '', exoT: c.dataset.jexot || '' }) });
         E.journal = r.journal; try { localStorage.setItem('ec-qui', who); } catch {}
         burst(btn);
-        if (c.closest('#trainer')) c.outerHTML = `<div class="cheer"><img src="${OSLO.fier}" alt=""><span><b>Noté dans le journal !</b><br>${esc(E.pro?.nom?.split(' ')[0] || 'Pauline')} le lira avant la prochaine séance.</span></div>`;
+        if (c.closest('#trainer')) c.outerHTML = `<div class="cheer"><img src="${OSLO.fier}" alt=""><span><b>Noté dans le journal !</b><br>Je le lirai avant notre prochaine séance.</span></div>`;
         else setTimeout(render, 350);
       } catch (e: Any) { btn.disabled = false; btn.textContent = 'Réessayer'; msg.textContent = e.message === 'session' ? '' : e.message || 'Envoi impossible : vérifiez votre connexion.'; }
       return true;
@@ -1110,7 +1112,7 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
         ${(e.photos || []).length ? `<div class="jpics">${e.photos.map((p: string) => `<span class="jpic"><img data-ph="${esc(p)}" alt="Photo du journal"></span>`).join('')}</div>` : ''}
       </div><button type="button" class="jdel" data-jdel="${esc(e.id)}" aria-label="Supprimer cette note">×</button></div>`; };
     return `<div class="jhero rv"><img src="${OSLO.heureux}" alt=""><div><h2>Le journal de bord de <em>${esc(E.chien)}</em></h2>
-        <p class="muted" style="margin:6px 0 0">Notez les réussites, les jours plus compliqués, ce qui s’est passé, avec une photo si vous voulez. Tous ceux qui ont votre code le voient, et ${esc(E.pro?.nom?.split(' ')[0] || 'Pauline')} aussi : c’est précieux pour préparer les séances.</p></div></div>
+        <p class="muted" style="margin:6px 0 0">Notez les réussites, les jours plus compliqués, ce qui s’est passé, avec une photo si vous voulez. Tous ceux qui ont votre code le voient, et moi aussi : c’est précieux pour préparer nos séances.</p></div></div>
       ${composer()}
       ${J.length ? `<p class="jstats rv">${sem.length ? `Cette semaine : <b>${sem.length} note${sem.length > 1 ? 's' : ''}</b>${nTop ? ` dont <b>🌟 ${nTop} réussite${nTop > 1 ? 's' : ''}</b>` : ''}` : 'Rien de noté cette semaine pour l’instant.'}</p>` : ''}
       ${J.length ? [...jours.entries()].map(([d, L]) => `<div class="jday"><p class="jdate rv">${d === todayISO() ? 'Aujourd’hui' : esc(fDate(d, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>${L.map(carte).join('')}</div>`).join('')
@@ -1123,14 +1125,14 @@ for (const [k, src] of Object.entries(moods)) oslo[k] = (await getImage({ src, w
     const days = new Map<string, Any[]>(); C.forEach((c) => { const k = c.start.slice(0, 10); days.set(k, [...(days.get(k) || []), c]); });
     if (!days.has(day)) day = [...days.keys()][0] || '';
     const sel = C.find((c) => c.id === chosen);
-    return `${pend.length ? `<div class="box rv" style="margin-bottom:18px"><h2>Mes demandes en attente</h2>${pend.map((r) => `<div class="req"><span><b>${esc(fDate(r.start))} à ${esc(fTime(r.start))}</b> <span class="muted small">${esc(fDur(r.duree))}${r.lieu ? ' · ' + esc(r.lieu) : ''}</span><br><span class="small muted">⏳ En attente de confirmation</span></span><button class="btn ghost sm" data-cancel="${esc(r.id)}">Annuler</button></div>`).join('')}</div>` : ''}
+    return `${pend.length ? `<div class="box rv" style="margin-bottom:18px"><h2>Vos demandes en attente</h2>${pend.map((r) => `<div class="req"><span><b>${esc(fDate(r.start))} à ${esc(fTime(r.start))}</b> <span class="muted small">${esc(fDur(r.duree))}${r.lieu ? ' · ' + esc(r.lieu) : ''}</span><br><span class="small muted">⏳ En attente de confirmation</span></span><button class="btn ghost sm" data-cancel="${esc(r.id)}">Annuler</button></div>`).join('')}</div>` : ''}
       <div class="box rv"><h2>Choisir une date</h2>
       ${C.length ? `<div class="dstrip">${[...days.keys()].map((d) => `<button class="dchip" data-day="${d}" aria-pressed="${d === day}"><small>${esc(dt(d).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''))}</small><b>${dt(d).getDate()}</b><small>${esc(dt(d).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''))}</small></button>`).join('')}</div>
         <p class="kicker" style="margin-top:6px">${esc(fDate(day))}</p>
         <div class="slots">${(days.get(day) || []).map((c, i) => `<button class="slot" style="animation-delay:${i * 50}ms" data-slot="${esc(c.id)}" aria-pressed="${c.id === chosen}"><b>${esc(fTime(c.start))}</b><small>${esc(fDur(c.duree))}${c.lieu ? ' · ' + esc(c.lieu) : ''}</small></button>`).join('')}</div>
         ${sel ? `<form class="confirm" id="rf"><p style="margin:0">📅 <b>${esc(fDate(sel.start))} à ${esc(fTime(sel.start))}</b>${sel.lieu ? ' · ' + esc(sel.lieu) : ''}</p>
           <label>Un mot pour moi (facultatif)<textarea name="message" rows="2" maxlength="1000" placeholder="Ce que vous aimeriez travailler, une précision sur le lieu…"></textarea></label>
-          <button class="btn sage" type="submit">Envoyer ma demande →</button><p class="msg" id="rmsg" role="status" aria-live="polite"></p></form>` : '<p class="small muted" style="margin:14px 0 0">Choisissez un horaire : je reçois votre demande et je vous confirme la séance par e-mail.</p>'}`
+          <button class="btn sage" type="submit">Envoyer la demande →</button><p class="msg" id="rmsg" role="status" aria-live="polite"></p></form>` : '<p class="small muted" style="margin:14px 0 0">Choisissez un horaire : je reçois votre demande et je vous confirme la séance par e-mail.</p>'}`
       : `<p class="empty">Aucun créneau en ligne pour le moment. Écrivez-moi${E.pro?.email ? ` à <a href="mailto:${esc(E.pro.email)}">${esc(E.pro.email)}</a>` : ''} et nous trouverons une date ensemble.</p>`}
       </div>`;
   }

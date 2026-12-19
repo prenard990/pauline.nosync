@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://paulinerenard-educateurcanin.fr',
-  integrations: [sitemap({ filter: (page) => !page.includes('/questionnaire') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/questionnaire') && !page.includes('/espace-client') })],
   redirects: {
     '/offres': '/prestations/',
     '/accompagnements': '/prestations/#accompagnements',

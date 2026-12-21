@@ -2,11 +2,9 @@
 // Galerie « En images » : photos et vidéos des balades, 4 visibles au départ (page Mon approche).
 import { Image } from 'astro:assets';
 import OsloAvatar from './OsloAvatar.astro';
-import chiotJeune from '../assets/photos/balades/chiot-et-jeune-chien.jpg';
 import riviere2 from '../assets/photos/balades/bord-de-riviere.jpg';
 import pause from '../assets/photos/balades/pause-dans-l-herbe.jpg';
 import frisbee2 from '../assets/photos/balades/plage-frisbee.jpg';
-import rencontre from '../assets/photos/balades/rencontre-chiot.jpg';
 import flair from '../assets/photos/balades/flair-automne.jpg';
 import osloChiotAssis from '../assets/photos/balades/oslo-et-chiot-assis.jpg';
 import bordDuLac from '../assets/photos/balades/bord-du-lac.jpg';
@@ -15,13 +13,11 @@ import deuxChiensLonge from '../assets/photos/balades/deux-chiens-en-longe.jpg';
 /* ---------- 3. Galerie : photos et vidéos mêlées, 4 visibles au départ ---------- */
 const media = [
   { kind: 'video', src: '/videos/balades/balade-1.mp4', label: 'Chiens qui se promènent sur un tapis de feuilles d’automne au bord de l’eau' },
-  { kind: 'photo', src: chiotJeune, alt: 'Un jeune chien et un chiot tricolores qui se promènent dans un grand parc' },
   { kind: 'video', src: '/videos/balades/balade-3.mp4', label: 'Deux chiens qui courent ensemble sur une pelouse' },
   { kind: 'photo', src: riviere2, alt: 'Trois chiens détendus sur une plage de galets au bord d’une rivière' },
   { kind: 'photo', src: pause, alt: 'Deux petits chiens en harnais, allongés dans l’herbe pendant une pause' },
   { kind: 'video', src: '/videos/balades/balade-2.mp4', label: 'Chiot qui joue avec d’autres chiens dans un jardin' },
   { kind: 'photo', src: frisbee2, alt: 'Un chien noir couvert de sable à côté d’un frisbee, au bord de l’eau' },
-  { kind: 'photo', src: rencontre, alt: 'Un chiot et un jeune chien se rencontrent sous l’œil de leurs humains' },
   { kind: 'video', src: '/videos/balades/balade-4.mp4', label: 'Chiens qui jouent dans un parc' },
   { kind: 'photo', src: flair, alt: 'Deux chiens en longe reniflent l’herbe parmi les feuilles d’automne' },
   { kind: 'photo', src: osloChiotAssis, alt: 'Oslo assis, langue pendante, à côté d’un chiot couché dans l’herbe' },

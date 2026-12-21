@@ -8,6 +8,7 @@ import DogFinder from '../components/DogFinder.astro';
 import { temoignages } from '../data/temoignages';
 import { site, zones, freeCall, prices, bilan } from '../data/site';
 import heroPhoto from '../assets/photos/pauline-oslo-prairie.jpg';
+import chiotPhoto from '../assets/conseils/chiot-pour-noel.jpg';
 // aperçus de l'espace client (client fictif : Claire et Filou)
 import apercuAccueil from '../assets/espace-client/apercu-accueil.png';
 import apercuBilan from '../assets/espace-client/apercu-bilan.png';
@@ -84,6 +85,21 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
           <span><strong>Ma maîtresse et moi en balade</strong>Lyon et alentours</span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ENCART DE SAISON : « Un chiot sous le sapin ? » (se masque tout seul à partir du 1er mars, voir data-until) -->
+  <section class="xmas-s" data-until="2027-03-01">
+    <div class="w">
+      <a class="xmas" href="/conseils/chiot-pour-noel/" data-reveal>
+        <span class="xmas-img"><Image src={chiotPhoto} alt="" widths={[200, 320]} sizes="160px" /></span>
+        <span class="xmas-txt">
+          <span class="label">🎄 Un chiot sous le sapin&nbsp;?</span>
+          <strong>Ses premiers jours à la maison, au milieu des fêtes</strong>
+          <span class="xmas-p">Calme, sécurité, sommeil, solitude avant la rentrée : mes conseils pour bien démarrer.</span>
+          <span class="link">Lire mes conseils <Icon name="arrow" size={15} /></span>
+        </span>
+      </a>
     </div>
   </section>
 
@@ -212,6 +228,8 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
 </Layout>
 
 <script>
+  // encart de saison : masqué une fois la date passée
+  document.querySelectorAll<HTMLElement>('[data-until]').forEach((el) => { if (new Date() >= new Date(el.dataset.until + 'T00:00')) el.hidden = true; });
   // guide d'Oslo : le formulaire ne s'affiche qu'au clic
   document.querySelectorAll<HTMLButtonElement>('[data-finder-open]').forEach((b) => b.addEventListener('click', () => {
     const f = document.getElementById(b.getAttribute('aria-controls')!);
@@ -261,6 +279,16 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
   @media (max-width: 1000px) { .oslo-card { position: static; margin: 14px auto 0; width: fit-content; box-shadow: none; } }
 
   /* 1 bis. Appel découverte gratuit */
+  .xmas-s { padding: 0 0 clamp(28px, 4vw, 48px); }
+  .xmas { display: flex; align-items: center; gap: clamp(16px, 3vw, 28px); padding: clamp(14px, 2.4vw, 22px); background: var(--sage-l); border-radius: var(--r-lg); color: var(--ink); text-decoration: none; transition: transform .25s, box-shadow .25s; }
+  .xmas:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -22px rgba(0,0,0,.35); }
+  .xmas-img { flex: none; width: clamp(96px, 16vw, 160px); aspect-ratio: 1; border-radius: var(--r-md, 14px); overflow: hidden; }
+  .xmas-img :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 75%; display: block; }
+  .xmas-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .xmas-txt strong { font-family: var(--serif); font-weight: 400; font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.25; }
+  .xmas-p { color: var(--ink2); font-size: .95rem; }
+  .xmas .label { margin: 0; }
+  .xmas .link { margin-top: 2px; align-self: flex-start; }
   .free-s { padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 7vw, 96px); }
   @media (min-width: 700px) { .free-more { display: none; } }
   .free-card { display: grid; gap: 36px; background: var(--white); border: 1px solid var(--sage); box-shadow: inset 0 0 0 1px var(--sage); border-radius: var(--r-lg); padding: clamp(26px, 4vw, 56px); }
@@ -386,7 +414,7 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
     .finder { margin-top: 24px; }
     .finder.open { padding: 22px 18px; }
     .finder [data-finder-open] { width: 100%; padding: 15px 18px; font-size: .94rem; }
-    section:not(.hero):not(.free-s):not(.finder-s):not(.final-s) { padding: 56px 0; }
+    section:not(.hero):not(.free-s):not(.finder-s):not(.final-s):not(.xmas-s) { padding: 56px 0; }
     .final-s { padding-top: 0 !important; padding-bottom: 0 !important; }
     .head { margin-bottom: 0; }
     .sit { padding: 18px 16px; gap: 12px; }

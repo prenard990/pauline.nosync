@@ -39,11 +39,6 @@ const situations = [
     signs: ['Destructions', 'Aboiements', 'Difficulté à rester seul', 'Protection de ses ressources'],
     piste: 'Ce sont autant de signaux qui expriment un besoin ou un mal-être : ils méritent d’être compris avant d’être corrigés.',
   },
-  {
-    icon: 'ear', title: 'Le sentiment de ne pas se comprendre', href: '/prestations/#education',
-    signs: ['Vous avez l’impression d’avoir tout essayé', 'Il est moins disponible dès qu’il y a des distractions'],
-    piste: 'Il s’agit souvent de trouver un langage commun, et de devenir pour lui un repère plus intéressant que tout ce qui l’entoure.',
-  },
 ];
 
 const offers = [
@@ -306,6 +301,7 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
   /* 2. Situations + guide */
   .sits { display: grid; gap: 16px; margin-top: 44px; }
   @media (min-width: 760px) { .sits { grid-template-columns: 1fr 1fr; gap: 20px; } }
+  @media (min-width: 1000px) { .sits { grid-template-columns: repeat(3, 1fr); } }
   .sit { display: flex; flex-direction: column; gap: 18px; text-decoration: none; }
   .sit-head { display: flex; align-items: center; gap: 16px; }
   .sit h3 { margin: 0; font-size: 1.25rem; }

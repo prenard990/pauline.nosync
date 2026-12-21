@@ -116,7 +116,7 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
             <ul class="signs" aria-label="Ce que vous observez">
               {s.signs.map((t) => <li>{t}</li>)}
             </ul>
-            <details class="piste" open>
+            <details class="piste">
               <summary class="piste-l"><LIcon name="bulb" size={16} /> Piste de compréhension</summary>
               <p>{s.piste}</p>
             </details>

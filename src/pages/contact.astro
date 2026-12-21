@@ -2,6 +2,7 @@
 import OsloAvatar from '../components/OsloAvatar.astro';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import { stages } from '../data/groups';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
 import { site, prices, bilan } from '../data/site';
@@ -11,8 +12,9 @@ const breedNames = [...new Set(breeds.map((b) => b.name))].sort((a, b) => a.loca
 // « Votre besoin » : options regroupées. `alias` = valeurs envoyées par les liens du site (?motif=…)
 // pour présélectionner la bonne option.
 // Le formulaire sert toujours à demander un bilan complet : « Votre besoin » décrit seulement ce qui vous amène.
-// Âge du chien : pour un chiot ou un jeune chien, on demande le nombre de mois exact (champ qui apparaît).
-const ages = ['Moins de 18 mois', '18 mois à 2 ans', '2 à 7 ans', '8 ans et plus'];
+// Âge du chien : les phases de vie du chien (src/data/groups.ts) ; pour un chiot ou un jeune chien,
+// on demande en plus le nombre de mois exact (champ qui apparaît).
+const ages = stages.map((s) => s.label);
 const motifGroups = [
   { label: 'Ce qui vous amène', options: [
     { text: 'Arrivée d’un chiot ou d’un chien adopté', alias: ['Chiot & nouvel arrivant', 'Chiot'] },
@@ -125,6 +127,7 @@ const motifGroups = [
 
 <script>
   import { site } from '../data/site';
+  import { stages } from '../data/groups';
   import { loadDog } from '../lib/dog';
   import { estSpam } from '../lib/spam.js';
   function init() {
@@ -148,12 +151,12 @@ const motifGroups = [
     const ageKey = q.get('chien_age') || dog?.age || '';
     nomEl.value = q.get('chien_nom') || dog?.nom || '';
     raceEl.value = q.get('chien_race') || dog?.race || '';
-    pick('#chien_age', { chiot: 'Moins de 18 mois', junior: 'Moins de 18 mois', adulte: '2 à 7 ans', senior: '8 ans et plus' }[ageKey] ?? null);
-    // « Moins de 18 mois » : on demande l'âge exact en mois
+    pick('#chien_age', stages.find((s) => s.key === ageKey)?.label ?? null);
+    // chiot (moins de 6 mois) ou adolescent (6 mois à 2 ans) : on demande l'âge exact en mois
     const ageSel = f.querySelector<HTMLSelectElement>('#chien_age')!;
     const moisBox = f.querySelector<HTMLElement>('#mois')!;
     const moisEl = f.querySelector<HTMLInputElement>('#chien_mois')!;
-    const majMois = () => { const jeune = ageSel.value === 'Moins de 18 mois'; moisBox.hidden = !jeune; moisEl.required = jeune; if (!jeune) { moisEl.value = ''; moisEl.classList.remove('invalid'); } };
+    const majMois = () => { const bornes = ({ chiot: [1, 6], junior: [6, 24] } as Record<string, number[]>)[stages.find((s) => s.label === ageSel.value)?.key ?? '']; const jeune = !!bornes; if (bornes) { moisEl.min = String(bornes[0]); moisEl.max = String(bornes[1]); } moisBox.hidden = !jeune; moisEl.required = jeune; if (!jeune) { moisEl.value = ''; moisEl.classList.remove('invalid'); } };
     ageSel.addEventListener('change', () => { majMois(); if (!moisBox.hidden) moisEl.focus(); });
     moisEl.addEventListener('input', () => { if (moisEl.checkValidity()) moisEl.classList.remove('invalid'); });
     majMois();

@@ -20,7 +20,7 @@ export const site = {
   // Adresse fixe : fonctionne que le site soit hébergé sur Netlify ou sur Cloudflare.
   demandesApi: 'https://pauline-renard.pauline-renard.workers.dev/api/demande',
   description:
-    "Pauline Renard, éducateur canin et comportementaliste à Lyon : éducation de base, chiots, anxiété de séparation, réactivité. Méthodes bienveillantes, déplacements dans Lyon et alentours.",
+    "Pauline Renard, éducateur canin et comportementaliste à Lyon : arrivée d’un chiot ou d’un chien adopté, éducation de base, anxiété de séparation, réactivité. Méthodes bienveillantes, déplacements dans Lyon et alentours.",
 };
 
 // Communes desservies (zone d'intervention, affichée sur l'accueil et utilisée pour le SEO local).
@@ -71,7 +71,7 @@ export const freeCall = {
   // libellé court, quand le bloc parle déjà de l'appel découverte gratuit (évite les répétitions)
   ctaShort: 'Réserver mon appel',
   features: [
-    'Vous m’exposez la situation et ce qui vous gêne au quotidien',
+    'Vous m’exposez votre situation, vos questions ou ce qui vous gêne au quotidien',
     'Je vous donne mon regard de professionnelle sur la situation',
     'Je vous indique les points que nous aurions à travailler ensemble',
     'Je vous propose un échéancier de séances adapté',
@@ -143,7 +143,7 @@ export const formats = [
   {
     icon: 'home',
     title: 'À domicile',
-    text: 'Je viens chez vous pour travailler là où les difficultés se présentent : arrivées, départs, visites, routines du quotidien.',
+    text: 'Je viens chez vous pour travailler là où tout se joue : arrivées, départs, visites, routines du quotidien.',
   },
   {
     icon: 'tree',
@@ -164,22 +164,6 @@ export const formats = [
 
 export const programs = [
   {
-    slug: 'education',
-    emoji: '🎾',
-    title: 'Éducation de base',
-    lead: 'Des bases claires pour un quotidien fluide et un chien qui comprend ce qu’on attend de lui.',
-    items: [
-      'Rappel',
-      'Assis, couché, pas bouger',
-      'Marche en laisse',
-      'Bonnes habitudes au quotidien',
-      'Port de la muselière',
-      'Apprentissage des autocontrôles',
-    ],
-    suggested: 'Forfait 3 séances',
-    oslo: 'Astuce de pro : un exercice réussi trois fois de suite ? On arrête et on joue ! Mieux vaut finir sur une victoire.',
-  },
-  {
     slug: 'chiot',
     emoji: '🐶',
     title: 'Chiot & nouvel arrivant',
@@ -194,6 +178,22 @@ export const programs = [
     ],
     suggested: 'Forfait 3 séances',
     oslo: 'Les chiots, je les adore ! Je leur apprends les bonnes manières entre chiens, en douceur. Et n’oubliez pas : un chiot a besoin de dormir énormément.',
+  },
+  {
+    slug: 'education',
+    emoji: '🎾',
+    title: 'Éducation de base',
+    lead: 'Des bases claires pour un quotidien fluide et un chien qui comprend ce qu’on attend de lui.',
+    items: [
+      'Rappel',
+      'Assis, couché, pas bouger',
+      'Marche en laisse',
+      'Bonnes habitudes au quotidien',
+      'Port de la muselière',
+      'Apprentissage des autocontrôles',
+    ],
+    suggested: 'Forfait 3 séances',
+    oslo: 'Astuce de pro : un exercice réussi trois fois de suite ? On arrête et on joue ! Mieux vaut finir sur une victoire.',
   },
   {
     slug: 'comportement',
@@ -228,8 +228,8 @@ export const programs = [
 ];
 
 export const steps = [
-  { n: '01', title: 'On fait connaissance', text: 'Lors du bilan complet, j’observe votre chien et j’écoute votre quotidien, vos difficultés et vos envies.' },
-  { n: '02', title: 'On comprend', text: 'Ensemble, on identifie les causes des comportements gênants : émotion, besoin, environnement, apprentissage.' },
+  { n: '01', title: 'On fait connaissance', text: 'Lors du bilan complet, j’observe votre chien et j’écoute votre quotidien, vos questions, vos difficultés et vos envies.' },
+  { n: '02', title: 'On comprend', text: 'Ensemble, on identifie ses besoins et ce qui explique ses comportements : émotion, environnement, apprentissage.' },
   { n: '03', title: 'On avance pas à pas', text: 'Je vous transmets des outils simples et concrets, adaptés à votre chien et à votre rythme.' },
   { n: '04', title: 'On ancre durablement', text: 'On généralise les acquis dans différents lieux pour un changement qui tient dans le temps.' },
 ];

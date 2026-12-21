@@ -128,7 +128,7 @@ const baladeFaq = [
             <p class="ptag"><LIcon name="list" size={16} /> Pour commencer · {bilan.price} €</p>
             <h3 class="ptitle">{bilan.name}</h3>
             <p class="smeta">1h30 à 2h · chez vous</p>
-            <p>{bilan.pitch} Une rencontre chez vous pour analyser l’environnement de votre chien, comprendre l’origine de ses problématiques et établir un plan d’action personnalisé.</p>
+            <p>{bilan.pitch} Une rencontre chez vous pour faire connaissance avec votre chien et votre quotidien, comprendre ses besoins (ou l’origine de ses difficultés) et établir un plan d’action personnalisé.</p>
             <ul class="check">{bilan.features.map((f) => <li>{f}</li>)}</ul>
             <a class="btn sage" href={contact('Bilan complet')}>Réserver mon bilan complet <Icon name="arrow" size={17} /></a>
           </article>
@@ -192,7 +192,7 @@ const baladeFaq = [
       <!-- Onglet : accompagnements -->
       <div class="panel" role="tabpanel" id="accompagnements" aria-labelledby="tab-accompagnements" tabindex="0" hidden>
         <h3 class="ptitle">Comprendre votre chien, <em>pas à pas</em>.</h3>
-        <p class="lead acc-lead">Bonnes bases ou trouble du comportement : j’identifie avec vous les causes et vous donne des outils pratiques pour guider votre chien.</p>
+        <p class="lead acc-lead">Premiers pas d’un chiot, bonnes bases ou trouble du comportement : je vous aide à comprendre votre chien et vous donne des outils pratiques pour guider votre chien.</p>
         <div class="accs">
           {programs.map((p, i) => (
             <details class="acc" id={p.slug} name="acc">

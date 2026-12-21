@@ -14,8 +14,8 @@ const breedNames = [...new Set(breeds.map((b) => b.name))].sort((a, b) => a.loca
 // Le formulaire sert toujours à demander un bilan complet : « Votre besoin » décrit seulement ce qui vous amène.
 const motifGroups = [
   { label: 'Ce qui vous amène', options: [
-    { text: 'Éducation de base (laisse, rappel, bonnes habitudes)', alias: ['Éducation de base'] },
     { text: 'Arrivée d’un chiot ou d’un chien adopté', alias: ['Chiot & nouvel arrivant', 'Chiot'] },
+    { text: 'Éducation de base (laisse, rappel, bonnes habitudes)', alias: ['Éducation de base'] },
     { text: 'Réactivité en balade (chiens, humains, vélos…)', alias: ['Réactivité'] },
     { text: 'Difficulté à rester seul', alias: ['Anxiété de séparation'] },
     { text: 'Protection de ressources (jouets, gamelle…)', alias: ['Protection de ressources'] },
@@ -28,7 +28,7 @@ const motifGroups = [
 ];
 ---
 <Layout footerCta={false} title="Contact" description="Contactez Pauline Renard, éducateur canin à Lyon : demandez votre bilan complet à domicile, ou réservez un appel découverte gratuit de 30 minutes si vous hésitez encore.">
-  <PageHero mood="heureux" label="Écrivez à ma maîtresse" title="Parlez-moi de <em>ce qui vous arrive</em>." lead="Remplissez le formulaire ci-dessous et demandez votre bilan complet, je vous réponds sous 24 h pour fixer la date.">
+  <PageHero mood="heureux" label="Écrivez à ma maîtresse" title="Parlez-moi de <em>votre chien</em>." lead="Remplissez le formulaire ci-dessous et demandez votre bilan complet, je vous réponds sous 24 h pour fixer la date.">
     <div class="book">
       <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort} <Icon name="arrow" size={15} /></a>
     </div>

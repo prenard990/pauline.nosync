@@ -19,7 +19,7 @@ import { temoignages } from '../data/temoignages';
             <blockquote><p>{t.texte}</p></blockquote>
             <figcaption>
               <span class="ini" aria-hidden="true">{t.chien.charAt(0)}</span>
-              <span><strong>{t.prenom}</strong> &amp; {t.chien}<small>{t.race}</small></span>
+              <span><strong>{t.prenom}</strong> &amp; {t.chien}{t.race && <small>{t.race}</small>}</span>
             </figcaption>
           </figure>
         ))}

@@ -22,12 +22,12 @@ export const temoignages: Temoignage[] = [
     texte: 'Superbe expérience avec Pauline, une éducatrice canin au top ! Elle nous a aidés à gérer la protection de ressources de Lucky, un Jack Russell adopté qui manquait cruellement de repères et de confiance. Ses méthodes ont transformé notre quotidien. Un grand professionnalisme, je la recommande vivement pour tous les problèmes de comportement de chien à Lyon !',
   },
   {
-    prenom: 'Marie',
-    chien: 'Nala',
-    race: 'Adoptée à La Réunion',
-    motif: 'Réactivité en balade',
+    prenom: 'Solenn',
+    chien: 'Mya',
+    race: '',
+    motif: 'Peurs et réactivité',
     source: 'Google',
-    texte: 'Pauline nous a aidés à comprendre et à gérer la réactivité de notre chienne Nala, adoptée à la réunion. Au début, les balades étaient quasi impossible, elle déclenchait sur toutes les personnes qu’elle croisait, sur les vélos, les enfants... Les exercices demandent pas mal de rigueur au quotidien, mais grâce aux conseils de Pauline, on commence enfin à voir des améliorations en balade. Une professionnelle sérieuse que je ne regrette pas d’avoir contactée.',
+    texte: 'Super expérience avec Pauline qui m’a accompagné pour gérer les peurs de ma chienne Mya réactive aux chiens et aux humains. Pauline est à l’écoute et propose un vrai suivi, c’est un plaisir de travailler avec une personne aussi passionnée. Je recommande les yeux fermés',
   },
   {
     prenom: 'Florian',

@@ -116,7 +116,7 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
             <ul class="signs" aria-label="Ce que vous observez">
               {s.signs.map((t) => <li>{t}</li>)}
             </ul>
-            <details class="piste" data-open-wide>
+            <details class="piste" open>
               <summary class="piste-l"><LIcon name="bulb" size={16} /> Piste de compréhension</summary>
               <p>{s.piste}</p>
             </details>
@@ -233,8 +233,6 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
     b.closest('.finder')?.classList.add('open');
     f.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
   }));
-  // pistes de compréhension : ouvertes sur grand écran, repliées sur téléphone
-  if (matchMedia('(min-width: 760px)').matches) document.querySelectorAll<HTMLDetailsElement>('details[data-open-wide]').forEach((d) => (d.open = true));
 </script>
 
 <style>

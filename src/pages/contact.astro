@@ -5,13 +5,14 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
 import { site, prices, bilan } from '../data/site';
-import { stages } from '../data/groups';
 import { breeds } from '../data/breeds';
 // liste de races proposée dans le formulaire (sans doublons, par ordre alphabétique)
 const breedNames = [...new Set(breeds.map((b) => b.name))].sort((a, b) => a.localeCompare(b, 'fr'));
 // « Votre besoin » : options regroupées. `alias` = valeurs envoyées par les liens du site (?motif=…)
 // pour présélectionner la bonne option.
 // Le formulaire sert toujours à demander un bilan complet : « Votre besoin » décrit seulement ce qui vous amène.
+// Âge du chien : pour un chiot ou un jeune chien, on demande le nombre de mois exact (champ qui apparaît).
+const ages = ['Moins de 18 mois', '18 mois à 2 ans', '2 à 7 ans', '8 ans et plus'];
 const motifGroups = [
   { label: 'Ce qui vous amène', options: [
     { text: 'Arrivée d’un chiot ou d’un chien adopté', alias: ['Chiot & nouvel arrivant', 'Chiot'] },
@@ -49,7 +50,10 @@ const motifGroups = [
             <label>Nom du chien<input name="chien_nom" placeholder="Ex. : Oslo" autocomplete="off" /></label>
           </div>
           <div class="two">
-            <label>Son âge<select name="chien_age" id="chien_age"><option value="">Choisir…</option>{stages.map((s) => <option>{s.label}</option>)}</select></label>
+            <div class="age">
+              <label>Son âge<select name="chien_age" id="chien_age"><option value="">Choisir…</option>{ages.map((a) => <option>{a}</option>)}</select></label>
+              <label class="mois" id="mois" hidden>Combien de mois ?<span class="mois-in"><input type="number" name="chien_mois" id="chien_mois" min="1" max="18" step="1" inputmode="numeric" placeholder="Ex. : 4" /><span>mois</span></span></label>
+            </div>
             <label>Sa race<input name="chien_race" list="contact-breeds" placeholder="Tapez pour chercher : bouvier, croisé…" autocomplete="off" /></label>
           </div>
           <datalist id="contact-breeds">
@@ -96,6 +100,11 @@ const motifGroups = [
   .form-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(26px, 4vw, 44px); }
   form { display: grid; gap: 20px; }
   .two { display: grid; gap: 20px; }
+  .age { display: grid; gap: 12px; }
+  .age .mois[hidden] { display: none; }
+  .mois-in { display: flex; align-items: center; gap: 10px; }
+  .mois-in input { max-width: 110px; }
+  .mois-in span { color: var(--ink2); }
   @media (min-width: 620px) { .two { grid-template-columns: 1fr 1fr; } }
   label { display: grid; gap: 8px; font-weight: 500; font-size: .9rem; }
   .opt { font-weight: 400; color: var(--ink3); }
@@ -116,7 +125,6 @@ const motifGroups = [
 
 <script>
   import { site } from '../data/site';
-  import { stages } from '../data/groups';
   import { loadDog } from '../lib/dog';
   import { estSpam } from '../lib/spam.js';
   function init() {
@@ -140,7 +148,15 @@ const motifGroups = [
     const ageKey = q.get('chien_age') || dog?.age || '';
     nomEl.value = q.get('chien_nom') || dog?.nom || '';
     raceEl.value = q.get('chien_race') || dog?.race || '';
-    pick('#chien_age', stages.find((s) => s.key === ageKey)?.label ?? null);
+    pick('#chien_age', { chiot: 'Moins de 18 mois', junior: 'Moins de 18 mois', adulte: '2 à 7 ans', senior: '8 ans et plus' }[ageKey] ?? null);
+    // « Moins de 18 mois » : on demande l'âge exact en mois
+    const ageSel = f.querySelector<HTMLSelectElement>('#chien_age')!;
+    const moisBox = f.querySelector<HTMLElement>('#mois')!;
+    const moisEl = f.querySelector<HTMLInputElement>('#chien_mois')!;
+    const majMois = () => { const jeune = ageSel.value === 'Moins de 18 mois'; moisBox.hidden = !jeune; moisEl.required = jeune; if (!jeune) { moisEl.value = ''; moisEl.classList.remove('invalid'); } };
+    ageSel.addEventListener('change', () => { majMois(); if (!moisBox.hidden) moisEl.focus(); });
+    moisEl.addEventListener('input', () => { if (moisEl.checkValidity()) moisEl.classList.remove('invalid'); });
+    majMois();
 
     const ok = f.querySelector<HTMLElement>('#ok')!;
     // téléphone : au moins 10 chiffres, comme le vérifie le serveur (sinon l'e-mail partait mais la demande n'était pas enregistrée)
@@ -163,6 +179,8 @@ const motifGroups = [
       });
       if (!valid) { ok.className = 'msg err'; ok.textContent = 'Merci de compléter les champs obligatoires.'; return; }
       const o: Record<string, string> = Object.fromEntries(new FormData(f) as any);
+      if (o.chien_mois) o.chien_age = `${o.chien_mois} mois`;
+      delete o.chien_mois;
       // robots : champ caché rempli ou envoi en moins de 3 secondes → rien n'est envoyé (ni e-mail, ni demande)
       // publicité (lien, faux numéro, message en anglais : voir src/lib/spam.js) → même chose
       if (o._honey || performance.now() < 3000 || estSpam(o)) { ok.className = 'msg ok'; ok.textContent = 'Merci ! Votre message a bien été envoyé, je vous réponds rapidement. 🐶'; f.reset(); return; }

@@ -237,7 +237,7 @@ export const steps = [
 // Conditions pratiques (page Prestations + FAQ). Textes validés par Pauline.
 export const conditions = {
   deplacement: 'Frais de déplacement compris dans les prix affichés',
-  paiement: 'Par virement au plus tard la veille de la séance, ou en espèces le jour même. Les forfaits peuvent être réglés en 3 fois : la totalité doit être payée au plus tard la veille de la dernière séance (ou le jour même en espèces).',
+  paiement: 'Par carte bancaire ou en espèces le jour même, ou par virement au plus tard la veille de la séance. Les forfaits peuvent être réglés en 3 fois : la totalité doit être payée au plus tard la veille de la dernière séance par virement, ou le jour même par carte ou en espèces.',
   annulation: 'Une séance peut être annulée ou reportée gratuitement jusqu’à 12 heures avant. En deçà, elle est déduite du forfait ou facturée pour une séance individuelle, sauf cas de force majeure (maladie, accident).',
 };
 

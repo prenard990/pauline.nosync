@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-ecole-oslo.png';
 import OsloAvatar from './OsloAvatar.astro';
 import { nav, site, bilan } from '../data/site';
 import Icon from './Icon.astro';
@@ -25,6 +27,7 @@ const { cta = true } = Astro.props;
   <div class="base">
     <div class="w cols">
       <div>
+        <Image class="ft-logo" src={logo} alt={`Logo de ${site.name} : Pauline Renard et son chien Oslo`} width={190} densities={[1, 2]} loading="lazy" />
         <p class="brand">{site.name}</p>
         <p class="muted">{site.person}, éducatrice canine &amp; comportementaliste à Lyon.<br />Diplômée éducateur comportementaliste canin par EFM Métiers Animaliers · Titulaire de l’ACACED + TAV</p>
       </div>
@@ -61,6 +64,7 @@ const { cta = true } = Astro.props;
   .base { padding: 60px 0 30px; }
   .cols { display: grid; gap: 36px; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
   @media (min-width: 800px) { .cols { grid-template-columns: 1.6fr 1fr 1.2fr; } }
+  .ft-logo { display: block; width: 190px; height: auto; margin-bottom: 18px; }
   .brand { font-family: var(--display); font-weight: 500; font-size: 1.6rem; letter-spacing: -.03em; margin-bottom: 8px; }
   .t { font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); margin-bottom: 14px; }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }

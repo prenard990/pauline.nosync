@@ -86,6 +86,7 @@ const motifGroups = [
     <div class="w narrow">
       <div class="head center"><div class="osl-say"><OsloAvatar size={120} mood="surpris" /><p class="label osl-bub">Questions fréquentes</p></div><h2 data-split>Avant de me contacter</h2></div>
       <Faq ld={false} />
+      <p class="annuaire">Retrouvez-moi aussi sur <a href="https://www.proxianimaux.fr" target="_blank" rel="noopener">Proxianimaux</a>.</p>
     </div>
   </section>
 </Layout>
@@ -122,6 +123,8 @@ const motifGroups = [
   .msg.err { color: var(--clay); }
   .msg.wait { color: var(--ink2); font-weight: 400; }
   .msg:empty { display: none; }
+  .annuaire { margin: 28px 0 0; text-align: center; font-size: .85rem; color: var(--ink3); }
+  .annuaire a { color: inherit; }
   .privacy { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--ink3); }
 </style>
 

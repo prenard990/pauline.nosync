@@ -27,17 +27,14 @@ const situations = [
   {
     icon: 'sprout', title: 'L’arrivée d’un chiot ou d’un nouveau chien', href: '/education-chiot-lyon/', lien: 'Bien démarrer avec mon chiot',
     signs: ['Propreté', 'Solitude', 'Mordillements', 'Découverte du monde', 'Adoption'],
-    piste: 'Les premiers mois posent les bases de toute sa vie : on l’accompagne dès le départ, à son rythme et en respectant sa personnalité, pour prendre ensemble les bonnes habitudes.',
   },
   {
     icon: 'route', title: 'Des balades parfois compliquées', href: '/chien-reactif-lyon/', lien: 'Mon chien réagit en laisse',
     signs: ['Il tire en laisse', 'Il réagit aux autres chiens', 'Il revient difficilement une fois détaché'],
-    piste: 'Derrière ces comportements, il y a souvent une émotion (peur, frustration, excitation), un besoin d’explorer ou un apprentissage encore à construire.',
   },
   {
     icon: 'house', title: 'Des moments difficiles à la maison', href: '/anxiete-de-separation-lyon/', lien: 'Mon chien ne reste pas seul',
     signs: ['Destructions', 'Aboiements', 'Difficulté à rester seul', 'Protection de ses ressources'],
-    piste: 'Ce sont autant de signaux qui expriment un besoin ou un mal-être : ils méritent d’être compris avant d’être corrigés.',
   },
 ];
 
@@ -116,10 +113,6 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
             <ul class="signs" aria-label="Ce que vous observez">
               {s.signs.map((t) => <li>{t}</li>)}
             </ul>
-            <details class="piste">
-              <summary class="piste-l"><LIcon name="bulb" size={16} /> Piste de compréhension</summary>
-              <p>{s.piste}</p>
-            </details>
             <a class="sit-more" href={s.href}>{s.lien} <Icon name="arrow" size={15} /></a>
           </article>
         ))}
@@ -306,21 +299,10 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
   /* le problème : des signes concrets, bien visibles */
   .signs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .signs li { padding: 7px 13px; border-radius: 999px; background: #f6e9e1; color: #8a4a2a; font-size: .9rem; font-weight: 500; line-height: 1.3; }
-  /* la piste : l'explication, mise en avant à part */
-  .piste { padding: 16px 18px; border-left: 3px solid var(--sage); border-radius: 4px var(--r) var(--r) 4px; background: var(--sage-l); }
-  .piste summary { list-style: none; cursor: pointer; }
-  .piste summary::-webkit-details-marker { display: none; }
-  .piste summary::after { content: '+'; margin-left: auto; font-size: 1.1rem; font-weight: 400; letter-spacing: 0; }
-  .piste[open] summary::after { content: '−'; }
-  .piste[open] summary { margin-bottom: 6px; }
-  .piste-l { display: flex; align-items: center; gap: 7px; margin: 0; font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sage-d); }
-  .piste p:not(.piste-l) { margin: 0; color: var(--ink); font-size: .97rem; line-height: 1.55; }
   @media (max-width: 600px) {
     .sit { padding: 22px 18px; }
     .sit h3 { font-size: 1.15rem; }
     .signs li { font-size: .92rem; padding: 7px 12px; }
-    .piste { padding: 14px 16px; }
-    .piste p:not(.piste-l) { font-size: 1rem; }
   }
   .sit-more { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border: 1px solid var(--sage); border-radius: 14px; font-size: .95rem; font-weight: 500; line-height: 1.3; color: var(--sage-d); text-decoration: none; margin-top: auto; transition: background .25s, color .25s; }
   .sit-more :global(svg) { flex: none; }
@@ -416,7 +398,6 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
     .signs { gap: 0; display: block; color: #8a4a2a; font-size: .9rem; line-height: 1.5; }
     .signs li { display: inline; padding: 0; background: none; font-size: inherit; }
     .signs li:not(:last-child)::after { content: ' · '; color: var(--ink3); }
-    .piste { padding: 10px 14px; }
     .o-top { display: none; }
     .o-tag { margin-top: 0; }
     .offer { padding: 20px 18px; }

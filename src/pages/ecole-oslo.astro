@@ -121,7 +121,8 @@ const cats = ['Tous', ...new Set(articles.map((a) => a.data.category))];
     const f = b.dataset.f;
     btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const apply = () => document.querySelectorAll<HTMLElement>('.list .art').forEach((a) => a.classList.toggle('hide', f !== 'Tous' && a.dataset.cat !== f));
-    document.startViewTransition ? document.startViewTransition(apply) : apply();
+    if (document.startViewTransition) document.startViewTransition(apply).ready.catch(() => {}); // interrompu si l'on clique vite
+    else apply();
   }));
 
   // Race non trouvée par le guide d'Oslo

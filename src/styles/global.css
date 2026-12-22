@@ -27,7 +27,7 @@
   color-scheme: light;
 }
 
-@view-transition { navigation: auto; }
+/* fondu entre les pages : activé dans Layout.astro (@view-transition, en ligne dans <head>) */
 ::view-transition-old(root) { animation: vt-out .3s var(--ease) both; }
 ::view-transition-new(root) { animation: vt-in .45s var(--ease) both; }
 @keyframes vt-out { to { opacity: 0; } }

@@ -35,6 +35,8 @@ const ld = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* fondu entre les pages : doit être en ligne ici ; dans la feuille de style, le navigateur la lit trop tard et annule le fondu */}
+    <style is:inline>@view-transition { navigation: auto; }</style>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -52,6 +54,16 @@ const ld = {
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <script is:inline>document.documentElement.classList.remove('no-js')</script>
+    <script is:inline>
+      // fondu entre les pages (@view-transition) : le navigateur peut l'interrompre (clic rapide, rechargement) ;
+      // la page s'affiche alors sans fondu, ce n'est pas une erreur à signaler
+      ['pageswap', 'pagereveal'].forEach(function (n) {
+        addEventListener(n, function (e) {
+          var v = e.viewTransition;
+          if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
+        });
+      });
+    </script>
     <slot name="head" />
   </head>
   <body>

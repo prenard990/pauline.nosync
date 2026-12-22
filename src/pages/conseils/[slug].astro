@@ -7,6 +7,7 @@ import ArticleCard from '../../components/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
 import OsloTip from '../../components/OsloTip.astro';
 import { site, bilan } from '../../data/site';
+import { pagesLyon } from '../../data/lyon';
 
 export async function getStaticPaths() {
   const all = await getCollection('conseils');
@@ -15,9 +16,13 @@ export async function getStaticPaths() {
 const { entry, all } = Astro.props;
 const { Content } = await render(entry);
 const { title, description, category, cover, coverAlt, readingTime } = entry.data;
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'fr', articleSection: category, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).toString(),
+  author: { '@type': 'Person', name: site.person, jobTitle: 'Éducatrice canine et comportementaliste', url: new URL('/mon-approche/', Astro.site).toString() }, publisher: { '@id': `${Astro.site}#entreprise` } };
+const local = pagesLyon.find((p) => p.conseil.href === `/conseils/${entry.id}/`);
 const related = all.filter((a) => a.id !== entry.id).sort((a, b) => Number(b.data.category === category) - Number(a.data.category === category)).slice(0, 3);
 ---
 <Layout footerCta={false} title={title} description={`${description} Les conseils de Pauline Renard, éducateur canin à Lyon.`} image={cover} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <div class="progress" aria-hidden="true"></div>
   <article>
     <header class="ah" data-hero>
@@ -36,6 +41,7 @@ const related = all.filter((a) => a.id !== entry.id).sort((a, b) => Number(b.dat
         <div class="osl-say"><OsloAvatar size={120} mood="bravo" /><p class="label osl-bub">Accompagnement personnalisé</p></div>
         <p class="t">Chaque chien est unique.</p>
         <p class="muted">Lors d’un bilan complet chez vous, je prends le temps de comprendre votre chien et je vous remets un plan de travail personnalisé.</p>
+        {local && <p><a href={`/${local.slug}/`}>{local.nav} : comment je peux vous aider</a></p>}
         <div class="btns">
           <a class="btn sage" href={bilan.url}>{bilan.ctaShort} <Icon name="arrow" size={17} /></a>
           <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort} <Icon name="arrow" size={15} /></a>

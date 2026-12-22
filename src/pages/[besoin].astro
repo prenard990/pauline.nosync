@@ -1,0 +1,91 @@
+---
+// Pages « un besoin, à Lyon » (textes dans src/data/lyon.ts)
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import OsloAvatar from '../components/OsloAvatar.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { pagesLyon, type PageLyon } from '../data/lyon';
+import { site, prices, steps, zones, bilan, conditions } from '../data/site';
+
+export function getStaticPaths() { return pagesLyon.map((p) => ({ params: { besoin: p.slug }, props: { p } })); }
+const { p } = Astro.props as { p: PageLyon };
+const formules = prices.filter((x) => ['Bilan complet', 'Séance individuelle', p.formule].includes(x.name));
+const autres = pagesLyon.filter((x) => x.slug !== p.slug);
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Service', name: `${p.service} à Lyon`, serviceType: p.service, description: p.description, url,
+  provider: { '@id': `${Astro.site}#entreprise` },
+  areaServed: zones.filter((z) => !z.includes('lyonnais')).map((name) => ({ '@type': 'City', name })),
+  offers: formules.map((f) => ({ '@type': 'Offer', name: f.name, price: f.price, priceCurrency: 'EUR', description: f.unit })),
+};
+---
+<Layout title={p.title} description={p.description} image={p.image}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <PageHero mood={p.mood} label={p.label} title={p.h1} lead={p.lead} image={p.image} alt={p.alt} cadrage={p.cadrage}>
+    <div class="btns hb">
+      <a class="btn sage" href={bilan.url}>{bilan.ctaShort} <Icon name="arrow" size={17} /></a>
+      <a class="link hesite" href={site.bookingUrl} target="_blank" rel="noopener">{bilan.hesiteShort}</a>
+    </div>
+  </PageHero>
+
+  <section>
+    <div class="w duo">
+      <h2 data-split set:html={p.signesTitre} />
+      <div data-reveal>
+        <ul class="signes">{p.signes.map((s) => <li>{s}</li>)}</ul>
+        <p class="muted">{p.signesNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-stone">
+    <div class="w">
+      <div class="head"><h2 data-split set:html={p.travailTitre} /></div>
+      <div class="grid g3" data-reveal="stagger">{p.travail.map((t) => <div class="card"><h3>{t.t}</h3><p>{t.p}</p></div>)}</div>
+      <p class="suite">Pour aller plus loin : <a href={p.conseil.href}>{p.conseil.label}</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="w">
+      <div class="head"><div class="osl-say"><OsloAvatar size={80} mood="clin-oeil" /><p class="label osl-bub">Comment ça se passe</p></div><h2 data-split>Du bilan aux <em>progrès</em>.</h2></div>
+      <ol class="etapes" data-reveal="stagger">{steps.map((s) => <li><span class="n">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="bg-stone">
+    <div class="w">
+      <div class="head"><h2 data-split>Les tarifs, <em>déplacement compris</em>.</h2><p class="lead">{p.formulePourquoi} Le bilan complet est indispensable avant de commencer.</p></div>
+      <div class="grid g3" data-reveal="stagger">
+        {formules.map((f) => <div class="card tarif"><h3>{f.name}</h3><p class="prix">{f.price} €</p><p>{f.unit}</p></div>)}
+      </div>
+      <p class="suite">{conditions.deplacement} : {site.location}. <a href="/prestations/">Voir toutes les prestations</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="w narrow">
+      <div class="head"><h2 data-split>Vos <em>questions</em>.</h2></div>
+      <Faq items={p.faq} />
+      <p class="suite">Je peux aussi vous aider pour : {autres.map((a, i) => <>{i > 0 && ' · '}<a href={`/${a.slug}/`}>{a.nav}</a></>)}</p>
+    </div>
+  </section>
+</Layout>
+<style>
+  .hb { margin-top: 26px; }
+  .duo { display: grid; gap: 28px; }
+  @media (min-width: 900px) { .duo { grid-template-columns: .8fr 1.2fr; gap: 80px; } }
+  .signes { list-style: none; padding: 0; margin: 0 0 22px; border-top: 1px solid var(--line); }
+  .signes li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .card h3 { margin-top: 0; }
+  .card p { margin: 0; color: var(--ink2); }
+  .tarif .prix { font-family: var(--display); font-size: 2.2rem; line-height: 1.2; color: var(--ink); margin-bottom: 6px; }
+  .etapes { list-style: none; padding: 0; margin: 0; display: grid; gap: 26px; }
+  @media (min-width: 700px) { .etapes { grid-template-columns: 1fr 1fr; gap: 34px 60px; } }
+  .etapes li { border-top: 1px solid var(--line); padding-top: 18px; }
+  .etapes .n { font-family: var(--serif); font-style: italic; color: var(--sage); }
+  .etapes h3 { margin: 4px 0 6px; }
+  .etapes p { margin: 0; color: var(--ink2); }
+  .suite { margin: 28px 0 0; color: var(--ink2); }
+</style>

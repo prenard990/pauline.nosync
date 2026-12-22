@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import logo from '../assets/logo-ecole-oslo.png';
 import OsloAvatar from './OsloAvatar.astro';
 import { nav, site, bilan } from '../data/site';
+import { pagesLyon } from '../data/lyon';
 import Icon from './Icon.astro';
 // cta = false : pas de bandeau « Commençons par faire connaissance » (ex. accueil, qui a déjà son appel final)
 interface Props { cta?: boolean }
@@ -33,7 +34,7 @@ const { cta = true } = Astro.props;
       </div>
       <div>
         <p class="t">Navigation</p>
-        <ul>{nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}<li><a href="/contact/">Contact</a></li></ul>
+        <ul>{nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}<li><a href="/contact/">Contact</a></li>{pagesLyon.map((p) => <li><a href={`/${p.slug}/`}>{p.nav}</a></li>)}</ul>
       </div>
       <div>
         <p class="t">Contact</p>

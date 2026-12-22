@@ -2,8 +2,8 @@
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import OsloAvatar, { type OsloMood } from './OsloAvatar.astro';
-interface Props { label: string; title: string; lead?: string; image?: ImageMetadata; alt?: string; mood?: OsloMood }
-const { label, title, lead, image, alt = '', mood = 'heureux' } = Astro.props;
+interface Props { label: string; title: string; lead?: string; image?: ImageMetadata; alt?: string; cadrage?: string; mood?: OsloMood }
+const { label, title, lead, image, alt = '', cadrage, mood = 'heureux' } = Astro.props;
 ---
 <section class:list={['phero', { 'with-img': image }]} data-hero>
   <div class="w grid-h">
@@ -13,7 +13,7 @@ const { label, title, lead, image, alt = '', mood = 'heureux' } = Astro.props;
       {lead && <p class="lead" data-reveal>{lead}</p>}
       <div data-reveal><slot /></div>
     </div>
-    {image && <div class="photo pimg" data-img><Image src={image} alt={alt} widths={[400, 675]} sizes="(min-width: 900px) 440px, 90vw" loading="eager" /></div>}
+    {image && <div class="photo pimg" data-img><Image src={image} alt={alt} widths={[400, 675]} sizes="(min-width: 900px) 440px, 90vw" loading="eager" style={cadrage && `object-position:${cadrage}`} /></div>}
   </div>
 </section>
 <style>

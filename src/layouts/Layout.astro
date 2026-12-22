@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import OsloBuddy from '../components/OsloBuddy.astro';
-import { site, zones } from '../data/site';
+import { site, zones, prices } from '../data/site';
 import ogPhoto from '../assets/photos/pauline-oslo.jpg';
 import '../styles/global.css';
 
@@ -15,9 +15,12 @@ const og = await getImage({ src: image, width: 675, format: 'jpg' });
 const ld = {
   '@context': 'https://schema.org',
   '@type': ['LocalBusiness', 'ProfessionalService'],
+  '@id': `${Astro.site}#entreprise`,
   name: site.name,
   alternateName: ['L’École d’Oslo - éducatrice canine', 'Pauline Renard – Éducateur & comportementaliste canin'],
-  founder: { '@type': 'Person', name: site.person, jobTitle: 'Éducatrice canine et comportementaliste' },
+  founder: { '@type': 'Person', name: site.person, jobTitle: 'Éducatrice canine et comportementaliste',
+    hasCredential: ['Éducateur comportementaliste canin (EFM Métiers Animaliers)', 'ACACED', 'TAV'].map((name) => ({ '@type': 'EducationalOccupationalCredential', name })) },
+  makesOffer: prices.map((p) => ({ '@type': 'Offer', name: p.name, price: p.price, priceCurrency: 'EUR', description: p.unit })),
   description: site.description,
   url: Astro.site?.toString(),
   email: site.email,

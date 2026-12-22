@@ -9,6 +9,7 @@ import Icon from '../components/Icon.astro';
 import LIcon from '../components/LIcon.astro';
 import Faq from '../components/Faq.astro';
 import OsloTip from '../components/OsloTip.astro';
+import { pagesLyon } from '../data/lyon';
 import { site, prices, formats, programs, faq, freeCall, bilanWhy, conditions } from '../data/site';
 import chiotEtOslo from '../assets/photos/chiot-et-oslo.jpg';
 import paulineDeuxChiens from '../assets/photos/pauline-deux-chiens.jpg';
@@ -204,6 +205,7 @@ const baladeFaq = [
               <div class="acc-body">
                 <ul class="check cols2">{p.items.map((it) => <li>{it}</li>)}</ul>
                 <p class="sugg"><span>Formule conseillée</span><strong>{p.suggested}</strong></p>
+                {pagesLyon.some((x) => x.motif === p.title) && <p class="voir">En détail : {pagesLyon.filter((x) => x.motif === p.title).map((x, k) => <>{k > 0 && ' · '}<a href={`/${x.slug}/`}>{x.nav}</a></>)}</p>}
                 <a class="btn sage" href={contact(p.title)}>En parler avec moi <Icon name="arrow" size={17} /></a>
                 <OsloTip mood={look[i % look.length].mood}><p>{p.oslo}</p></OsloTip>
               </div>
@@ -376,6 +378,7 @@ const baladeFaq = [
   @media (min-width: 960px) { .prow { grid-template-columns: .8fr 1.2fr; gap: 56px; } }
   .pimg { aspect-ratio: 4 / 5; }
   @media (max-width: 959px) { .pimg { aspect-ratio: 16 / 10; } }
+  .voir { margin: 0 0 20px; }
   .bfaq-t { margin-top: 32px !important; }
   .ptag { margin: 0 0 8px; font-size: .76rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); }
   .ptitle { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 14px; }

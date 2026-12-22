@@ -1,5 +1,6 @@
 export const site = {
-  name: 'Pauline Renard',
+  name: 'L’École d’Oslo',
+  person: 'Pauline Renard',
   role: 'Éducateur & comportementaliste canin',
   city: 'Lyon',
   area: 'Lyon et alentours',
@@ -20,7 +21,7 @@ export const site = {
   // Adresse fixe : fonctionne que le site soit hébergé sur Netlify ou sur Cloudflare.
   demandesApi: 'https://pauline-renard.pauline-renard.workers.dev/api/demande',
   description:
-    "Pauline Renard, éducateur canin et comportementaliste à Lyon : arrivée d’un chiot ou d’un chien adopté, éducation de base, anxiété de séparation, réactivité. Méthodes bienveillantes, déplacements dans Lyon et alentours.",
+    "L’École d’Oslo, Pauline Renard, éducateur canin et comportementaliste à Lyon : arrivée d’un chiot ou d’un chien adopté, éducation de base, anxiété de séparation, réactivité. Méthodes bienveillantes, déplacements dans Lyon et alentours.",
 };
 
 // Communes desservies (zone d'intervention, affichée sur l'accueil et utilisée pour le SEO local).
@@ -45,7 +46,7 @@ export const nav: { href: string; label: string; also?: string[] }[] = [
   { href: '/mon-approche/', label: 'Approche' },
   // Page Témoignages mise de côté (src/pages/_temoignages.astro) : à remettre quand il y aura assez d’avis.
   // { href: '/temoignages/', label: 'Témoignages' },
-  { href: '/ecole-oslo/', label: 'L’école d’Oslo', also: ['/races/', '/conseils/'] },
+  { href: '/ecole-oslo/', label: 'Les conseils d’Oslo', also: ['/races/', '/conseils/'] },
 ];
 
 // Le bilan complet est l'offre principale du site : bouton principal partout. Il mène au formulaire de contact,

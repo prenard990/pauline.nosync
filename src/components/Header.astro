@@ -15,7 +15,7 @@ const mobile = [{ href: '/', label: 'Accueil' }, ...nav, { href: '/contact/', la
   <div class="w bar">
     <a class="logo oslo-host" href="/" aria-label={`${site.name}, accueil`}>
       <Image class="logo-img" src={logo} alt="" width={52} height={52} densities={[1, 2, 3]} loading="eager" />
-      <span class="name"><strong>Pauline Renard</strong><small>Éducation canine · Lyon</small></span>
+      <span class="name"><strong>{site.name}</strong><small>{site.person}, éducatrice canine</small></span>
     </a>
     <nav class="links" aria-label="Navigation principale">
       {nav.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}

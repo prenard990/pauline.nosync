@@ -4,7 +4,7 @@
 // (avec l'accord écrit des familles), puis supprimez `exemple: true`.
 export interface Temoignage {
   prenom: string;      // prénom du ou de la propriétaire
-  chien: string;       // nom du chien
+  chien: string;       // nom du chien (vide si l’avis ne le donne pas)
   race: string;        // race ou « croisé »
   motif: string;       // ce pour quoi la famille est venue
   texte: string;
@@ -13,6 +13,14 @@ export interface Temoignage {
 }
 
 export const temoignages: Temoignage[] = [
+  {
+    prenom: 'Maka',
+    chien: '',
+    race: '',
+    motif: '',
+    source: 'Google',
+    texte: 'Une éducatrice canine passionnée, bienveillante et à l’écoute. J’ai beaucoup apprécié ses conseils, ses explications claires et une approche douce et respectueuse de mon chien. Un grand merci pour ces précieux conseils ! Je recommande sans hésitation. 😊🐾',
+  },
   {
     prenom: 'Sylvie',
     chien: 'Lucky',
@@ -28,14 +36,6 @@ export const temoignages: Temoignage[] = [
     motif: 'Peurs et réactivité',
     source: 'Google',
     texte: 'Super expérience avec Pauline qui m’a accompagné pour gérer les peurs de ma chienne Mya réactive aux chiens et aux humains. Pauline est à l’écoute et propose un vrai suivi, c’est un plaisir de travailler avec une personne aussi passionnée. Je recommande les yeux fermés',
-  },
-  {
-    prenom: 'Florian',
-    chien: 'Nix',
-    race: 'Samoyède',
-    motif: 'Énergie et rappel',
-    source: 'Google',
-    texte: 'Accompagnement très utile avec Pauline pour gérer l’énergie débordante de Nix, mon Samoyède. Il avait du mal avec le rappel et manquait de cadre. Les séances m’ont permis d’avoir des bases plus solides pour le canaliser au quotidien et l’emmener partout avec moi ! Un bon suivi professionnel.',
   },
   {
     prenom: 'Prénom',

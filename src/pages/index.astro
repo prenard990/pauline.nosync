@@ -178,7 +178,7 @@ const avis = temoignages.filter((t) => !t.exemple).slice(0, 3);
             {avis.map((t) => (
               <figure class="mini">
                 <blockquote><p>{t.texte}</p></blockquote>
-                <figcaption><strong>{t.prenom}</strong> &amp; {t.chien}{t.race && ` · ${t.race}`}</figcaption>
+                <figcaption><strong>{t.prenom}</strong>{t.chien && ` & ${t.chien}`}{t.race && ` · ${t.race}`}</figcaption>
               </figure>
             ))}
           </div>

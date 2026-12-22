@@ -27,28 +27,29 @@ const { cta = true } = Astro.props;
   </section>}
   <div class="base">
     <div class="w cols">
-      <div>
-        <Image class="ft-logo" src={logo} alt={`Logo de ${site.name} : Pauline Renard et son chien Oslo`} width={190} densities={[1, 2]} loading="lazy" />
-        <p class="brand">{site.name}</p>
-        <p class="muted">{site.person}, éducatrice canine &amp; comportementaliste à Lyon.<br />Diplômée éducateur comportementaliste canin par EFM Métiers Animaliers · Titulaire de l’ACACED + TAV</p>
+      <div class="id">
+        <Image class="ft-logo" src={logo} alt={`Logo de ${site.name} : Pauline Renard et son chien Oslo`} width={120} densities={[1, 2]} loading="lazy" />
+        <p class="muted"><strong>{site.person}</strong><br />Éducatrice canine &amp; comportementaliste<br />Diplômée EFM Métiers Animaliers · ACACED + TAV</p>
       </div>
       <div>
-        <p class="t">Navigation</p>
-        <ul>{nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}<li><a href="/contact/">Contact</a></li>{pagesLyon.map((p) => <li><a href={`/${p.slug}/`}>{p.nav}</a></li>)}</ul>
+        <p class="t">Le site</p>
+        <ul>{nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}<li><a href="/espace-client/">Mon espace</a></li></ul>
       </div>
       <div>
+        <p class="t">À Lyon</p>
+        <ul>{pagesLyon.map((p) => <li><a href={`/${p.slug}/`}>{p.nav.replace(' à Lyon', '')}</a></li>)}</ul>
+      </div>
+      <div class="ct">
         <p class="t">Contact</p>
         <ul>
-          <li><a href="/contact/">Formulaire de contact</a></li>
-          <li><a href="/espace-client/">Mon espace</a></li>
+          <li><a href="/contact/">Me contacter</a></li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li class="muted">{site.location}</li>
           <li><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href={site.reviewUrl} target="_blank" rel="noopener">Laisser un avis Google</a></li>
+          <li><a href={site.reviewUrl} target="_blank" rel="noopener">Laisser un avis</a></li>
         </ul>
       </div>
     </div>
-    <div class="w bottom"><span>© {new Date().getFullYear()} {site.name} · {site.person}</span><span>Éducateur canin &amp; comportementaliste · {site.location}</span></div>
+    <div class="w bottom"><span>© {new Date().getFullYear()} {site.name}</span><span>{site.location}</span></div>
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="paw-sym" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><ellipse cx="5.5" cy="10" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9" cy="5" rx="2" ry="2.6"/><ellipse cx="15" cy="5" rx="2" ry="2.6"/></g></symbol>
@@ -62,14 +63,19 @@ const { cta = true } = Astro.props;
   .cta h2 { margin: 0; color: #fff; font-size: clamp(2.3rem, 5vw, 4rem); }
   .sub { color: rgb(241 243 239 / .78); font-size: 1.08rem; margin-bottom: 26px; }
   .cta .link { color: #fff; }
-  .base { padding: 60px 0 30px; }
-  .cols { display: grid; gap: 36px; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
-  @media (min-width: 800px) { .cols { grid-template-columns: 1.6fr 1fr 1.2fr; } }
-  .ft-logo { display: block; width: 190px; height: auto; margin-bottom: 18px; }
-  .brand { font-family: var(--display); font-weight: 500; font-size: 1.6rem; letter-spacing: -.03em; margin-bottom: 8px; }
-  .t { font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); margin-bottom: 14px; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .base { padding: 36px 0 20px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .id, .ct { grid-column: 1 / -1; }
+  .id { display: flex; align-items: center; gap: 18px; }
+  .id p { margin: 0; font-size: .9rem; line-height: 1.5; }
+  .id strong { color: var(--ink); font-weight: 600; }
+  .ft-logo { flex: none; display: block; width: 96px; height: auto; }
+  @media (max-width: 899px) { .ct ul { grid-template-columns: auto 1fr; gap: 6px 32px; } .ct a { white-space: nowrap; } }
+  @media (min-width: 900px) { .cols { grid-template-columns: 2fr 1fr 1fr 1.1fr; gap: 32px; } .id, .ct { grid-column: auto; } .id { align-items: flex-start; } .ft-logo { width: 120px; } }
+  .t { font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); margin-bottom: 10px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .95rem; }
   ul a { text-decoration: none; color: var(--ink2); transition: color .2s; }
   ul a:hover { color: var(--sage); }
-  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 26px; font-size: .85rem; color: var(--ink3); }
+  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-top: 16px; font-size: .85rem; color: var(--ink3); }
+  .bottom span:last-child { padding-right: 84px; }
 </style>
